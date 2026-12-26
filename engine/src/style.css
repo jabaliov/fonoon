@@ -40,3 +40,6 @@ input[type=range]{appearance:none;width:100%;height:12px;border-radius:9px;backg
 .gate .orb{inset-inline-end:-5%;top:-16%;width:clamp(170px,27vw,560px)}
 .facet>div{min-width:0}.facets>*{min-width:0}
 @media (max-width:720px){.hero .orb,.hero.small .orb{top:126px;width:min(46vw,210px)}.hero{padding-top:210px}.facet>div{width:100%}.facets{grid-template-columns:minmax(0,1fr)}.sides .btn{margin-inline-start:0}.gate .orb{top:-60px}}
+
+.now .title{flex:1;min-width:0}.back{flex:none}nav .back{background:var(--night)}
+@media (max-width:720px){.now{gap:12px}.now .back{padding:.5em .8em}}

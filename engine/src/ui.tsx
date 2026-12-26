@@ -26,3 +26,5 @@ export function EpisodeCard({ s, e, lang = 'ar', named }: { s: Show; e: Episode;
 export const Rail = ({ title, children, href }: { title: string; children: any; href?: string }) => <section class="rail"><h2>{href ? <a href={href}>{title}</a> : title}</h2><div class="track" data-row>{children}</div></section>;
 export const Empty = ({ children, href, label }: { children: any; href: string; label: string }) => <div class="empty"><p>{children}</p><a class="btn" href={href}>{label}</a></div>;
 export const PlayLink = ({ s, start }: { s: Show; start?: boolean }) => { const e = resume(s), fresh = !Object.values(me()?.seen ?? {}).some(p => p.show === s.id); return <a class="btn main" href={watch(s, e)} {...(start ? { 'data-start': true } : {})}><Icon i="play" />{fresh ? 'ابدأ المشاهدة' : `كمّل الحلقة ${e.n}`}</a>; };
+
+export const Back = () => <button class="btn back" onClick={() => (window as any).fonoonBack()}><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" /></svg>رجوع</button>;

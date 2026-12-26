@@ -8,7 +8,7 @@ import { Add, Explore, Home, Mine, Profiles, Search, ShowPage, Unlock, Voice, Vo
 import { Trail } from './trail';
 import { Player } from './player';
 import { Face } from './paper';
-import { Empty } from './ui';
+import { Back, Empty } from './ui';
 const route = () => { const [path, q] = (location.hash.slice(1) || '/').split('?'); return { key: location.hash || '#/', path, parts: path.split('/').filter(Boolean).map(decodeURIComponent), params: new URLSearchParams(q) }; };
 if (window.FonoonTV || /[?&]tv/.test(location.search)) document.documentElement.dataset.tv = '1';
 function App() {
@@ -29,7 +29,7 @@ function App() {
     return <Empty href="#/" label="الرئيسية">هذي الصفحة غير موجودة.</Empty>;
   };
   const tabs: [string, string][] = [['', 'الرئيسية'], ['explore', 'استكشف'], ...(people(shows).length ? [['voices', __APP__.people] as [string, string]] : []), ['search', 'البحث'], ['me', 'مكتبتي']];
-  return <>{a !== 'watch' && <nav data-row><a class="logo" href="#/">{__APP__.name}</a><div>{tabs.map(([k, l]) => <a key={k} href={`#/${k}`} aria-current={(a ?? '') === k ? 'page' : undefined}>{l}</a>)}</div><button class="self" onClick={leave} aria-label={`حساب ${p.name}، بدّل الحساب`}><Face n={p.face} /></button></nav>}<main>{page()}</main></>;
+  return <>{a !== 'watch' && <nav data-row>{(a === 'show' || a === 'voice') && <Back />}<a class="logo" href="#/">{__APP__.name}</a><div>{tabs.map(([k, l]) => <a key={k} href={`#/${k}`} aria-current={(a ?? '') === k ? 'page' : undefined}>{l}</a>)}</div><button class="self" onClick={leave} aria-label={`حساب ${p.name}، بدّل الحساب`}><Face n={p.face} /></button></nav>}<main>{page()}</main></>;
 }
 const trail = new Trail(); trail.visit(location.hash); addEventListener('hashchange', () => trail.visit(location.hash));
 (window as any).fonoonBack = () => { if (document.querySelector('.player.wide')) { dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); return true; } const to = trail.back(location.hash); if (to === null) return false; location.hash = to; return true; };

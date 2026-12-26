@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Episode, Show, Video } from './types';
 import { epKey, me, save, update } from './store';
-import { epName, watch } from './ui';
+import { Back, epName, watch } from './ui';
 import { Icon } from './paper';
 import { clock, LANGS } from './text';
 import { load } from './yt';
@@ -38,7 +38,7 @@ export function Player({ s, e, at }: { s: Show; e: Episode; at?: number }) {
   useEffect(() => { const f = (k: KeyboardEvent) => { if (k.target instanceof HTMLInputElement) return; if (k.key === ' ' && !(k.target instanceof HTMLButtonElement) || k.key === 'MediaPlayPause') { k.preventDefault(); toggle(); } if (k.key === 'f') setWide(true); }; addEventListener('keydown', f); const z = () => { yt.current?.pauseVideo?.(); keep(); }; addEventListener('fonoonpause', z); addEventListener('pagehide', z); return () => { removeEventListener('keydown', f); removeEventListener('fonoonpause', z); removeEventListener('pagehide', z); }; }, []);
   const open = () => { const id = (v ?? e.v[0]).id; if (window.FonoonTV) window.FonoonTV.openYouTube(id, Math.floor(now.current.t)); else window.open(`https://www.youtube.com/watch?v=${id}&t=${Math.floor(now.current.t)}s`, '_blank', 'noopener'); };
   return <div class={`player ${wide ? 'wide' : ''}`} style={{ '--c': s.colors[0], '--d': s.colors[2] }}><div class="screen"><div class="frame" ref={box} />{!v && <div class="empty"><p>{note}</p><button class="btn main" onClick={open}>افتحها في يوتيوب</button></div>}</div>
-    <div class="desk"><div class="now"><div><h1><a href={`#/show/${s.id}`}>{s.ar}</a></h1><p>الحلقة {e.n}{e.t[v?.l ?? 'ar'] ? `: ${epName(s, e, v?.l)}` : ''}</p></div><time dir="ltr">{clock(t)} / {clock(d)}</time></div>
+    <div class="desk"><div class="now"><Back /><div class="title"><h1><a href={`#/show/${s.id}`}>{s.ar}</a></h1><p>الحلقة {e.n}{e.t[v?.l ?? 'ar'] ? `: ${epName(s, e, v?.l)}` : ''}</p></div><time dir="ltr">{clock(t)} / {clock(d)}</time></div>
       <input type="range" dir="ltr" min={0} max={Math.max(1, Math.floor(d))} value={Math.floor(t)} aria-label="مكانك في الحلقة" aria-valuetext={clock(t)} style={{ '--p': d ? t / d : 0 }} onInput={x => { const n = Number(x.currentTarget.value); setT(n); yt.current?.seekTo?.(n, true); }} onKeyDown={k => { if (k.key === 'ArrowLeft' || k.key === 'ArrowRight') { k.preventDefault(); jump(k.key === 'ArrowLeft' ? -10 : 10); } }} />
       {note && v && <p class="note" role="status">{note}</p>}
       {mark === null ? <div class="tools" data-row>{ended && next && <a class="btn main" href={watch(s, next)}><Icon i="next" />الحلقة {next.n}</a>}
