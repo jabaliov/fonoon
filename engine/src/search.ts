@@ -4,7 +4,7 @@ export interface Filters { genre?: string; decade?: string; country?: string; st
 export type Facet = keyof Filters;
 export const FACETS: { key: Facet; label: string; of: (s: Show) => string[] }[] = [
   { key: 'genre', label: 'النوع', of: s => s.genres }, { key: 'decade', label: 'السنوات', of: s => s.year ? [decade(s.year)] : [] },
-  { key: 'lang', label: 'الدبلجة', of: s => langs(s).map(l => LANGS[l] ?? l) }, { key: 'country', label: 'بلد الإنتاج', of: s => s.country ? s.country.split('، ') : [] },
+  { key: 'lang', label: 'الدبلجة', of: s => langs(s).filter(l => l !== 'own').map(l => LANGS[l] ?? l) }, { key: 'country', label: 'بلد الإنتاج', of: s => s.country ? s.country.split('، ') : [] },
   { key: 'studio', label: 'الاستديو', of: s => s.studio ? [s.studio] : [] }, { key: 'age', label: 'العمر', of: s => [s.age] },
 ];
 export const decade = (y: number) => y >= 2000 ? `${Math.floor(y / 10) * 10}` : ({ 1970: 'السبعينات', 1980: 'الثمانينات', 1990: 'التسعينات' } as Record<number, string>)[Math.floor(y / 10) * 10] ?? String(y);

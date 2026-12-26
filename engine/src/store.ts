@@ -23,7 +23,7 @@ export function save(p: Progress) { update(m => ({ seen: { ...m.seen, [epKey(p.s
 export const done = (p?: Progress) => !!p && p.dur > 0 && p.at / p.dur > 0.92;
 const TINTS: [string, string, string][] = [['#FF8A3D', '#C9571A', '#3A1530'], ['#8C6BFF', '#5B3FCC', '#1D1050'], ['#3FA7FF', '#2378CC', '#10205C'], ['#FF5D73', '#C43A55', '#3A1040']];
 const built = new WeakMap<Own, Show>();
-export const ownShow = (o: Own): Show => { let s = built.get(o); if (!s) { s = { id: o.id, ar: o.name, en: '', genres: ['من إضافتك'], age: o.small ? 'للصغار' : 'للكبار', kids: o.small, own: true, colors: TINTS[parseInt(o.id.slice(-3), 36) % 4], episodes: o.videos.map((id, i) => ({ s: 1, n: i + 1, t: {}, v: [{ id, l: 'ar', by: 'يوتيوب', d: 0 }] })) }; built.set(o, s); } return s; };
+export const ownShow = (o: Own): Show => { let s = built.get(o); if (!s) { s = { id: o.id, ar: o.name, en: '', genres: ['من إضافتك'], age: o.small ? 'للصغار' : 'للكبار', kids: o.small, own: true, colors: TINTS[parseInt(o.id.slice(-3), 36) % 4], episodes: o.videos.map((id, i) => ({ s: 1, n: i + 1, t: {}, v: [{ id, l: 'own', by: 'يوتيوب', d: 0 }] })) }; built.set(o, s); } return s; };
 export const isSmall = (s: Show) => s.age === 'للصغار';
 export function addOwn(name: string, small: boolean, videos: string[]) { const id = `my-${Date.now().toString(36)}`; set({ own: [{ id, name, small, videos }, ...state.own] }); return id; }
 export const removeOwn = (id: string) => set({ own: state.own.filter(o => o.id !== id), profiles: state.profiles.map(p => ({ ...p, favs: p.favs.filter(f => f !== id), moments: p.moments.filter(m => m.show !== id), seen: Object.fromEntries(Object.entries(p.seen).filter(x => x[1].show !== id)) })) });
