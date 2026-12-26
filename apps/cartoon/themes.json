@@ -183,7 +183,7 @@
 {"id":"oVaSGAvX9iA","t":"بي باتل برست إيفولوشن","d":185},
 {"id":"tniu1AcRXbQ","t":"مازنجر زد إنفينيتي","d":68},
 {"id":"zgBHtOhv-xA","t":"المحقق الشهير","d":158},
-{"id":"xEDbTPhYfsY","t":"دورايمون","d":103},
+{"id":"xEDbTPhYfsY","t":"دورايمون","d":103,"show":"doraemon","b":["saH1Reo9GfI"]},
 {"id":"-DH8UAlS5io","t":"أبطال الديجتال الجزء الأول","d":107},
 {"id":"5bkTb_Xvrcw","t":"كاليميرو","d":59,"show":"calimero"},
 {"id":"inlmVc8AoMc","t":"قصر المغامرات، الجزء الثاني","d":57},
@@ -258,5 +258,7 @@
 {"id":"hBoKc8nqErE","t":"الفواكه","d":85},
 {"id":"HI77tXaeYcE","t":"فتاة المراعي","d":111},
 {"id":"NkDMMWfbIlM","t":"زهرة البراري","d":91},
-{"id":"QMhSPR3NJYI","t":"مغامرات عصام","d":89,"show":"issam"}
+{"id":"QMhSPR3NJYI","t":"مغامرات عصام","d":89,"show":"issam"},
+{"id":"7sSa-5NIyr4","t":"دورايمون، البداية الجديدة","d":90,"show":"doraemon"},
+{"id":"1ReDUq_MBIY","t":"دورايمون، النهاية","d":91,"show":"doraemon"}
 ]

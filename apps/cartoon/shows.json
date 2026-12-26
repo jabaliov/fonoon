@@ -172,5 +172,7 @@
  {"id": "jewelpet", "ar": "رنين الجواهر", "en": "Jewelpet Twinkle", "sources": [{"lang": "ar", "by": "تون | toon", "saved": "jewelpet"}]},
  {"id": "marsupilami", "ar": "نموش", "en": "Marsupilami", "sources": [{"lang": "ar", "by": "تون | toon", "saved": "marsupilami"}]},
  {"id": "hiba-dreams", "ar": "أحلام هبة", "en": "Jang Geum's Dream", "sources": [{"lang": "ar", "by": "تون | toon", "saved": "hiba-dreams"}]},
- {"id": "panda-planet", "ar": "كوكب الباندا", "en": "Pandalian", "sources": [{"lang": "ar", "by": "تون | toon", "saved": "panda-planet"}]}
+ {"id": "panda-planet", "ar": "كوكب الباندا", "en": "Pandalian", "sources": [{"lang": "ar", "by": "تون | toon", "saved": "panda-planet"}]},
+ {"id": "doraemon", "ar": "دورايمون", "en": "Doraemon", "sources": [{"lang": "ar", "by": "دورايمون بالعربي", "saved": "doraemon"}]},
+ {"id": "abqoor", "ar": "عبقور", "en": "Doraemon (1979)", "sources": [{"lang": "ar", "by": "دورايمون بالعربي", "saved": "abqoor"}]}
 ]
