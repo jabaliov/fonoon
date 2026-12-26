@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>fonoon-cartoon-icon</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <rect id="background" x="0" y="0" width="1024" height="1024" fill="#1b1464"/>
+    <circle id="moon" cx="512" cy="400" r="250" fill="#ffc93c"/>
+    <path id="hill-back" d="M0 760 C180 640 330 700 512 770 C700 840 860 700 1024 740 L1024 1024 L0 1024 Z" fill="#ff5d73"/>
+    <path id="hill-front" d="M0 880 C220 780 420 860 600 890 C780 920 900 850 1024 860 L1024 1024 L0 1024 Z" fill="#0fb5ae"/>
+    <path id="play" d="M430 285 C430 262 454 248 474 260 L640 372 C658 384 658 412 640 424 L474 536 C454 548 430 534 430 511 Z" fill="#1b1464"/>
+    <circle id="face" cx="512" cy="400" r="300" fill="#ffc93c"/>
+    <path id="ear-r" d="M262 250 C236 130 262 60 300 62 C352 66 410 110 440 150 Z" fill="#ffc93c"/>
+    <path id="ear-l" d="M762 250 C788 130 762 60 724 62 C672 66 614 110 584 150 Z" fill="#ffc93c"/>
+    <ellipse id="eye-l" cx="393" cy="347" rx="75" ry="85" fill="#fff6e3"/>
+    <ellipse id="eye-r" cx="631" cy="347" rx="75" ry="85" fill="#fff6e3"/>
+    <ellipse id="pupil-l" cx="413" cy="354" rx="41" ry="48" fill="#1b1464"/>
+    <ellipse id="pupil-r" cx="611" cy="354" rx="41" ry="48" fill="#1b1464"/>
+    <path id="play-mouth" d="M446 470 C446 450 466 440 484 450 L598 516 C616 526 616 550 598 560 L484 626 C466 636 446 626 446 606 Z" fill="#1b1464"/>
+    <path id="hill-back-2" d="M0 730 C180 610 330 680 512 740 C700 800 860 670 1024 710 L1024 1024 L0 1024 Z" fill="#ff5d73"/>
+    <path id="hill-front-2" d="M0 870 C220 770 420 850 600 880 C780 910 900 840 1024 850 L1024 1024 L0 1024 Z" fill="#0fb5ae"/>
+  </g>
+</svg>

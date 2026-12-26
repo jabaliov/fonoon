@@ -1,0 +1,8 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import { buildCatalog } from '../engine/tools/catalog.mjs';
+for (const app of fs.readdirSync('apps').filter(a => fs.existsSync(`apps/${a}/app.json`))) test(`فهرس ${app} سليم`, () => {
+  const { shows, moments } = buildCatalog(app); assert.ok(shows.length);
+  assert.equal(new Set(shows.map(s => s.id)).size, shows.length);
+  for (const s of shows) { assert.ok(s.genres.length && s.age && s.colors.length === 3, s.id); const k = new Set();
+    for (const e of s.episodes) { assert.ok(e.n > 0 && e.s > 0, `${s.id} ${e.s}:${e.n}`); assert.ok(!k.has(`${e.s}:${e.n}`)); k.add(`${e.s}:${e.n}`); for (const v of e.v) { assert.match(v.id, /^[\w-]{11}$/); assert.ok(v.d > 0 && v.l && v.by); } } }
+  for (const m of moments) assert.ok(shows.find(s => s.id === m.show)?.episodes.some(e => e.s === m.s && e.n === m.n));
+});

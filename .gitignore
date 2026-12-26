@@ -1,0 +1,18 @@
+node_modules/
+dist/
+.DS_Store
+*.p12
+*.keystore
+engine/tv/.gradle/
+engine/tv/build/
+engine/tv/app/build/
+local.properties
+
+# التلفزيون
+engine/tv/.gradle/
+engine/tv/.kotlin/
+engine/tv/**/build/
+engine/tv/local.properties
+*.p12
+*.jks
+*.keystore

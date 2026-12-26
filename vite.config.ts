@@ -1,0 +1,16 @@
+import { defineConfig } from 'vite';
+import preact from '@preact/preset-vite';
+import fs from 'node:fs';
+import path from 'node:path';
+// محرك واحد، والتطبيق يتحدد بـ APP=cartoon
+const app = process.env.APP ?? 'cartoon';
+const dir = path.resolve(import.meta.dirname, 'apps', app);
+const config = JSON.parse(fs.readFileSync(path.join(dir, 'app.json'), 'utf8'));
+const { version } = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, 'package.json'), 'utf8'));
+export default defineConfig({
+  root: path.resolve(import.meta.dirname, 'engine'), base: './', publicDir: path.join(dir, 'public'),
+  plugins: [preact(), { name: 'app-title', transformIndexHtml: h => h.replaceAll('%APP_NAME%', config.name).replaceAll('%APP_TAGLINE%', config.tagline) }],
+  define: { __APP__: JSON.stringify({ ...config, slug: app, version }) },
+  build: { outDir: path.resolve(import.meta.dirname, 'dist', app), emptyOutDir: true, target: 'es2019', cssTarget: 'chrome80' },
+  server: { port: 5177 },
+});
