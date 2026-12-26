@@ -1,4 +1,4 @@
-export interface Video { id: string; l: string; by: string; d: number }
+export interface Video { id: string; l: string; by: string; d: number; /** يشتغل في يوتيوب فقط */ x?: 1 }
 export interface Episode { s: number; n: number; t: Record<string, string>; v: Video[] }
 export interface Cast { role: string; actor: string }
 export interface Show {

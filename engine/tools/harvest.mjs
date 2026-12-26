@@ -39,9 +39,9 @@ for (const show of shows) {
       if (ep.v.some(v => v.id === x.id)) return;
       // نفس الرقم من نفس القناة بمدة مختلفة = غالبًا حلقة ثانية، فما ندمجها
       if (ep.v.some(v => v.l === src.lang && Math.abs(v.d - x.sec) > 150)) return void conflicts.push(`${show.id} ${s}:${n} ${x.title}`);
-      const title = src.saved ? '' : episodeTitle(x.title, names);
+      const title = src.saved ? x.t ?? '' : episodeTitle(x.title, names);
       if (title && !ep.t[src.lang]) ep.t[src.lang] = title;
-      ep.v.push({ id: x.id, l: src.lang, by: src.by, d: x.sec });
+      ep.v.push({ id: x.id, l: src.lang, by: src.by, d: x.sec, ...(x.x && { x: 1 }) });
       eps.set(`${s}:${n}`, ep);
     });
   }

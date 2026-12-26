@@ -5,7 +5,7 @@ import type { Side } from './store';
 import { parse, readList } from './yt';
 import { FACETS, Filters, Facet, langs, matches, options, search } from './search';
 import { Avatar, Face, Icon, Scene } from './paper';
-import { cover, Empty, EpisodeCard, meta, PlayLink, Rail, resume, seasons, ShowCard, ThemeCard, watch } from './ui';
+import { away, cover, Empty, EpisodeCard, meta, PlayLink, Rail, resume, seasons, ShowCard, ThemeCard, watch } from './ui';
 import { clock, count, episodes, LANGS, norm, score } from './text';
 
 const works = (n: number) => count(n, 'عمل', 'عملان', 'أعمال').replace('عمل واحدة', 'عمل واحد');
@@ -52,7 +52,7 @@ export function ShowPage({ s, themes }: { s: Show; themes: Show }) {
       <div class="facts" data-row>{s.year && <span>{s.year}</span>}{!s.own && s.genres.map(g => fact('genre', g))}{s.country?.split('، ').map(c => fact('country', c))}{fact('studio', s.studio)}{fact('age', s.age)}</div>
       {s.about && <p class="about">{s.about}{s.ref && <> <a href={s.ref} target="_blank" rel="noopener">المصدر: ويكيبيديا</a></>}</p>}
       <div class="row" data-row><PlayLink s={s} start />{song && <a class="btn" href={watch(themes, song)}><Icon i="note" />التتر</a>}<button class="btn" aria-pressed={fav} onClick={() => toggleFav(s.id)}><Icon i="heart" />{fav ? 'في مفضلتك' : 'أضف للمفضلة'}</button></div></div></section>
-    <div class="lift page"><div class="picks">{langs(s).length > 1 && <div class="facet" data-row><span>الدبلجة</span><div>{langs(s).map(l => <button class="chip" key={l} aria-pressed={l === lang} onClick={() => { setLang(l); update(() => ({ lang: l })); }}>{LANGS[l] ?? l}</button>)}</div></div>}
+    <div class="lift page">{list.some(away) && <p class="about">{list.every(away) ? 'حلقات هذا الكرتون' : `${episodes(list.filter(away).length)} من هذا الكرتون`} تنفتح في يوتيوب، لأن صاحبها ما يسمح بتشغيلها خارجه. ونحفظ لك وين وصلت.</p>}<div class="picks">{langs(s).length > 1 && <div class="facet" data-row><span>الدبلجة</span><div>{langs(s).map(l => <button class="chip" key={l} aria-pressed={l === lang} onClick={() => { setLang(l); update(() => ({ lang: l })); }}>{LANGS[l] ?? l}</button>)}</div></div>}
         {parts.length > 1 && <div class="facet" data-row><span>الأجزاء</span><div>{parts.map(x => <button class="chip" key={x} onClick={() => go(x)}>الجزء {x}</button>)}</div></div>}</div>
       {parts.map(x => { const eps = list.filter(e => e.s === x); return <section key={x}><h2 id={`part-${x}`}>{parts.length > 1 ? `الجزء ${x}، ` : ''}{episodes(eps.length)}</h2><div class="grid">{eps.map(e => <EpisodeCard key={`${e.s}/${e.n}`} s={s} e={e} lang={lang} />)}</div></section>; })}
       {!!s.cast?.length && <><h2>أصوات النسخة العربية{s.dubStudio ? `، ${s.dubStudio}` : ''}</h2><div class="people">{s.cast.map(c => <Person key={c.role} name={c.actor} note={c.role} />)}</div></>}

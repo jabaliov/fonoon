@@ -5,6 +5,8 @@ import { done, epKey, me } from './store';
 import { langs } from './search';
 export const video = (e: Episode, lang: string) => e.v.find(v => v.l === lang) ?? e.v.find(v => v.l === 'ar') ?? e.v[0];
 export const watch = (s: Show, e: Episode, extra = '') => `#/watch/${s.id}/${e.s}/${e.n}${extra}`;
+/** صاحب الفيديو قفل تشغيله خارج يوتيوب */
+export const away = (e: Episode) => e.v.every(v => v.x);
 export const epName = (s: Show, e: Episode, lang = 'ar') => e.t[lang] ?? e.t.ar ?? `الحلقة ${e.n}`;
 export const seasons = (s: Show) => [...new Set(s.episodes.map(e => e.s))];
 export const cover = (s: Show) => { const own = s.episodes.filter(e => e.v.some(v => v.l === 'ar')), list = own.length ? own : s.episodes; return video(list[Math.min(2, list.length - 1)], 'ar').id; };
@@ -20,7 +22,7 @@ export const ShowCard = ({ s }: { s: Show }) => <a class="card" href={`#/show/${
 export function EpisodeCard({ s, e, lang = 'ar', named }: { s: Show; e: Episode; lang?: string; named?: boolean }) {
   const p = me()?.seen[epKey(s.id, e.s, e.n)], many = seasons(s).length > 1;
   return <a class={`ep ${done(p) ? 'done' : ''}`} href={watch(s, e)}><span class="pic"><Still id={video(e, lang).id} />{p && p.dur > 0 && <i class="bar" style={{ '--p': p.at / p.dur }} />}</span>
-    <b>{named ? s.ar : e.t[lang] ?? e.t.ar ?? `الحلقة ${e.n}`}</b><small>{many && named ? `الجزء ${e.s}، ` : ''}{named || e.t[lang] || e.t.ar ? `الحلقة ${e.n}` : ''}{done(p) ? ' شاهدتها' : ''}</small></a>;
+    <b>{named ? s.ar : e.t[lang] ?? e.t.ar ?? `الحلقة ${e.n}`}</b><small>{many && named ? `الجزء ${e.s}، ` : ''}{named || e.t[lang] || e.t.ar ? `الحلقة ${e.n}` : ''}{done(p) ? ' شاهدتها' : ''}{away(e) ? <span class="away">في يوتيوب</span> : ''}</small></a>;
 }
 export const Rail = ({ title, children, href }: { title: string; children: any; href?: string }) => <section class="rail"><h2>{href ? <a href={href}>{title}</a> : title}</h2><div class="track" data-row>{children}</div></section>;
 export const Empty = ({ children, href, label }: { children: any; href: string; label: string }) => <div class="empty"><p>{children}</p><a class="btn" href={href}>{label}</a></div>;
