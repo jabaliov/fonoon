@@ -1,4 +1,5 @@
 import groovy.json.JsonSlurper
+import java.net.URI
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
 // نفس الغلاف لكل التطبيقات: ./gradlew assembleRelease -Papp=cartoon
 val app = (findProperty("app") ?: "cartoon").toString()
@@ -16,7 +17,7 @@ android {
         resValue("string", "app_name", cfg["name"].toString())
         val home = (findProperty("home") ?: "https://jabaliov.github.io/fonoon/$app/").toString()
         buildConfigField("String", "HOME", "\"$home\"")
-        java.net.URI(home).let { manifestPlaceholders["linkHost"] = it.host; manifestPlaceholders["linkPath"] = it.path }
+        URI(home).let { manifestPlaceholders["linkHost"] = it.host; manifestPlaceholders["linkPath"] = it.path }
     }
     buildFeatures.buildConfig = true
     sourceSets["main"].res.srcDir(root.resolve("apps/$app/tv-res"))

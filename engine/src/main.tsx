@@ -35,4 +35,9 @@ const trail = new Trail(); trail.visit(location.hash); addEventListener('hashcha
 (window as any).fonoonBack = () => { if (document.querySelector('.player.wide')) { dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); return true; } const to = trail.back(location.hash); if (to === null) return false; location.hash = to; return true; };
 install(() => { if (!(window as any).fonoonBack()) window.FonoonTV?.exit(); });
 render(<App />, document.getElementById('app')!);
-if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register('./sw.js');
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  const sw = navigator.serviceWorker, had = !!sw.controller;
+  // نسخة جديدة وصلت أول ما فتح: نعرضها مباشرة، إلا إذا كان يشاهد أو يكتب
+  sw.addEventListener('controllerchange', () => { if (had && performance.now() < 20000 && !/^#\/(watch|add|search)/.test(location.hash) && document.activeElement?.tagName !== 'INPUT') location.reload(); });
+  sw.register('./sw.js');
+}
