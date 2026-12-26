@@ -1,5 +1,5 @@
 export interface Video { id: string; l: string; by: string; d: number; /** يشتغل في يوتيوب فقط */ x?: 1 }
-export interface Episode { s: number; n: number; t: Record<string, string>; v: Video[]; /** اسم العمل للمشهد */ of?: string; show?: string }
+export interface Episode { s: number; n: number; t: Record<string, string>; v: Video[]; /** اسم العمل للمشهد */ of?: string; show?: string; /** المجموعة اللي منها: تترات أو مشاهد أو أغاني */ reel?: string }
 export interface Cast { role: string; actor: string }
 export interface Show {
   id: string; ar: string; en: string; year?: number; country?: string; studio?: string; dubStudio?: string;
@@ -10,7 +10,7 @@ export interface Moment { show: string; s: number; n: number; at: number; text: 
 export interface Theme { id: string; t: string; d: number; show?: string; /** نسخ بديلة */ b?: string[] }
 /** مشهد قصير مشهور، ممكن يكون من عمل مو موجود عندنا */
 export interface Clip extends Theme { of: string }
-export interface Catalog { updated: string; themes: Theme[]; /** غائب في الفهارس المحفوظة قبل إضافته */ scenes?: Clip[]; shelves?: Shelf[]; shows: Show[]; moments: Moment[] }
+export interface Catalog { updated: string; themes: Theme[]; /** غائب في الفهارس المحفوظة قبل إضافته */ scenes?: Clip[]; songs?: Clip[]; shelves?: Shelf[]; shows: Show[]; moments: Moment[] }
 /** رف في صفحة الأعمال. كل عمل له رف أساسي واحد، وalso رف ثانٍ يتوقعه الناس فيه */
 export interface Shelf { id: string; t: string; side: 'big' | 'small'; shows: string[]; also?: string[]; /** العمل اللي صورته على الباب */ face?: string }
 export interface AppConfig { name: string; slug: string; tagline: string; developer: string; github: string; repo: string; people: string; works?: string; version: string; features: Record<string, boolean> }

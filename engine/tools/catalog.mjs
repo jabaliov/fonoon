@@ -15,7 +15,8 @@ export function buildCatalog(app) {
   }).filter(s => s.episodes.length);
   const themes = fs.existsSync(new URL('themes.json', dir)) ? read('themes.json') : [];
   const scenes = fs.existsSync(new URL('scenes.json', dir)) ? read('scenes.json') : [];
+  const songs = fs.existsSync(new URL('songs.json', dir)) ? read('songs.json') : [];
   const shelves = fs.existsSync(new URL('shelves.json', dir)) ? read('shelves.json') : [];
   for (const s of shows) { const t = themes.find(x => x.show === s.id); if (t) s.theme = t.id; }
-  return { updated: new Date().toISOString().slice(0, 10), shows, themes, scenes, shelves, moments: read('moments.json') };
+  return { updated: new Date().toISOString().slice(0, 10), shows, themes, scenes, songs, shelves, moments: read('moments.json') };
 }

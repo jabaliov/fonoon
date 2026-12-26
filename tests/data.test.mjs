@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import { buildCatalog } from '../engine/tools/catalog.mjs';
 for (const app of fs.readdirSync('apps').filter(a => fs.existsSync(`apps/${a}/app.json`))) test(`فهرس ${app} سليم`, () => {
-  const { shows, moments, themes, scenes, shelves } = buildCatalog(app); assert.ok(shows.length);
+  const { shows, moments, themes, scenes, songs, shelves } = buildCatalog(app); assert.ok(shows.length);
   assert.equal(new Set(shows.map(s => s.id)).size, shows.length);
   for (const s of shows) { assert.ok(s.genres.length && s.age && s.colors.length === 3, s.id); const k = new Set();
     if (s.full) assert.ok(s.episodes.every(e => e.s > 0) && s.full.every(e => e.s === 0), s.id); else assert.equal(new Set(s.episodes.map(e => e.s === 0)).size, 1, s.id);
@@ -9,6 +9,8 @@ for (const app of fs.readdirSync('apps').filter(a => fs.existsSync(`apps/${a}/ap
   for (const t of themes) { assert.match(t.id, /^[\w-]{11}$/); assert.ok(t.t && t.d > 30 && t.d < 300, t.t); assert.ok(!t.show || shows.some(s => s.id === t.show), t.show); }
   assert.equal(new Set(scenes.map(x => x.id)).size, scenes.length);
   for (const x of scenes) { assert.match(x.id, /^[\w-]{11}$/); assert.ok(x.t && x.of && x.d >= 15 && x.d < 300, x.t); assert.ok(!x.show || shows.some(s => s.id === x.show), x.show); }
+  assert.equal(new Set([...songs, ...themes].flatMap(x => [x.id, ...(x.b ?? [])])).size, [...songs, ...themes].flatMap(x => [x.id, ...(x.b ?? [])]).length, 'فيديو مكرر بين التترات والأغاني');
+  for (const x of songs) { assert.match(x.id, /^[\w-]{11}$/); assert.ok(x.t && x.of && x.d >= 25 && x.d < 420, x.t); assert.ok(!x.show || shows.some(s => s.id === x.show), x.show); }
   if (shelves.length) for (const s of shows) { const on = shelves.filter(x => x.shows.includes(s.id)); assert.equal(on.length, 1, `${s.id} لازم له رف أساسي واحد في shelves.json`); assert.equal(on[0].side, s.age === 'للصغار' ? 'small' : 'big', s.id); }
   for (const x of shelves) { assert.ok(x.shows.length <= 25, `رف «${x.t}» كبر، اقسمه`); const l = [...x.shows, ...(x.also ?? [])]; assert.equal(new Set(l).size, l.length, x.t); for (const id of l) assert.ok(shows.some(s => s.id === id), id); }
   if (fs.existsSync(`apps/${app}/full.json`)) { const l = JSON.parse(fs.readFileSync(`apps/${app}/full.json`)); assert.equal(new Set(l.map(x => x.id)).size, l.length); for (const x of l) assert.ok(x.p > 0 && x.d > 1800 && shows.some(s => s.id === x.show), x.id); }

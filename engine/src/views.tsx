@@ -54,10 +54,10 @@ export function Works({ shows, shelves }: { shows: Show[]; shelves: Shelf[] }) {
 }
 export const ShelfPage = ({ x }: { x: Full }) => <div class="page"><header class="head"><h1>{x.t}</h1><p>{works(x.list.length)}</p></header><div class="grid">{x.list.map((s, i) => <ShowCard key={s.id} s={s} start={!i} />)}</div></div>;
 /** التترات والمشاهد في مكان واحد */
-export function Memories({ themes, scenes }: { themes: Show; scenes: Show }) {
+export function Memories({ themes, scenes, songs }: { themes: Show; scenes: Show; songs: Show }) {
   const one = [...new Map(scenes.episodes.map(e => [e.of, e])).values()];
   const part = (s: Show, title: string, list: Episode[], start?: boolean) => s.episodes.length > 0 && <Rail title={title} href={`#/${s.id}`}><a class="more" href={`#/${s.id}`} {...(start ? { 'data-start': true } : {})}><b>الكل</b><small>{s.episodes.length}</small></a>{list.slice(0, 16).map(e => <ThemeCard key={e.n} e={e} />)}</Rail>;
-  return <div class="page"><header class="head"><h1>الذكريات</h1></header>{part(themes, 'التترات', themes.episodes, true)}{part(scenes, 'مشاهد ما تنتسي', one)}</div>;
+  return <div class="page"><header class="head"><h1>الذكريات</h1></header>{part(themes, 'التترات', themes.episodes, true)}{part(songs, 'أغاني ما تنتسي', songs.episodes)}{part(scenes, 'مشاهد ما تنتسي', one)}</div>;
 }
 export const Reel = ({ s }: { s: Show }) => <div class="page"><header class="head"><h1>{s.ar}</h1>{s.episodes[0] && <a class="btn main" data-start href={watch(s, s.episodes[0])}><Icon i="play" />شغّلها ورا بعض</a>}</header><div class="grid">{s.episodes.map(e => <ThemeCard key={e.n} e={e} />)}</div></div>;
 
@@ -78,7 +78,8 @@ export function All({ shows, params }: { shows: Show[]; params: URLSearchParams 
     <div class="grid">{list.map(s => <ShowCard key={s.id} s={s} />)}</div></div>;
 }
 
-export function ShowPage({ s, themes, scenes }: { s: Show; themes: Show; scenes: Show }) {
+export function ShowPage({ s, themes, scenes, songs }: { s: Show; themes: Show; scenes: Show; songs: Show }) {
+  const tunes = [...themes.episodes, ...songs.episodes].filter(e => e.show === s.id);
   const clips = scenesOf(scenes, s);
   const p = me()!, [lang, setLang] = useState(langs(s).includes(p.lang) ? p.lang : langs(s)[0]), [sure, setSure] = useState(false);
   const fav = p.favs.includes(s.id), list = s.episodes.filter(e => e.v.some(v => v.l === lang)), parts = seasons({ ...s, episodes: list }), song = themes.episodes.find(e => e.v[0].id === s.theme);
@@ -91,6 +92,7 @@ export function ShowPage({ s, themes, scenes }: { s: Show; themes: Show; scenes:
     <div class="lift page">{list.some(away) && <p class="about">{list.every(away) ? only(s) ? 'فيديوهات هذا العمل' : 'حلقات هذا الكرتون' : `${episodes(list.filter(away).length)} من هذا الكرتون`} تنفتح في يوتيوب، لأن صاحبها ما يسمح بتشغيلها خارجه. ونحفظ لك وين وصلت.</p>}<div class="picks">{langs(s).length > 1 && <div class="facet" data-row><span>الدبلجة</span><div>{langs(s).map(l => <button class="chip" key={l} aria-pressed={l === lang} onClick={() => { setLang(l); update(() => ({ lang: l })); }}>{LANGS[l] ?? l}</button>)}</div></div>}
         {parts.length > 1 && <div class="facet" data-row><span>الأجزاء</span><div>{parts.map(x => <button class="chip" key={x} onClick={() => go(x)}>الجزء {x}</button>)}</div></div>}</div>
       {parts.map(x => { const eps = list.filter(e => e.s === x); return <section key={x}><h2 id={`part-${x}`}>{only(s) ? 'العمل كاملًا' : <>{parts.length > 1 ? `الجزء ${x}، ` : ''}{episodes(eps.length)}</>}</h2>{eps.length > 60 && <div class="facet" data-row><span>اقفز إلى</span><div>{Array.from({ length: Math.ceil(eps.length / 50) }, (_, i) => eps.slice(i * 50, i * 50 + 50)).map(g => <button class="chip" key={g[0].n} onClick={() => jump(document.querySelector(`.grid a[href="${watch(s, g[0])}"]`))}>{g[0].n} إلى {g[g.length - 1].n}</button>)}</div></div>}<div class="grid">{eps.map(e => <EpisodeCard key={`${e.s}/${e.n}`} s={s} e={e} lang={lang} />)}</div></section>; })}
+      {(tunes.length > 1 || tunes.some(e => e.reel === 'songs')) && <Rail title="تتراته وأغانيه">{tunes.map(e => <ThemeCard key={`${e.reel}${e.n}`} e={e} />)}</Rail>}
       {clips.length > 0 && <Rail title="مشاهد">{clips.map(e => <ThemeCard key={e.n} e={e} />)}</Rail>}
       {!!s.cast?.length && <><h2>أصوات النسخة العربية{s.dubStudio ? `، ${s.dubStudio}` : ''}</h2><div class="people">{s.cast.map(c => <Person key={c.role} name={c.actor} note={c.role} />)}</div></>}
       {s.own && !p.kids && <div class="row end"><button class="btn" onClick={() => flipOwn(s.id)}>اعكس ترتيب الحلقات</button><button class="btn" onClick={() => { if (sure) { location.hash = '#/'; removeOwn(s.id); } else setSure(true); }}>{sure ? 'متأكد؟ اضغط للحذف' : 'احذف هذا الكرتون'}</button></div>}</div></>;
@@ -107,19 +109,21 @@ export function Voice({ shows, name }: { shows: Show[]; name: string }) {
   return <div class="page"><header class="head"><h1>{name}</h1><p>{works(list.length)}</p></header>{list.map(s => <section class="credit" key={s.id}><ShowCard s={s} /><ul>{roles.filter(r => r.show === s).map(r => <li key={r.role}>{r.role}</li>)}</ul></section>)}</div>;
 }
 
-export function Search({ cat, shows, shelves, themes, scenes, params }: { cat: Catalog; shelves: Shelf[]; themes: Show; scenes: Show; shows: Show[]; params: URLSearchParams }) {
+export function Search({ cat, shows, shelves, themes, scenes, songs: tunes, params }: { cat: Catalog; shelves: Shelf[]; themes: Show; scenes: Show; songs: Show; shows: Show[]; params: URLSearchParams }) {
   const [q, setQ] = useState(params.get('q') ?? ''), mine = me()!.moments, r = useMemo(() => search(cat, shows, q, mine), [q, shows]), used = Object.values(r.filters);
   const type = (v: string) => { setQ(v); history.replaceState(null, '', `#/search?q=${encodeURIComponent(v)}`); };
   const bare = norm(q).replace(/(^| )(ال)?(تتر|تترات|شاره|شارات|اغنيه|اغاني)( |$)/g, ' ').trim(), songs = norm(q) ? themes.episodes.filter(e => bare ? score(bare, norm(e.t.ar)) >= 2 : /تتر|شار/.test(norm(q))).slice(0, 16) : [];
+  const air = norm(q) ? tunes.episodes.filter(e => bare ? score(bare, norm(`${e.t.ar} ${e.of}`)) >= 2 : /[اغ]غن|اغاني/.test(norm(q))).slice(0, 24) : [];
   const say = norm(q).replace(/(^| )(ال)?(مشهد|مشاهد|لحظه|لحظات)( |$)/g, ' ').trim(), clips = norm(q) ? scenes.episodes.filter(e => say ? score(say, norm(`${e.t.ar} ${e.of}`)) >= 2 : true).slice(0, 24) : [];
   const doors = norm(q).length > 2 ? fill(shelves, shows).filter(x => score(norm(q), norm(x.t)) >= 2) : [];
-  const nothing = norm(q) && !doors.length && !songs.length && !clips.length && !r.shows.length && !r.episodes.length && !r.people.length && !r.roles.length && !r.moments.length;
+  const nothing = norm(q) && !doors.length && !songs.length && !air.length && !clips.length && !r.shows.length && !r.episodes.length && !r.people.length && !r.roles.length && !r.moments.length;
   return <div class="page"><label class="search"><Icon i="search" /><input data-start type="search" value={q} onInput={e => type(e.currentTarget.value)} placeholder="كرتون، شخصية، مدبلج، أو لحظة" aria-label="ابحث" enterkeyhint="search" /></label>
     {!norm(q) && <div class="tries" data-row>{['توم سوير 12', 'دراما الثمانينات', 'تتر النمر المقنع', 'مشاهد غرندايزر', 'مغامرات اليابان'].map(t => <button class="chip" key={t} onClick={() => type(t)}>{t}</button>)}</div>}
     {used.length > 0 && <p class="about">فهمت: {used.join(' + ')}</p>}{nothing && <div class="empty"><p>ما لقينا «{q}». جرّب كلمة أقصر، أو تصفّح بالفلاتر.</p><a class="btn" href="#/explore">استكشف</a></div>}
     {doors.length > 0 && <div class="doors">{doors.map(x => <Door key={x.id} x={x} />)}</div>}
     {r.moments.length > 0 && <Rail title="لحظات">{r.moments.map(m => <MomentCard key={m.show + m.n + m.at} m={m} shows={shows} />)}</Rail>}
     {r.episodes.length > 0 && <Rail title="حلقات">{r.episodes.map(x => <EpisodeCard key={x.show.id + x.ep.s + x.ep.n} s={x.show} e={x.ep} named />)}</Rail>}
+    {air.length > 0 && <Rail title="أغاني">{air.map(e => <ThemeCard key={e.n} e={e} />)}</Rail>}
     {songs.length > 0 && <Rail title="تترات">{songs.map(e => <ThemeCard key={e.n} e={e} />)}</Rail>}
     {clips.length > 0 && <Rail title="مشاهد">{clips.map(e => <ThemeCard key={e.n} e={e} />)}</Rail>}
     {r.roles.length > 0 && <><h2>شخصيات</h2><div class="people">{r.roles.map(x => <Person key={x.show.id + x.role} name={x.role} note={`${x.show.ar}، بصوت ${x.actor}`} href={`#/show/${x.show.id}`} />)}</div></>}

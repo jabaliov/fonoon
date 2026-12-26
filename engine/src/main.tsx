@@ -8,11 +8,11 @@ import { Add, All, Import, Memories, Reel, ShelfPage, Works, Home, Mine, Profile
 import { Trail } from './trail';
 import { Player } from './player';
 import { Avatar } from './paper';
-import { Back, cover, Empty, fill, find, isReel, sceneShow, themeShow } from './ui';
+import { Back, cover, Empty, fill, find, isReel, sceneShow, songShow, themeShow } from './ui';
 const route = () => { const [path, q] = (location.hash.slice(1) || '/').split('?'); return { key: location.hash || '#/', path, parts: path.split('/').filter(Boolean).map(decodeURIComponent), params: new URLSearchParams(q) }; };
 if (window.FonoonTV || /[?&]tv/.test(location.search)) document.documentElement.dataset.tv = '1';
 /** صفحات داخلية: لها زر رجوع، وتحدد قسمها في القائمة */
-const DEEP = /^(show|voice|voices|shelf|all|themes|scenes)$/, UNDER: Record<string, string> = { shelf: 'explore', all: 'explore', voices: 'explore', voice: 'explore', themes: 'memories', scenes: 'memories' };
+const DEEP = /^(show|voice|voices|shelf|all|themes|scenes|songs)$/, UNDER: Record<string, string> = { shelf: 'explore', all: 'explore', voices: 'explore', voice: 'explore', themes: 'memories', scenes: 'memories', songs: 'memories' };
 function App() {
   useStore(); const [cat, setCat] = useState<Catalog | null>(null), [bad, setBad] = useState(false), [r, setR] = useState(route()), p = me();
   const fetchCat = () => { setBad(false); fetch('./catalog.json').then(x => { if (!x.ok) throw 0; return x.json(); }).then((c: Catalog) => { adopt(c.shows); setCat(c); }).catch(() => setBad(true)); };
@@ -22,11 +22,11 @@ function App() {
   if (bad) return <div class="gate"><h1>ما قدرنا نحمّل الكرتون</h1><p>تأكد من الإنترنت وجرّب مرة ثانية.</p><button class="btn main" data-start onClick={fetchCat}>جرّب مرة ثانية</button></div>;
   if (!cat) return <div class="gate wait" aria-label="نحمّل"><i /></div>;
   if (!p) return <Profiles pic={cover(cat.shows.find(s => s.id === 'tom-sawyer') ?? cat.shows[0])} />;
-  const every = [...get().own.map(ownShow), ...cat.shows], shows = p.kids ? every.filter(s => s.kids) : every, [a, id, s, n] = r.parts, themes = themeShow([...cat.themes, ...shows.filter(s => s.own && s.theme && !cat.themes.some(t => t.id === s.theme)).map(s => ({ id: s.theme!, t: s.ar, d: 0 }))]), scenes = sceneShow(p.kids ? [] : cat.scenes ?? []), shelves = cat.shelves ?? [], shelf = a === 'shelf' && fill(shelves, shows).find(x => x.id === id), show = id === 'themes' ? themes : id === 'scenes' ? scenes : shows.find(x => x.id === id);
+  const every = [...get().own.map(ownShow), ...cat.shows], shows = p.kids ? every.filter(s => s.kids) : every, [a, id, s, n] = r.parts, themes = themeShow([...cat.themes, ...shows.filter(s => s.own && s.theme && !cat.themes.some(t => t.id === s.theme)).map(s => ({ id: s.theme!, t: s.ar, d: 0 }))]), scenes = sceneShow(p.kids ? [] : cat.scenes ?? []), songs = songShow(cat.songs ?? []), shelves = cat.shelves ?? [], shelf = a === 'shelf' && fill(shelves, shows).find(x => x.id === id), show = id === 'themes' ? themes : id === 'scenes' ? scenes : id === 'songs' ? songs : shows.find(x => x.id === id);
   const page = () => {
-    if (!a) return <Home shows={shows} themes={themes} shelves={shelves} />; if (a === 'all' || (a === 'explore' && [...r.params].length)) return <All shows={shows} params={r.params} />; if (a === 'explore') return <Works shows={shows} shelves={shelves} />; if (shelf) return <ShelfPage key={id} x={shelf} />; if (a === 'memories') return <Memories themes={themes} scenes={scenes} />; if (a === 'search') return <Search cat={cat} shelves={shelves} themes={themes} scenes={scenes} shows={shows} params={r.params} />;
-    if (a === 'voices') return <Voices shows={shows} />; if (a === 'voice') return <Voice shows={shows} name={id} />; if (a === 'me') return <Mine shows={shows} />; const reel = a === 'show' ? id : a; if (isReel(reel)) return <Reel key={reel} s={reel === 'themes' ? themes : scenes} />; if (a === 'import' && !p.kids) return <Import raw={id ?? ''} />; if (a === 'add' && !p.kids) return <Add />; if (a === 'unlock') return <Unlock />;
-    if (a === 'show' && show) return <ShowPage key={id} s={show} themes={themes} scenes={scenes} />; const e = show && find(show, { s: Number(s), n: Number(n) });
+    if (!a) return <Home shows={shows} themes={themes} shelves={shelves} />; if (a === 'all' || (a === 'explore' && [...r.params].length)) return <All shows={shows} params={r.params} />; if (a === 'explore') return <Works shows={shows} shelves={shelves} />; if (shelf) return <ShelfPage key={id} x={shelf} />; if (a === 'memories') return <Memories themes={themes} scenes={scenes} songs={songs} />; if (a === 'search') return <Search cat={cat} shelves={shelves} themes={themes} scenes={scenes} songs={songs} shows={shows} params={r.params} />;
+    if (a === 'voices') return <Voices shows={shows} />; if (a === 'voice') return <Voice shows={shows} name={id} />; if (a === 'me') return <Mine shows={shows} />; const reel = a === 'show' ? id : a; if (isReel(reel)) return <Reel key={reel} s={reel === 'themes' ? themes : reel === 'songs' ? songs : scenes} />; if (a === 'import' && !p.kids) return <Import raw={id ?? ''} />; if (a === 'add' && !p.kids) return <Add />; if (a === 'unlock') return <Unlock />;
+    if (a === 'show' && show) return <ShowPage key={id} s={show} themes={themes} scenes={scenes} songs={songs} />; const e = show && find(show, { s: Number(s), n: Number(n) });
     if (a === 'watch' && show && e) return <Player key={r.key} s={show} e={e} at={r.params.has('t') ? Number(r.params.get('t')) : undefined} />;
     return <Empty href="#/" label="الرئيسية">هذي الصفحة غير موجودة.</Empty>;
   };

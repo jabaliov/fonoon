@@ -44,10 +44,12 @@ export const PlayLink = ({ s, start }: { s: Show; start?: boolean }) => { if (on
 
 export const Back = () => <button class="btn back" onClick={() => (window as any).fonoonBack()}><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" /></svg>رجوع</button>;
 /** كل التترات كعمل واحد، فيشتغل عليها نفس المشغّل والتنقل */
-const reel = (id: string, ar: string, list: (Theme & Partial<Clip>)[]): Show => ({ id, ar, en: '', genres: [], age: '', colors: ['', '', ''], episodes: list.map((x, i) => ({ s: 1, n: i + 1, t: { ar: x.t }, of: x.of, show: x.show, v: [x.id, ...(x.b ?? [])].map(id => ({ id, l: 'ar', by: '', d: x.d })) })) });
+const reel = (id: string, ar: string, list: (Theme & Partial<Clip>)[]): Show => ({ id, ar, en: '', genres: [], age: '', colors: ['', '', ''], episodes: list.map((x, i) => ({ s: 1, n: i + 1, t: { ar: x.t }, of: x.of, show: x.show, reel: id, v: [x.id, ...(x.b ?? [])].map(id => ({ id, l: 'ar', by: '', d: x.d })) })) });
 export const themeShow = (list: Theme[]) => reel('themes', 'التترات', list);
 export const sceneShow = (list: Clip[]) => reel('scenes', 'المشاهد', list);
-export const isReel = (id: string) => id === 'themes' || id === 'scenes';
+/** أغاني من وسط الحلقات، وأغاني ارتبطت بالكرتون */
+export const songShow = (list: Clip[]) => reel('songs', 'الأغاني', list);
+export const isReel = (id: string) => id === 'themes' || id === 'scenes' || id === 'songs';
 /** مشاهد عمل معيّن، وتشمل الأعمال اللي أضافها المستخدم بنفس الاسم */
 export const scenesOf = (scenes: Show, s: Show) => scenes.episodes.filter(e => e.show === s.id || (s.own && e.of && s.ar.startsWith(e.of)));
-export const ThemeCard = ({ e }: { e: Episode }) => <a class="ep" href={`#/watch/${e.of ? 'scenes' : 'themes'}/1/${e.n}`}><span class="pic"><Still id={e.v[0].id} /></span><b>{e.t.ar}</b>{e.of && <small>{e.of}</small>}</a>;
+export const ThemeCard = ({ e }: { e: Episode }) => <a class="ep" href={`#/watch/${e.reel ?? 'themes'}/1/${e.n}`}><span class="pic"><Still id={e.v[0].id} /></span><b>{e.t.ar}</b>{e.of && <small>{e.of}</small>}</a>;
