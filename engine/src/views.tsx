@@ -6,9 +6,10 @@ import { parse, readList } from './yt';
 import { FACETS, Filters, Facet, langs, matches, options, search } from './search';
 import { Avatar, Face, Icon, Scene } from './paper';
 import { away, cover, Empty, EpisodeCard, meta, PlayLink, Rail, resume, seasons, ShowCard, ThemeCard, watch } from './ui';
+import { justUpdated, latest } from './latest';
 import { clock, count, episodes, LANGS, norm, score } from './text';
 
-const works = (n: number) => count(n, 'عمل', 'عملان', 'أعمال').replace('عمل واحدة', 'عمل واحد');
+const works = (n: number) => count(n, 'عمل', 'عملان', 'أعمال', n % 100 > 10 ? 'عملًا' : 'عمل').replace('عمل واحدة', 'عمل واحد');
 const rank = (s: Show) => s.own ? 0 : s.classic ? 1 : 2;
 const query = (f: Filters) => { const p = new URLSearchParams(Object.entries(f).filter(x => x[1]) as [string, string][]); return `#/explore?${p}`; };
 
@@ -92,7 +93,7 @@ export function Mine({ shows }: { shows: Show[] }) {
   return <div class="page"><header class="who"><Avatar p={p} /><div><h1>{p.name}</h1><button class="btn" onClick={leave}>بدّل الحساب</button></div></header>
     <h2>المفضلة</h2>{favs.length ? <div class="grid">{favs.map(s => <ShowCard key={s.id} s={s} />)}</div> : <Empty href="#/explore" label="تصفّح الكرتون">افتح أي كرتون واضغط «أضف للمفضلة».</Empty>}
     <h2>لحظاتك</h2>{p.moments.length ? <div class="list">{p.moments.map(m => <div class="line" key={m.show + m.n + m.at} data-row><MomentCard m={m} shows={shows} /><button class="btn" onClick={() => update(x => ({ moments: x.moments.filter(y => y !== m) }))}>احذف</button></div>)}</div> : <p class="about">وأنت تشاهد، اضغط «احفظ اللحظة» واكتب وش صار. بعدها تلقاها بالبحث.</p>}
-    {!p.kids && get().own.length > 0 && <Share />}{!p.kids && <Pin />}<footer class="credits"><p>برمجة <a href={__APP__.github} target="_blank" rel="noopener">{__APP__.developer}</a></p><p>{__APP__.name} {__APP__.version}. مشروع غير رسمي. الفيديوهات من مشغّل يوتيوب ومن قنواتها هناك. معلومات الأعمال من ويكيبيديا، برخصة CC BY-SA.</p><a href={__APP__.repo} target="_blank" rel="noopener">الكود على GitHub</a></footer></div>;
+    {!p.kids && get().own.length > 0 && <Share />}{!p.kids && <Pin />}<Latest shows={shows} /><footer class="credits"><p>برمجة <a href={__APP__.github} target="_blank" rel="noopener">{__APP__.developer}</a></p><p>{__APP__.name} {__APP__.version}. مشروع غير رسمي. الفيديوهات من مشغّل يوتيوب ومن قنواتها هناك. معلومات الأعمال من ويكيبيديا، برخصة CC BY-SA.</p><a href={__APP__.repo} target="_blank" rel="noopener">الكود على GitHub</a></footer></div>;
 }
 function Pin() { const [v, setV] = useState(get().pin); return <section class="pin"><h2>رمز الوالدين</h2><p class="about">يُطلب للخروج من حساب الأطفال. اتركه فاضيًا لإلغائه.</p><input inputMode="numeric" maxLength={4} value={v} aria-label="رمز من أربعة أرقام" onInput={e => { const x = e.currentTarget.value.replace(/\D/g, ''); setV(x); if (x.length === 4 || !x) set({ pin: x }); }} />{v.length > 0 && v.length < 4 && <small>أربعة أرقام</small>}</section>; }
 export function leave() { const s = get(); if (me()?.kids && s.pin) { location.hash = '#/unlock'; return; } set({ current: null }); location.hash = '#/'; }
@@ -129,5 +130,11 @@ export function Import({ raw }: { raw: string }) {
   if (!list.length) return <div class="page"><Empty href="#/" label="الرئيسية">هذا الرابط ما فيه كرتون نقدر نقرأه.</Empty></div>;
   return <div class="page"><header class="head"><h1>{works(list.length)} للإضافة</h1><button class="btn main" data-start onClick={() => { addPack(list); update(() => ({ side: 'big' })); location.hash = '#/'; }}>أضفها كلها</button></header><p class="about">تنضاف لهذا الجهاز فقط، وتقدر تحذف أي واحد منها بعدين.</p>
     <ul class="import">{list.map(o => <li key={o.name}><b>{o.name}</b><small>{episodes(o.videos.length)}</small></li>)}</ul></div>;
+}
+function Latest({ shows }: { shows: Show[] }) {
+  const [say, setSay] = useState(''), [busy, setBusy] = useState(false), all = shows.filter(s => !s.own);
+  useEffect(() => { if (justUpdated()) setSay('تم، هذي آخر نسخة.'); }, []);
+  const go = () => { setBusy(true); setSay(''); latest().catch(() => { setBusy(false); setSay('ما قدرنا نحدّث. تأكد من الإنترنت وجرّب مرة ثانية.'); }); };
+  return <section class="latest"><h2>التحديث</h2><p class="about">عندك الآن {works(all.length)} و{episodes(all.reduce((n, s) => n + s.episodes.length, 0))}. حساباتك ومفضلتك تبقى مثل ما هي.</p><button class="btn" disabled={busy} onClick={go}>{busy ? 'نحدّث' : 'حدّث لآخر نسخة'}</button><p role="status">{say}</p></section>;
 }
 function Share() { const [ok, setOk] = useState(''); return <section><h2>انقل إضافاتك لجهاز ثاني</h2><p class="about">انسخ الرابط وافتحه على الجهاز الثاني، ثم اضغط «أضفها كلها».</p><button class="btn" onClick={() => navigator.clipboard.writeText(`${location.origin}${location.pathname}#/import/${makePack(get().own)}`).then(() => setOk('انسخ'), () => setOk('ما قدرنا ننسخ من هذا الجهاز'))}>{ok === 'انسخ' ? 'انتسخ الرابط' : ok || 'انسخ الرابط'}</button></section>; }
