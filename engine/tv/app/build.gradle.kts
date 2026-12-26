@@ -14,7 +14,9 @@ android {
         minSdk = 23; targetSdk = 34
         versionName = v; versionCode = v.split(".").fold(0) { a, p -> a * 100 + p.toInt() }
         resValue("string", "app_name", cfg["name"].toString())
-        buildConfigField("String", "HOME", "\"${findProperty("home") ?: "https://jabaliov.github.io/fonoon/$app/"}\"")
+        val home = (findProperty("home") ?: "https://jabaliov.github.io/fonoon/$app/").toString()
+        buildConfigField("String", "HOME", "\"$home\"")
+        java.net.URI(home).let { manifestPlaceholders["linkHost"] = it.host; manifestPlaceholders["linkPath"] = it.path }
     }
     buildFeatures.buildConfig = true
     sourceSets["main"].res.srcDir(root.resolve("apps/$app/tv-res"))

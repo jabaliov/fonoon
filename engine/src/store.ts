@@ -4,7 +4,7 @@ export interface Progress { show: string; s: number; n: number; at: number; dur:
 export interface Profile { id: string; name: string; face: number; kids: boolean; favs: string[]; seen: Record<string, Progress>; moments: Moment[]; lang: string; side?: Side }
 export type Side = 'big' | 'small';
 /** كرتون أضافه أهل البيت برابط يوتيوب. ينحفظ على هذا الجهاز فقط */
-export interface Own { id: string; name: string; small: boolean; videos: string[] }
+export interface Own { id: string; name: string; small: boolean; videos: string[]; nums?: number[]; theme?: string; year?: number }
 interface State { profiles: Profile[]; current: string | null; pin: string; own: Own[] }
 const KEY = `fonoon:${__APP__.slug}`;
 const blank: State = { profiles: [], current: null, pin: '', own: [] };
@@ -23,8 +23,20 @@ export function save(p: Progress) { update(m => ({ seen: { ...m.seen, [epKey(p.s
 export const done = (p?: Progress) => !!p && p.dur > 0 && p.at / p.dur > 0.92;
 const TINTS: [string, string, string][] = [['#FF8A3D', '#C9571A', '#3A1530'], ['#8C6BFF', '#5B3FCC', '#1D1050'], ['#3FA7FF', '#2378CC', '#10205C'], ['#FF5D73', '#C43A55', '#3A1040']];
 const built = new WeakMap<Own, Show>();
-export const ownShow = (o: Own): Show => { let s = built.get(o); if (!s) { s = { id: o.id, ar: o.name, en: '', genres: ['من إضافتك'], age: o.small ? 'للصغار' : 'للكبار', kids: o.small, own: true, colors: TINTS[parseInt(o.id.slice(-3), 36) % 4], episodes: o.videos.map((id, i) => ({ s: 1, n: i + 1, t: {}, v: [{ id, l: 'own', by: 'يوتيوب', d: 0 }] })) }; built.set(o, s); } return s; };
+export const ownShow = (o: Own): Show => { let s = built.get(o); if (!s) { s = { id: o.id, ar: o.name, en: '', genres: ['من إضافتك'], age: o.small ? 'للصغار' : 'للكبار', kids: o.small, own: true, theme: o.theme, year: o.year, colors: TINTS[parseInt(o.id.slice(-3), 36) % 4], episodes: o.videos.map((id, i) => ({ s: 1, n: o.nums?.[i] ?? i + 1, t: {}, v: [{ id, l: 'own', by: 'يوتيوب', d: 0 }] })) }; built.set(o, s); } return s; };
 export const isSmall = (s: Show) => s.age === 'للصغار';
 export function addOwn(name: string, small: boolean, videos: string[]) { const id = `my-${Date.now().toString(36)}`; set({ own: [{ id, name, small, videos }, ...state.own] }); return id; }
 export const removeOwn = (id: string) => set({ own: state.own.filter(o => o.id !== id), profiles: state.profiles.map(p => ({ ...p, favs: p.favs.filter(f => f !== id), moments: p.moments.filter(m => m.show !== id), seen: Object.fromEntries(Object.entries(p.seen).filter(x => x[1].show !== id)) })) });
-export const flipOwn = (id: string) => set({ own: state.own.map(o => o.id === id ? { ...o, videos: [...o.videos].reverse() } : o) });
+export const flipOwn = (id: string) => set({ own: state.own.map(o => o.id === id ? { ...o, videos: [...o.videos].reverse(), nums: undefined } : o) });
+export type Pack = Omit<Own, 'id'>[];
+/** حزمة كرتون في رابط. نتحقق من كل خانة لأن الرابط ممكن يجي من أي مكان */
+export function readPack(raw: string): Pack {
+  const vid = (x: unknown) => typeof x === 'string' && /^[\w-]{11}$/.test(x);
+  try {
+    const j = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(raw.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
+    return (Array.isArray(j) ? j : []).filter(o => o && typeof o === 'object').slice(0, 60).map((o: any) => ({ name: String(o.name ?? '').slice(0, 40), small: !!o.small, videos: (Array.isArray(o.videos) ? o.videos : []).filter(vid).slice(0, 400), nums: Array.isArray(o.nums) && o.nums.length === o.videos?.length && o.nums.every(Number.isInteger) && new Set(o.nums).size === o.nums.length ? o.nums : undefined, theme: vid(o.theme) ? o.theme : undefined, year: Number.isInteger(o.year) ? o.year : undefined })).filter(o => o.name && o.videos.length).map(o => o.nums && o.nums.length !== o.videos.length ? { ...o, nums: undefined } : o);
+  } catch { return []; }
+}
+export const makePack = (list: Own[]) => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(list.map(({ id, ...o }) => o))))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+/** نفس الاسم يتحدّث بدل ما يتكرر */
+export function addPack(p: Pack) { const t = Date.now(); set({ own: [...p.map((o, i) => ({ ...o, id: state.own.find(x => x.name === o.name)?.id ?? `my-${(t + i).toString(36)}` })), ...state.own.filter(x => !p.some(o => o.name === x.name))] }); }

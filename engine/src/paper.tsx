@@ -1,12 +1,14 @@
-// رسومات الورق المقصوص: المشهد، وشخصيات الحسابات، وصور المدبلجين البديلة
-const hills = ['M0 210C160 120 330 150 520 200S900 260 1200 150V400H0Z', 'M0 270C220 190 420 300 640 260S1010 190 1200 260V400H0Z', 'M0 330C200 270 480 350 700 320S1080 280 1200 330V400H0Z'];
-export function dayPart(h = new Date().getHours()) { return h >= 5 && h < 11 ? 'morning' : h >= 11 && h < 16 ? 'noon' : h >= 16 && h < 19 ? 'sunset' : 'night'; }
-export const greeting = () => ({ morning: 'كرتون الصباح', noon: 'كرتون الظهر', sunset: 'كرتون العصر', night: 'كرتون الليل' })[dayPart()];
-export function Scene({ colors, pic }: { colors: [string, string, string]; pic?: string }) {
-  const part = dayPart();
-  return <div class={`scene ${part}`} aria-hidden="true"><i class="orb">{pic && <img src={`https://i.ytimg.com/vi/${pic}/maxresdefault.jpg`} alt="" onLoad={e => { const i = e.currentTarget; if (i.naturalWidth < 200) i.src = i.src.replace('maxres', 'mq'); }} onError={e => { const i = e.currentTarget; if (i.src.includes('maxres')) i.src = i.src.replace('maxres', 'mq'); }} />}</i>{part === 'night' && <i class="stars" />}
-    <svg viewBox="0 0 1200 400" preserveAspectRatio="none">{hills.map((d, i) => <path key={i} d={d} fill={colors[i]} />)}</svg></div>;
+// المشاهد من الكرتون نفسه، ورموز الحسابات والأيقونات
+const tv = () => !!document.documentElement.dataset.tv;
+/** إطار نظيف من داخل الحلقة. يوتيوب يرجّع صورة رمادية صغيرة إذا الإطار غير موجود */
+export function Still({ id, big }: { id: string; big?: boolean }) {
+  const sizes = big ? ['maxres2', 'sd2', 'hqdefault'] : [tv() ? 'mq2' : 'sd2', 'hq2', 'mqdefault'];
+  const next = (i: HTMLImageElement) => { const n = Number(i.dataset.n ?? 0) + 1; if (n < sizes.length) { i.dataset.n = String(n); i.src = `https://i.ytimg.com/vi/${id}/${sizes[n]}.jpg`; } };
+  return <img key={id} src={`https://i.ytimg.com/vi/${id}/${sizes[0]}.jpg`} alt="" loading={big ? 'eager' : 'lazy'} decoding="async" onError={e => next(e.currentTarget)} onLoad={e => { if (e.currentTarget.naturalWidth < 200) next(e.currentTarget); }} />;
 }
+export const Scene = ({ pic }: { pic: string }) => <div class="scene" aria-hidden="true"><Still key={pic} id={pic} big /></div>;
+const TONES = ['#2F6B78', '#8A5A2B', '#4B6A45', '#7A4152', '#4A5488', '#6B6330'];
+export const Avatar = ({ p }: { p: { name: string; face: number; kids: boolean } }) => p.kids ? <Face n={p.face} class="ava" /> : <span class="ava" style={{ background: TONES[[...p.name].reduce((a, c) => a + c.codePointAt(0)!, 0) % 6] }}>{[...p.name][0]}</span>;
 const SKIN = ['#FF5D73', '#0FB5AE', '#FFC93C', '#8C6BFF', '#FF8A3D', '#4CC36A', '#3FA7FF', '#F277C6'];
 /** ثمان شخصيات ورقية: قط، أرنب، دب، روبوت، بطة، ديناصور، حوت، فضائي */
 export function Face({ n, class: c }: { n: number; class?: string }) {
@@ -23,6 +25,7 @@ export function Face({ n, class: c }: { n: number; class?: string }) {
     {n % 8 === 4 ? <path d="M38 66q12-8 24 0q-12 12-24 0Z" fill="#FF8A3D" /> : <path d="M40 67q10 10 20 0" stroke={ink} stroke-width="4" fill="none" stroke-linecap="round" />}</svg>;
 }
 const D: Record<string, string> = {
+  note: 'M9 4l11-2v13.5a3.2 3.2 0 1 1-2-3V6.6L11 8v9.5a3.2 3.2 0 1 1-2-3z',
   play: 'M7 4.5v15l13-7.5z', pause: 'M6 4h4v16H6zM14 4h4v16h-4z', next: 'M19 4.5v15l-11-7.5zM5 4h3v16H5z', prev: 'M5 4.5v15l11-7.5zM16 4h3v16h-3z', heart: 'M12 21C2 14 2 4 8 4c2 0 3 1 4 3 1-2 2-3 4-3 6 0 6 10-4 17z',
   search: 'M10 3a7 7 0 1 0 4.2 12.6L19.6 21 21 19.6l-5.4-5.4A7 7 0 0 0 10 3zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10z', flag: 'M5 3h2v18H5zM8 4h12l-3 4 3 4H8z', full: 'M4 4h6v2H6v4H4zM14 4h6v6h-2V6h-4zM4 14h2v4h4v2H4zM18 14h2v6h-6v-2h4z', back: 'M10 6l1.4 1.4L7.8 11H20v2H7.8l3.6 3.6L10 18l-6-6z',
 };

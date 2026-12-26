@@ -9,5 +9,7 @@ export function buildCatalog(app) {
     const episodes = (eps[id] ?? []).map(e => ({ ...e, v: e.v.filter(v => !blocked.has(v.id)) })).filter(e => e.v.length);
     return { id, ar, en, ...f, episodes };
   }).filter(s => s.episodes.length);
-  return { updated: new Date().toISOString().slice(0, 10), shows, moments: read('moments.json') };
+  const themes = fs.existsSync(new URL('themes.json', dir)) ? read('themes.json') : [];
+  for (const s of shows) { const t = themes.find(x => x.show === s.id); if (t) s.theme = t.id; }
+  return { updated: new Date().toISOString().slice(0, 10), shows, themes, moments: read('moments.json') };
 }

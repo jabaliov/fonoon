@@ -44,11 +44,15 @@ class MainActivity : Activity() {
         @Suppress("DEPRECATION")
         web.systemUiVisibility = View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_FULLSCREEN
         web.requestFocus()
-        web.loadUrl(BuildConfig.HOME)
+        web.loadUrl(link(intent) ?: BuildConfig.HOME)
     }
 
-    private fun offline() = web.loadDataWithBaseURL(null, """<html dir="rtl"><body style="background:#1B1464;color:#FFF6E3;font:32px sans-serif;display:grid;place-content:center;height:95vh;text-align:center">
-        <h1>ما فيه اتصال بالإنترنت</h1><p>تأكد من الشبكة ثم اضغط الزر.</p><a autofocus href=${JSONObject.quote(BuildConfig.HOME)} style="background:#FFC93C;color:#1B1464;padding:20px 40px;border-radius:60px;text-decoration:none">جرّب مرة ثانية</a></body></html>""", "text/html", "utf-8", null)
+    /** يقبل روابط التطبيق نفسه فقط، مثل رابط نقل الإضافات */
+    private fun link(i: Intent?): String? = i?.data?.takeIf { i.action == Intent.ACTION_VIEW && it.scheme == "https" && it.host == home.host && it.path.orEmpty().startsWith(home.path.orEmpty()) }?.toString()
+    override fun onNewIntent(i: Intent) { super.onNewIntent(i); link(i)?.let { web.loadUrl(it) } }
+
+    private fun offline() = web.loadDataWithBaseURL(null, """<html dir="rtl"><body style="background:#0A1F26;color:#F1F4F0;font:32px sans-serif;display:grid;place-content:center;height:95vh;text-align:center">
+        <h1>ما فيه اتصال بالإنترنت</h1><p>تأكد من الشبكة ثم اضغط الزر.</p><a autofocus href=${JSONObject.quote(BuildConfig.HOME)} style="background:#E9B44C;color:#0A1F26;padding:20px 40px;border-radius:60px;text-decoration:none">جرّب مرة ثانية</a></body></html>""", "text/html", "utf-8", null)
 
     private fun open(i: Intent) = try { startActivity(i); true } catch (_: ActivityNotFoundException) { false }
 

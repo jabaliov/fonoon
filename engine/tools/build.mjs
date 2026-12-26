@@ -6,7 +6,7 @@ for (const app of apps) {
   const cfg = JSON.parse(fs.readFileSync(`apps/${app}/app.json`, 'utf8')), out = `dist/${app}`;
   execFileSync(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--logLevel', 'warn'], { stdio: 'inherit', env: { ...process.env, APP: app } });
   fs.writeFileSync(`${out}/catalog.json`, JSON.stringify(buildCatalog(app)));
-  fs.writeFileSync(`${out}/app.webmanifest`, JSON.stringify({ name: cfg.name, short_name: cfg.name, description: cfg.tagline, lang: 'ar', dir: 'rtl', start_url: './', scope: './', display: 'standalone', background_color: '#1B1464', theme_color: '#1B1464',
+  fs.writeFileSync(`${out}/app.webmanifest`, JSON.stringify({ name: cfg.name, short_name: cfg.name, description: cfg.tagline, lang: 'ar', dir: 'rtl', start_url: './', scope: './', display: 'standalone', background_color: '#0A1F26', theme_color: '#0A1F26',
     icons: [{ src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' }, { src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] }));
   const files = fs.readdirSync(out, { recursive: true }).map(String).filter(f => fs.statSync(path.join(out, f)).isFile() && /\.(js|css|woff2|html|svg)$/.test(f) && !/latin-ext|vietnamese/.test(f));
   const id = crypto.createHash('sha256').update(files.map(f => fs.readFileSync(path.join(out, f))).join()).digest('hex').slice(0, 10);

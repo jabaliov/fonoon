@@ -4,7 +4,7 @@ export class Trail {
   visit(h: string) {
     const page = h.split('?')[0];
     if (!h || page === '#/') { this.list = []; return; }
-    if (/^#\/(watch|add|unlock)\b/.test(h)) return;
+    if (/^#\/(watch|add|unlock|import)\b/.test(h)) return;
     const i = this.list.findIndex(x => x.split('?')[0] === page);
     if (i >= 0) this.list.length = i;
     this.list.push(h);

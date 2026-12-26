@@ -1,9 +1,8 @@
 import type { Episode, Show } from './types';
-import { Icon } from './paper';
+import { Icon, Still } from './paper';
 import { episodes } from './text';
 import { done, epKey, me } from './store';
 import { langs } from './search';
-export const thumb = (id: string, size = 'mqdefault') => `https://i.ytimg.com/vi/${id}/${size}.jpg`;
 export const video = (e: Episode, lang: string) => e.v.find(v => v.l === lang) ?? e.v.find(v => v.l === 'ar') ?? e.v[0];
 export const watch = (s: Show, e: Episode, extra = '') => `#/watch/${s.id}/${e.s}/${e.n}${extra}`;
 export const epName = (s: Show, e: Episode, lang = 'ar') => e.t[lang] ?? e.t.ar ?? `الحلقة ${e.n}`;
@@ -16,15 +15,18 @@ export function resume(s: Show): Episode {
   const i = s.episodes.findIndex(e => e.s === seen.s && e.n === seen.n);
   return s.episodes[done(seen) ? Math.min(i + 1, s.episodes.length - 1) : i] ?? s.episodes[0];
 }
-export const ShowCard = ({ s }: { s: Show }) => <a class="card" href={`#/show/${s.id}`} style={{ '--c': s.colors[0], '--d': s.colors[2] }}>
-  <span class="pic"><img src={thumb(cover(s))} alt="" loading="lazy" decoding="async" /></span><b>{s.ar}</b><small>{episodes(s.episodes.length)}{langs(s).length > 1 ? ` · ${langs(s).length} لغات` : ''}</small></a>;
+export const meta = (s: Show) => [s.year, episodes(s.episodes.length), langs(s).length > 1 ? `${langs(s).length} لغات` : ''].filter(Boolean).join('، ');
+export const ShowCard = ({ s }: { s: Show }) => <a class="card" href={`#/show/${s.id}`}><span class="pic"><Still id={cover(s)} /></span><b>{s.ar}</b><small>{meta(s)}</small></a>;
 export function EpisodeCard({ s, e, lang = 'ar', named }: { s: Show; e: Episode; lang?: string; named?: boolean }) {
   const p = me()?.seen[epKey(s.id, e.s, e.n)], many = seasons(s).length > 1;
-  return <a class={`ep ${done(p) ? 'done' : ''}`} href={watch(s, e)} style={{ '--c': s.colors[0], '--d': s.colors[2] }}><span class="pic"><img src={thumb(video(e, lang).id)} alt="" loading="lazy" decoding="async" />
-    {p && p.dur > 0 && <i class="bar" style={{ '--p': p.at / p.dur }} />}<em>{e.n}</em></span><b>{named ? s.ar : epName(s, e, lang)}</b>{named && <small>{many ? `الجزء ${e.s}، ` : ''}الحلقة {e.n}</small>}</a>;
+  return <a class={`ep ${done(p) ? 'done' : ''}`} href={watch(s, e)}><span class="pic"><Still id={video(e, lang).id} />{p && p.dur > 0 && <i class="bar" style={{ '--p': p.at / p.dur }} />}</span>
+    <b>{named ? s.ar : e.t[lang] ?? e.t.ar ?? `الحلقة ${e.n}`}</b><small>{many && named ? `الجزء ${e.s}، ` : ''}{named || e.t[lang] || e.t.ar ? `الحلقة ${e.n}` : ''}{done(p) ? ' شاهدتها' : ''}</small></a>;
 }
 export const Rail = ({ title, children, href }: { title: string; children: any; href?: string }) => <section class="rail"><h2>{href ? <a href={href}>{title}</a> : title}</h2><div class="track" data-row>{children}</div></section>;
 export const Empty = ({ children, href, label }: { children: any; href: string; label: string }) => <div class="empty"><p>{children}</p><a class="btn" href={href}>{label}</a></div>;
 export const PlayLink = ({ s, start }: { s: Show; start?: boolean }) => { const e = resume(s), fresh = !Object.values(me()?.seen ?? {}).some(p => p.show === s.id); return <a class="btn main" href={watch(s, e)} {...(start ? { 'data-start': true } : {})}><Icon i="play" />{fresh ? 'ابدأ المشاهدة' : `كمّل الحلقة ${e.n}`}</a>; };
 
 export const Back = () => <button class="btn back" onClick={() => (window as any).fonoonBack()}><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" /></svg>رجوع</button>;
+/** كل التترات كعمل واحد، فيشتغل عليها نفس المشغّل والتنقل */
+export const themeShow = (list: { id: string; t: string; d: number }[]): Show => ({ id: 'themes', ar: 'التترات', en: '', genres: [], age: '', colors: ['', '', ''], episodes: list.map((x, i) => ({ s: 1, n: i + 1, t: { ar: x.t }, v: [{ id: x.id, l: 'ar', by: '', d: x.d }] })) });
+export const ThemeCard = ({ e }: { e: Episode }) => <a class="ep" href={`#/watch/themes/1/${e.n}`}><span class="pic"><Still id={e.v[0].id} /></span><b>{e.t.ar}</b></a>;

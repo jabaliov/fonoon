@@ -3,9 +3,10 @@ export interface Episode { s: number; n: number; t: Record<string, string>; v: V
 export interface Cast { role: string; actor: string }
 export interface Show {
   id: string; ar: string; en: string; year?: number; country?: string; studio?: string; dubStudio?: string;
-  genres: string[]; age: string; kids?: boolean; classic?: boolean; about?: string; cast?: Cast[]; ref?: string; colors: [string, string, string]; episodes: Episode[]; own?: boolean;
+  genres: string[]; age: string; kids?: boolean; classic?: boolean; about?: string; cast?: Cast[]; ref?: string; colors: [string, string, string]; episodes: Episode[]; own?: boolean; theme?: string;
 }
 export interface Moment { show: string; s: number; n: number; at: number; text: string }
-export interface Catalog { updated: string; shows: Show[]; moments: Moment[] }
+export interface Theme { id: string; t: string; d: number; show?: string }
+export interface Catalog { updated: string; themes: Theme[]; shows: Show[]; moments: Moment[] }
 export interface AppConfig { name: string; slug: string; tagline: string; developer: string; github: string; repo: string; people: string; version: string; features: Record<string, boolean> }
 declare global { const __APP__: AppConfig; interface Window { YT?: any; onYouTubeIframeAPIReady?: () => void; FonoonTV?: { openYouTube(id: string, at: number): void; exit(): void; version(): string } } }
