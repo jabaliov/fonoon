@@ -15,7 +15,9 @@ const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, 
 
 const jobs = shows.flatMap(show => show.sources.map(src => ({ show, src })));
 const failed = [], skipped = [], conflicts = [];
-const cache = new Map(), once = src => cache.get(src.list) ?? cache.set(src.list, playlist(src.list, src.lang)).get(src.list);
+// بعض القنوات الرسمية ما تسوي قوائم، فنحفظ حلقاتها في data/lists.json
+const saved = fs.existsSync(new URL('data/lists.json', dir)) ? read('data/lists.json') : {};
+const cache = new Map(), once = src => src.saved ? saved[src.saved] : cache.get(src.list) ?? cache.set(src.list, playlist(src.list, src.lang)).get(src.list);
 const lists = await pool(jobs, 6, async ({ src }) => { try { return await once(src); } catch (e) { failed.push(`${src.list}: ${e.message}`); return null; } });
 
 const out = {};
@@ -29,7 +31,7 @@ for (const show of shows) {
     // بعض القنوات تكتب اسم الحلقة بدون رقم، فنطابقه مع قائمة أسماء معروفة
     const byName = t => { const p = plain(t); const i = (show.names?.[src.lang] ?? []).findIndex(n => p.includes(plain(n))); return i < 0 ? null : i + 1; };
     ok.forEach(x => {
-      let n = show.names?.[src.lang] ? byName(x.title) : episodeNumber(x.title);
+      let n = x.n ?? (show.names?.[src.lang] ? byName(x.title) : episodeNumber(x.title));
       if (n === null) return void skipped.push(x.title);
       if (src.offset && n > src.offset) n -= src.offset;
       const s = seasonNumber(x.title) ?? src.season ?? 1;
@@ -37,7 +39,7 @@ for (const show of shows) {
       if (ep.v.some(v => v.id === x.id)) return;
       // نفس الرقم من نفس القناة بمدة مختلفة = غالبًا حلقة ثانية، فما ندمجها
       if (ep.v.some(v => v.l === src.lang && Math.abs(v.d - x.sec) > 150)) return void conflicts.push(`${show.id} ${s}:${n} ${x.title}`);
-      const title = episodeTitle(x.title, names);
+      const title = src.saved ? '' : episodeTitle(x.title, names);
       if (title && !ep.t[src.lang]) ep.t[src.lang] = title;
       ep.v.push({ id: x.id, l: src.lang, by: src.by, d: x.sec });
       eps.set(`${s}:${n}`, ep);

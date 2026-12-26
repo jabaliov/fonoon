@@ -8,3 +8,4 @@ for (const [t, n] of cases) test(t, () => assert.equal(episodeNumber(t), n));
 test('الجزء من العنوان', () => { assert.equal(seasonNumber('سبيستون | النمر هاني | الجزء الثاني | الحلقة 1'), 2); assert.equal(seasonNumber('سبيستون | النمر هاني | الحلقة 1'), null); });
 test('عنوان الحلقة', () => { assert.equal(episodeTitle('سبيستون | البؤساء | الحلقة 1 | فراق الأم وطفلتها', ['البؤساء']), 'فراق الأم وطفلتها'); assert.equal(episodeTitle('سبيستون | البؤساء | الحلقة 2', ['البؤساء']), ''); });
 test('العنوان بين قوسين', () => assert.equal(episodeTitle('مغامرات سندباد الحلقة الثالثة 3 ( العنقاء) جودة عالية Full Hd', ['مغامرات سندباد']), 'العنقاء'));
+test('أرقام مكتوبة بصيغ مختلفة', () => { assert.equal(episodeNumber('كرتون أسطورة زورو الحلقة الواحد والعشرون'), 21); assert.equal(episodeNumber('المسلسل الكرتوني ولد حرًا الثالثة و العشرون'), 23); });
