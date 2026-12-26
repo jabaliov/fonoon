@@ -8,6 +8,7 @@ import { Avatar, Face, Icon, Scene } from './paper';
 import { away, cover, Door, Empty, fill, More, EpisodeCard, meta, PlayLink, Rail, find, FullLink, label, only, resume, scenesOf, seasons, ShowCard, ThemeCard, watch, works } from './ui';
 import type { Full } from './ui';
 import { jump } from './nav';
+import { Field, isTV } from './tv';
 import { justUpdated, latest } from './latest';
 import { clock, episodes, LANGS, norm, score } from './text';
 
@@ -29,10 +30,10 @@ export function Home({ shows: every, themes, shelves }: { shows: Show[]; themes:
   const progress = recent(p).flatMap(x => { const s = every.find(y => y.id === x.show), e = s && resume(s); return s && e && !(done(x) && e.s === x.s && e.n === x.n) ? [{ s, e }] : []; }).slice(0, 12);
   const favs = p.favs.map(id => every.find(s => s.id === id)!).filter(Boolean), own = shows.filter(s => s.own), classics = shows.filter(s => s.classic), full = p.kids && few(shows) ? [] : fill(shelves.filter(x => p.kids || x.side === side), every);
   // جدار العناوين: التنقل بين الأسماء يبدّل المشهد
-  const wall = useMemo(() => [...new Map([...favs, ...own, ...classics, ...shows].filter(s => shows.includes(s) && s.episodes.length > 9).map(s => [s.id, s])).values()].slice(0, 6), [every, side, p.favs]);
-  const [id, setId] = useState(''), cur = wall.find(s => s.id === id) ?? wall[0], last = progress[0];
+  const wall = useMemo(() => [...new Map([...favs, ...own, ...classics, ...shows].filter(s => shows.includes(s) && s.episodes.length > 9).map(s => [s.id, s])).values()].slice(0, isTV() ? 5 : 6), [every, side, p.favs]);
+  const last = progress[0], [id, setId] = useState(''), named = wall.find(s => s.id === id), cur = named ?? last?.s ?? wall[0];
   return <>{cur && <section class="stage"><Scene pic={cover(cur)} /><div class="wall">
-      {last && <a class="btn main" data-start href={watch(last.s, last.e)}><Icon i="play" />كمّل {last.s.ar}، {label(last.s, last.e)}</a>}
+      {last && <a class="btn main" data-start href={watch(last.s, last.e)} onFocus={() => setId('')} onPointerEnter={() => setId('')}><Icon i="play" />كمّل {last.s.ar}، {label(last.s, last.e)}</a>}
       <ul>{wall.map((s, i) => <li key={s.id}><a href={`#/show/${s.id}`} class={s === cur ? 'on' : ''} {...(!last && !i ? { 'data-start': true } : {})} onFocus={() => setId(s.id)} onPointerEnter={() => setId(s.id)}>{s.ar}</a></li>)}</ul><p>{meta(cur)}{cur.genres.length && !cur.own ? `، ${cur.genres.join(' و')}` : ''}</p></div></section>}
     <div class="lift">{!p.kids && <div class="sides" data-row><Sides side={side} pick={() => setId('')} /><a class="btn" href="#/add">أضف كرتونك</a></div>}
       <Going list={progress} />
@@ -117,18 +118,20 @@ export function Search({ cat, shows, shelves, themes, scenes, songs: tunes, para
   const say = norm(q).replace(/(^| )(ال)?(مشهد|مشاهد|لحظه|لحظات)( |$)/g, ' ').trim(), clips = norm(q) ? scenes.episodes.filter(e => say ? score(say, norm(`${e.t.ar} ${e.of}`)) >= 2 : true).slice(0, 24) : [];
   const doors = norm(q).length > 2 ? fill(shelves, shows).filter(x => score(norm(q), norm(x.t)) >= 2) : [];
   const nothing = norm(q) && !doors.length && !songs.length && !air.length && !clips.length && !r.shows.length && !r.episodes.length && !r.people.length && !r.roles.length && !r.moments.length;
-  return <div class="page"><label class="search"><Icon i="search" /><input data-start type="search" value={q} onInput={e => type(e.currentTarget.value)} placeholder="كرتون، شخصية، مدبلج، أو لحظة" aria-label="ابحث" enterkeyhint="search" /></label>
+  const field = isTV() ? <Field value={q} on={type} hint="كرتون أو شخصية أو أغنية" /> : <label class="search"><Icon i="search" /><input data-start type="search" value={q} onInput={e => type(e.currentTarget.value)} placeholder="كرتون، شخصية، مدبلج، أو لحظة" aria-label="ابحث" enterkeyhint="search" /></label>;
+  return <div class={`page ${isTV() ? 'seek' : ''}`}>{field}<div class="finds">
     {!norm(q) && <div class="tries" data-row>{['توم سوير 12', 'دراما الثمانينات', 'تتر النمر المقنع', 'مشاهد غرندايزر', 'مغامرات اليابان'].map(t => <button class="chip" key={t} onClick={() => type(t)}>{t}</button>)}</div>}
     {used.length > 0 && <p class="about">فهمت: {used.join(' + ')}</p>}{nothing && <div class="empty"><p>ما لقينا «{q}». جرّب كلمة أقصر، أو تصفّح بالفلاتر.</p><a class="btn" href="#/explore">استكشف</a></div>}
     {doors.length > 0 && <div class="doors">{doors.map(x => <Door key={x.id} x={x} />)}</div>}
     {r.moments.length > 0 && <Rail title="لحظات">{r.moments.map(m => <MomentCard key={m.show + m.n + m.at} m={m} shows={shows} />)}</Rail>}
     {r.episodes.length > 0 && <Rail title="حلقات">{r.episodes.map(x => <EpisodeCard key={x.show.id + x.ep.s + x.ep.n} s={x.show} e={x.ep} named />)}</Rail>}
+    {isTV() ? r.shows.length > 0 && <Rail title={works(r.shows.length)}>{r.shows.slice(0, 30).map(s => <ShowCard key={s.id} s={s} />)}</Rail> : null}
     {air.length > 0 && <Rail title="أغاني">{air.map(e => <ThemeCard key={e.n} e={e} />)}</Rail>}
     {songs.length > 0 && <Rail title="تترات">{songs.map(e => <ThemeCard key={e.n} e={e} />)}</Rail>}
     {clips.length > 0 && <Rail title="مشاهد">{clips.map(e => <ThemeCard key={e.n} e={e} />)}</Rail>}
     {r.roles.length > 0 && <><h2>شخصيات</h2><div class="people">{r.roles.map(x => <Person key={x.show.id + x.role} name={x.role} note={`${x.show.ar}، بصوت ${x.actor}`} href={`#/show/${x.show.id}`} />)}</div></>}
     {r.people.length > 0 && <><h2>{__APP__.people}</h2><div class="people">{r.people.map(n => <Person key={n} name={n} />)}</div></>}
-    {r.shows.length > 0 && <><h2>{works(r.shows.length)}</h2><div class="grid">{r.shows.map(s => <ShowCard key={s.id} s={s} />)}</div></>}</div>;
+    {!isTV() && r.shows.length > 0 && <><h2>{works(r.shows.length)}</h2><div class="grid">{r.shows.map(s => <ShowCard key={s.id} s={s} />)}</div></>}</div></div>;
 }
 export const MomentCard = ({ m, shows }: { m: { show: string; s: number; n: number; at: number; text: string }; shows: Show[] }) => { const s = shows.find(x => x.id === m.show); return s ? <a class="moment" href={`#/watch/${m.show}/${m.s}/${m.n}?t=${m.at}`}><b>{m.text}</b><small>{s.ar}، {m.s === 0 ? label(s, find(s, m) ?? s.episodes[0]) : `الحلقة ${m.n}`}، {clock(m.at)}</small></a> : null; };
 
@@ -141,17 +144,17 @@ export function Mine({ shows }: { shows: Show[] }) {
 }
 function Pin() { const [v, setV] = useState(get().pin); return <section class="pin"><h2>رمز الوالدين</h2><p class="about">يُطلب للخروج من حساب الأطفال. اتركه فاضيًا لإلغائه.</p><input inputMode="numeric" maxLength={4} value={v} aria-label="رمز من أربعة أرقام" onInput={e => { const x = e.currentTarget.value.replace(/\D/g, ''); setV(x); if (x.length === 4 || !x) set({ pin: x }); }} />{v.length > 0 && v.length < 4 && <small>أربعة أرقام</small>}</section>; }
 export function leave() { const s = get(); if (me()?.kids && s.pin) { location.hash = '#/unlock'; return; } set({ current: null }); location.hash = '#/'; }
-export function Unlock() { const [v, setV] = useState(''), wrong = v.length === 4 && v !== get().pin; return <div class="gate"><h1>رمز الوالدين</h1><input data-start class="code" inputMode="numeric" maxLength={4} value={v} aria-label="رمز الوالدين" onInput={e => { const x = e.currentTarget.value.replace(/\D/g, ''); setV(x); if (x === get().pin) { set({ current: null }); location.hash = '#/'; } }} />{wrong && <p role="alert">الرمز غير صحيح</p>}<a class="btn" href="#/">ارجع</a></div>; }
+export function Unlock() { const [v, setV] = useState(''), wrong = v.length === 4 && v !== get().pin, type = (x: string) => { setV(x); if (x === get().pin) { set({ current: null }); location.hash = '#/'; } }; return <div class="gate"><h1>رمز الوالدين</h1>{isTV() ? <Field digits secret max={4} value={v} on={type} hint="أربعة أرقام" /> : <input data-start class="code" inputMode="numeric" maxLength={4} value={v} aria-label="رمز الوالدين" onInput={e => type(e.currentTarget.value.replace(/\D/g, ''))} />}{wrong && <p role="alert">الرمز غير صحيح</p>}<a class="btn" href="#/">ارجع</a></div>; }
 
 export function Profiles({ pic }: { pic: string }) {
-  const s = get(), [adding, setAdding] = useState(!s.profiles.length), [name, setName] = useState(''), [face, setFace] = useState(s.profiles.length % 8), [kids, setKids] = useState(false);
+  const s = get(), [adding, setAdding] = useState(!s.profiles.length), [name, setName] = useState(isTV() && !s.profiles.length ? 'البيت' : ''), [face, setFace] = useState(s.profiles.length % 8), [kids, setKids] = useState(false);
   if (!adding) return <div class="gate"><Scene pic={pic} /><h1>مين يشاهد؟</h1><div class="faces" data-row>{s.profiles.map((p, i) => <button key={p.id} class="who-btn" {...(i ? {} : { 'data-start': true })} onClick={() => { set({ current: p.id }); if (!location.hash.startsWith('#/import')) location.hash = '#/'; }}><Avatar p={p} /><b>{p.name}</b>{p.kids && <small>أطفال</small>}</button>)}
     {s.profiles.length < 8 && <button class="who-btn" onClick={() => setAdding(true)}><span class="ava plus">+</span><b>حساب جديد</b></button>}</div></div>;
-  return <form class="gate" onSubmit={e => { e.preventDefault(); if (name.trim()) { addProfile(name.trim(), face, kids); if (!location.hash.startsWith('#/import')) location.hash = '#/'; } }}><Scene pic={pic} /><h1>{s.profiles.length ? 'حساب جديد' : __APP__.name}</h1><p>{s.profiles.length ? 'لكل واحد مفضلته ومكانه في الحلقات.' : 'كرتون زمان وتتراته، ومن وين ما وقفت تكمّل.'}</p>
-    <input data-start value={name} maxLength={14} placeholder="اسمك" aria-label="اسمك" onInput={e => setName(e.currentTarget.value)} />
+  return <form class={`gate ${isTV() ? 'typed' : ''}`} onSubmit={e => { e.preventDefault(); if (name.trim()) { addProfile(name.trim(), face, kids); if (!location.hash.startsWith('#/import')) location.hash = '#/'; } }}><Scene pic={pic} /><h1>{s.profiles.length ? 'حساب جديد' : __APP__.name}</h1><p>{s.profiles.length ? 'لكل واحد مفضلته ومكانه في الحلقات.' : 'كرتون زمان وتتراته، ومن وين ما وقفت تكمّل.'}</p>
+    {isTV() ? <Field value={name} on={setName} max={14} hint="اسمك" /> : <input data-start value={name} maxLength={14} placeholder="اسمك" aria-label="اسمك" onInput={e => setName(e.currentTarget.value)} />}
     <div class="row" data-row><button type="button" class="chip" aria-pressed={!kids} onClick={() => setKids(false)}>حساب كبير</button><button type="button" class="chip" aria-pressed={kids} onClick={() => setKids(true)}>حساب طفل</button></div>
     {kids && <div class="faces pick" data-row>{Array.from({ length: 8 }, (_, i) => <button type="button" key={i} aria-pressed={i === face} aria-label={`شخصية ${i + 1}`} onClick={() => setFace(i)}><Face n={i} /></button>)}</div>}
-    <div class="row"><button class="btn main" disabled={!name.trim()}>ابدأ</button>{s.profiles.length > 0 && <button type="button" class="btn" onClick={() => setAdding(false)}>إلغاء</button>}</div></form>;
+    <div class="row"><button class="btn main" {...(isTV() && name ? { 'data-start': 'first' } : {})} disabled={!name.trim()}>ابدأ</button>{s.profiles.length > 0 && <button type="button" class="btn" onClick={() => setAdding(false)}>إلغاء</button>}</div></form>;
 }
 
 export function Add() {
@@ -179,6 +182,6 @@ function Latest({ shows }: { shows: Show[] }) {
   const [say, setSay] = useState(''), [busy, setBusy] = useState(false), all = shows.filter(s => !s.own);
   useEffect(() => { if (justUpdated()) setSay('تم، هذي آخر نسخة.'); }, []);
   const go = () => { setBusy(true); setSay(''); latest().catch(() => { setBusy(false); setSay('ما قدرنا نحدّث. تأكد من الإنترنت وجرّب مرة ثانية.'); }); };
-  return <section class="latest"><h2>التحديث</h2><p class="about">عندك الآن {works(all.length)} و{episodes(all.reduce((n, s) => n + s.episodes.length, 0))}. حساباتك ومفضلتك تبقى مثل ما هي.</p><button class="btn" disabled={busy} onClick={go}>{busy ? 'نحدّث' : 'حدّث لآخر نسخة'}</button><p role="status">{say}</p></section>;
+  return <section class="latest"><h2>التحديث</h2><p class="about">عندك الآن {works(all.length)} و{episodes(all.reduce((n, s) => n + s.episodes.length, 0))}. حساباتك ومفضلتك تبقى مثل ما هي.</p><button class="btn" disabled={busy} onClick={go}>{busy ? 'نحدّث' : 'حدّث لآخر نسخة'}</button>{window.FonoonTV && window.FonoonTV.version() !== __APP__.version && <p class="about">فيه نسخة أحدث من تطبيق التلفاز ({__APP__.version}). افتح Downloader واكتب الرقم {__APP__.downloader}.</p>}<p role="status">{say}</p></section>;
 }
 function Share() { const [ok, setOk] = useState(''); return <section><h2>انقل إضافاتك لجهاز ثاني</h2><p class="about">انسخ الرابط وافتحه على الجهاز الثاني، ثم اضغط «أضفها كلها».</p><button class="btn" onClick={() => navigator.clipboard.writeText(`${location.origin}${location.pathname}#/import/${makePack(get().own)}`).then(() => setOk('انسخ'), () => setOk('ما قدرنا ننسخ من هذا الجهاز'))}>{ok === 'انسخ' ? 'انتسخ الرابط' : ok || 'انسخ الرابط'}</button></section>; }

@@ -9,6 +9,8 @@ export class Trail {
     if (i >= 0) this.list.length = i;
     this.list.push(h);
   }
+  /** البحث يغيّر عنوانه وأنت تكتب بدون تنقّل، فنحفظ آخر كلمة قبل ما نطلع */
+  sync(h: string) { const i = this.list.length - 1; if (i >= 0 && this.list[i].split('?')[0] === h.split('?')[0]) this.list[i] = h; }
   /** الصفحة السابقة، أو null إذا كنا في الرئيسية */
   back(now: string): string | null {
     if (!now || now.split('?')[0] === '#/') return null;

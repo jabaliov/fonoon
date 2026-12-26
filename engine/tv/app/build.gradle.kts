@@ -26,6 +26,7 @@ android {
         storeFile = file(store); storeType = "PKCS12"; keyAlias = "fonoon"
         storePassword = System.getenv("FONOON_KEYSTORE_PASSWORD"); keyPassword = storePassword
     }
+    buildTypes.getByName("debug") { applicationIdSuffix = ".debug" }
     buildTypes.getByName("release") {
         isMinifyEnabled = true; isShrinkResources = true
         proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "keep.pro")
