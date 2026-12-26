@@ -8,7 +8,7 @@ import { Add, All, Import, Memories, Reel, ShelfPage, Works, Home, Mine, Profile
 import { Trail } from './trail';
 import { Player } from './player';
 import { Avatar } from './paper';
-import { Back, cover, Empty, fill, isReel, sceneShow, themeShow } from './ui';
+import { Back, cover, Empty, fill, find, isReel, sceneShow, themeShow } from './ui';
 const route = () => { const [path, q] = (location.hash.slice(1) || '/').split('?'); return { key: location.hash || '#/', path, parts: path.split('/').filter(Boolean).map(decodeURIComponent), params: new URLSearchParams(q) }; };
 if (window.FonoonTV || /[?&]tv/.test(location.search)) document.documentElement.dataset.tv = '1';
 /** صفحات داخلية: لها زر رجوع، وتحدد قسمها في القائمة */
@@ -26,7 +26,7 @@ function App() {
   const page = () => {
     if (!a) return <Home shows={shows} themes={themes} shelves={shelves} />; if (a === 'all' || (a === 'explore' && [...r.params].length)) return <All shows={shows} params={r.params} />; if (a === 'explore') return <Works shows={shows} shelves={shelves} />; if (shelf) return <ShelfPage key={id} x={shelf} />; if (a === 'memories') return <Memories themes={themes} scenes={scenes} />; if (a === 'search') return <Search cat={cat} shelves={shelves} themes={themes} scenes={scenes} shows={shows} params={r.params} />;
     if (a === 'voices') return <Voices shows={shows} />; if (a === 'voice') return <Voice shows={shows} name={id} />; if (a === 'me') return <Mine shows={shows} />; const reel = a === 'show' ? id : a; if (isReel(reel)) return <Reel key={reel} s={reel === 'themes' ? themes : scenes} />; if (a === 'import' && !p.kids) return <Import raw={id ?? ''} />; if (a === 'add' && !p.kids) return <Add />; if (a === 'unlock') return <Unlock />;
-    if (a === 'show' && show) return <ShowPage key={id} s={show} themes={themes} scenes={scenes} />; const e = show?.episodes.find(x => x.s === Number(s) && x.n === Number(n));
+    if (a === 'show' && show) return <ShowPage key={id} s={show} themes={themes} scenes={scenes} />; const e = show && find(show, { s: Number(s), n: Number(n) });
     if (a === 'watch' && show && e) return <Player key={r.key} s={show} e={e} at={r.params.has('t') ? Number(r.params.get('t')) : undefined} />;
     return <Empty href="#/" label="الرئيسية">هذي الصفحة غير موجودة.</Empty>;
   };

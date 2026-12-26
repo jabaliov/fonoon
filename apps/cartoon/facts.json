@@ -2112,7 +2112,7 @@
    "تاريخي"
   ],
   "age": "للجميع",
-  "about": "57 فيلمًا كاملًا، من الإسكندر وجنكيز خان إلى روبن هود وتيتانيك.",
+  "about": "78 فيلمًا كاملًا، من الإسكندر وجنكيز خان إلى دمبو وبينوكيو وصراع الجبابرة.",
   "colors": [
    "#E9B44C",
    "#2F6B78",
@@ -3219,5 +3219,1314 @@
    "#0C2F5C"
   ],
   "classic": true
+ },
+ "ben-ben": {
+  "genres": [
+   "مغامرات"
+  ],
+  "age": "للجميع",
+  "year": 1980,
+  "country": "اليابان",
+  "about": "جرو صغير يشق طريقه بين كلاب الشوارع.",
+  "colors": [
+   "#E9B44C",
+   "#2F6B78",
+   "#0A1F26"
+  ],
+  "classic": true
+ },
+ "little-lulu": {
+  "genres": [
+   "كوميدي"
+  ],
+  "age": "للجميع",
+  "year": 1976,
+  "country": "اليابان",
+  "studio": "نيبون أنيميشن",
+  "ref": "https://ar.wikipedia.org/wiki/لولو_الصغيرة",
+  "about": "لولو وأصحاب الحي، ومقالب ما تخلص.",
+  "colors": [
+   "#FF8A3D",
+   "#C9571A",
+   "#3A1530"
+  ],
+  "classic": true
+ },
+ "demetan": {
+  "genres": [
+   "مغامرات",
+   "دراما"
+  ],
+  "age": "للجميع",
+  "year": 1973,
+  "country": "اليابان",
+  "studio": "تاتسونوكو",
+  "ref": "https://ar.wikipedia.org/wiki/الضفدع_الشجاع",
+  "about": "ضفدع صغير فقير يواجه كبار البركة عشان صديقته.",
+  "colors": [
+   "#3FA7FF",
+   "#2378CC",
+   "#10205C"
+  ],
+  "classic": true
+ },
+ "muteking": {
+  "genres": [
+   "كوميدي",
+   "خيال علمي"
+  ],
+  "age": "للجميع",
+  "year": 1980,
+  "country": "اليابان",
+  "studio": "تاتسونوكو",
+  "ref": "https://ar.wikipedia.org/wiki/المقاتل_المضحك",
+  "about": "بطل على زلاجات يواجه غزاة الفضاء بالضحك والموسيقى.",
+  "colors": [
+   "#FF5D73",
+   "#C93A5B",
+   "#130D4A"
+  ],
+  "classic": true
+ },
+ "time-bokan": {
+  "genres": [
+   "مغامرات",
+   "خيال علمي"
+  ],
+  "age": "للجميع",
+  "year": 1975,
+  "country": "اليابان",
+  "studio": "تاتسونوكو",
+  "ref": "https://ar.wikipedia.org/wiki/رحلة_العجائب",
+  "about": "رحلات في الزمن بمركبات على شكل حشرات، والأشرار دايمًا وراهم.",
+  "colors": [
+   "#8C6BFF",
+   "#5B3FCC",
+   "#1D1050"
+  ],
+  "classic": true
+ },
+ "three-stooges": {
+  "genres": [
+   "كوميدي"
+  ],
+  "age": "للجميع",
+  "year": 1965,
+  "country": "الولايات المتحدة",
+  "about": "لاري ومو وكيرلي جو: مقاطع حية ومعها كرتون.",
+  "colors": [
+   "#FFC93C",
+   "#EE9A2E",
+   "#4A1C4F"
+  ],
+  "classic": true
+ },
+ "zero-one": {
+  "genres": [
+   "خيال علمي",
+   "أكشن"
+  ],
+  "age": "للجميع",
+  "year": 1981,
+  "country": "اليابان",
+  "about": "مسلسل دمى فضائي: طاقم صغير وسفينة تتحول إلى آلي عملاق.",
+  "colors": [
+   "#E9B44C",
+   "#2F6B78",
+   "#0A1F26"
+  ],
+  "classic": true
+ },
+ "bidaball": {
+  "genres": [
+   "منافسات",
+   "خيال"
+  ],
+  "age": "للجميع",
+  "year": 1998,
+  "country": "اليابان",
+  "studio": "مادهاوس",
+  "ref": "https://ar.wikipedia.org/wiki/بيدا_بول",
+  "about": "أبطال صغار سلاحهم الكرات الزجاجية.",
+  "colors": [
+   "#FF8A3D",
+   "#C9571A",
+   "#3A1530"
+  ],
+  "classic": false
+ },
+ "disney-shorts": {
+  "genres": [
+   "كوميدي"
+  ],
+  "age": "للجميع",
+  "year": 1928,
+  "country": "الولايات المتحدة",
+  "about": "أفلام ديزني القصيرة، من 1928 إلى 1961.",
+  "colors": [
+   "#3FA7FF",
+   "#2378CC",
+   "#10205C"
+  ],
+  "classic": true
+ },
+ "serendipity": {
+  "genres": [
+   "مغامرات",
+   "خيال"
+  ],
+  "age": "للجميع",
+  "year": 1983,
+  "country": "اليابان",
+  "studio": "زويو إيزو",
+  "ref": "https://ar.wikipedia.org/wiki/ميمونة_ومسعود",
+  "about": "ولد يعيش في جزيرة بعيدة مع تنينة وردية.",
+  "colors": [
+   "#FF5D73",
+   "#C93A5B",
+   "#130D4A"
+  ],
+  "classic": true
+ },
+ "voltron": {
+  "genres": [
+   "خيال علمي",
+   "أكشن"
+  ],
+  "age": "للجميع",
+  "year": 1984,
+  "country": "اليابان، الولايات المتحدة",
+  "ref": "https://ar.wikipedia.org/wiki/فولترون",
+  "about": "خمسة طيارين وخمسة أسود آلية تتحد في عملاق واحد.",
+  "colors": [
+   "#8C6BFF",
+   "#5B3FCC",
+   "#1D1050"
+  ],
+  "classic": true
+ },
+ "free-kick": {
+  "genres": [
+   "رياضة",
+   "منافسات"
+  ],
+  "age": "للجميع",
+  "year": 1992,
+  "country": "اليابان",
+  "studio": "آشي برودكشنز",
+  "ref": "https://ar.wikipedia.org/wiki/الضربة_الصاعقة",
+  "about": "كرة قدم، وركلة حرة تغيّر المباراة.",
+  "colors": [
+   "#FFC93C",
+   "#EE9A2E",
+   "#4A1C4F"
+  ],
+  "classic": true
+ },
+ "dogfather": {
+  "genres": [
+   "كوميدي"
+  ],
+  "age": "للجميع",
+  "year": 1974,
+  "country": "الولايات المتحدة",
+  "about": "زعيم عصابة كلاب وأعوانه الفاشلون، حلقات قصيرة.",
+  "colors": [
+   "#E9B44C",
+   "#2F6B78",
+   "#0A1F26"
+  ],
+  "classic": true
+ },
+ "kum-kum": {
+  "genres": [
+   "كوميدي",
+   "مغامرات"
+  ],
+  "age": "للجميع",
+  "year": 1975,
+  "country": "اليابان",
+  "about": "ولد من العصر الحجري وعائلته وأصحابه.",
+  "colors": [
+   "#FF8A3D",
+   "#C9571A",
+   "#3A1530"
+  ],
+  "classic": true
+ },
+ "discoverers": {
+  "genres": [
+   "تعليمي",
+   "تاريخي"
+  ],
+  "age": "للجميع",
+  "year": 1994,
+  "country": "فرنسا",
+  "studio": "بروسيديس",
+  "ref": "https://ar.wikipedia.org/wiki/كان_يا_ما_كان_المكتشفون",
+  "about": "العلماء اللي غيّروا الدنيا واكتشافاتهم، من فريق «كان يا ما كان الحياة».",
+  "colors": [
+   "#3FA7FF",
+   "#2378CC",
+   "#10205C"
+  ],
+  "classic": true
+ },
+ "tijuana-toads": {
+  "genres": [
+   "كوميدي"
+  ],
+  "age": "للجميع",
+  "year": 1969,
+  "country": "الولايات المتحدة",
+  "about": "ضفدعان جائعان، والأكل دايمًا أذكى منهما.",
+  "colors": [
+   "#FF5D73",
+   "#C93A5B",
+   "#130D4A"
+  ],
+  "classic": true
+ },
+ "ninja-knights": {
+  "genres": [
+   "أكشن",
+   "مغامرات"
+  ],
+  "age": "للجميع",
+  "year": 1987,
+  "country": "اليابان",
+  "about": "مقاتلو نينجا في مواجهة خصوم مخيفين.",
+  "colors": [
+   "#8C6BFF",
+   "#5B3FCC",
+   "#1D1050"
+  ],
+  "classic": true
+ },
+ "lady-lady": {
+  "genres": [
+   "دراما"
+  ],
+  "age": "للجميع",
+  "year": 1987,
+  "country": "اليابان",
+  "studio": "توي أنيميشن",
+  "ref": "https://ar.wikipedia.org/wiki/ليدي_(أنمي)",
+  "about": "لين الصغيرة تنتقل إلى قصر والدها في إنجلترا، وتبدأ حياة ما تعرفها.",
+  "colors": [
+   "#FFC93C",
+   "#EE9A2E",
+   "#4A1C4F"
+  ],
+  "classic": true
+ },
+ "nadia": {
+  "genres": [
+   "مغامرات",
+   "خيال علمي"
+  ],
+  "age": "للجميع",
+  "year": 1990,
+  "country": "اليابان",
+  "studio": "غايناكس",
+  "ref": "https://ar.wikipedia.org/wiki/الماسة_الزرقاء",
+  "about": "مخترع صغير وفتاة غامضة، وجوهرة يطاردها الجميع في البر والبحر.",
+  "colors": [
+   "#E9B44C",
+   "#2F6B78",
+   "#0A1F26"
+  ],
+  "classic": true
+ },
+ "dear-brother": {
+  "genres": [
+   "دراما"
+  ],
+  "age": "+9",
+  "year": 1991,
+  "country": "اليابان",
+  "studio": "تيزوكا برودكشنز",
+  "ref": "https://ar.wikipedia.org/wiki/أخي_العزيز",
+  "about": "طالبة جديدة في مدرسة راقية، ورسائل تكتب فيها كل اللي يصير لها.",
+  "colors": [
+   "#FF8A3D",
+   "#C9571A",
+   "#3A1530"
+  ],
+  "classic": true
+ },
+ "ant-aardvark": {
+  "genres": [
+   "كوميدي"
+  ],
+  "age": "للجميع",
+  "year": 1969,
+  "country": "الولايات المتحدة",
+  "about": "آكل نمل أزرق يطارد نملة حمراء، وما يمسكها أبدًا.",
+  "colors": [
+   "#3FA7FF",
+   "#2378CC",
+   "#10205C"
+  ],
+  "classic": true
+ },
+ "soccer-fever": {
+  "genres": [
+   "رياضة",
+   "تاريخي"
+  ],
+  "age": "للجميع",
+  "year": 1994,
+  "country": "اليابان، إيطاليا",
+  "studio": "طوكيو موفي شينشا",
+  "ref": "https://ar.wikipedia.org/wiki/كأس_العالم_(أنمي)",
+  "about": "قصص كأس العالم عبر السنين، يرويها صحفي رياضي.",
+  "colors": [
+   "#FF5D73",
+   "#C93A5B",
+   "#130D4A"
+  ],
+  "classic": true
+ },
+ "palm-town": {
+  "genres": [
+   "مغامرات"
+  ],
+  "age": "للجميع",
+  "year": 1987,
+  "country": "اليابان",
+  "studio": "توي أنيميشن",
+  "ref": "https://ar.wikipedia.org/wiki/مدينة_النخيل",
+  "about": "باتي الأرنبة تنتقل إلى مدينة على البحر، وأصحاب جدد.",
+  "colors": [
+   "#8C6BFF",
+   "#5B3FCC",
+   "#1D1050"
+  ],
+  "classic": true
+ },
+ "crazy-legs": {
+  "genres": [
+   "كوميدي"
+  ],
+  "age": "للجميع",
+  "year": 1978,
+  "country": "الولايات المتحدة",
+  "about": "طائر طويل الساقين، وكل خطة له تنقلب عليه.",
+  "colors": [
+   "#FFC93C",
+   "#EE9A2E",
+   "#4A1C4F"
+  ],
+  "classic": true
+ },
+ "ferdy": {
+  "genres": [
+   "مغامرات",
+   "كوميدي"
+  ],
+  "age": "للجميع",
+  "year": 1987,
+  "about": "النملة فيردي وأصحابه الحشرات في الغابة.",
+  "colors": [
+   "#E9B44C",
+   "#2F6B78",
+   "#0A1F26"
+  ],
+  "classic": true
+ },
+ "mary-bell": {
+  "genres": [
+   "خيال"
+  ],
+  "age": "للجميع",
+  "year": 1992,
+  "country": "اليابان",
+  "studio": "آشي برودكشنز",
+  "ref": "https://ar.wikipedia.org/wiki/مغامرات_نغم",
+  "about": "ساحرة الزهور الصغيرة تساعد أهل البلدة.",
+  "colors": [
+   "#FF8A3D",
+   "#C9571A",
+   "#3A1530"
+  ],
+  "classic": true
+ },
+ "noozles": {
+  "genres": [
+   "مغامرات",
+   "خيال"
+  ],
+  "age": "للصغار",
+  "year": 1984,
+  "country": "اليابان",
+  "studio": "نيبون أنيميشن",
+  "about": "دبدوب كوالا يصحى، ويصير صديق أحلام.",
+  "colors": [
+   "#3FA7FF",
+   "#2378CC",
+   "#10205C"
+  ],
+  "classic": true
+ },
+ "jeanie": {
+  "genres": [
+   "دراما"
+  ],
+  "age": "للجميع",
+  "year": 1979,
+  "country": "اليابان",
+  "about": "فتاة شقراء في أمريكا أيام زمان، وقصة صداقة وفراق.",
+  "colors": [
+   "#FF5D73",
+   "#C93A5B",
+   "#130D4A"
+  ],
+  "classic": true
+ },
+ "julie": {
+  "genres": [
+   "دراما"
+  ],
+  "age": "للجميع",
+  "year": 1979,
+  "country": "اليابان",
+  "ref": "https://ar.wikipedia.org/wiki/جولي_الزهرة_البرية",
+  "about": "جولي فقدت والديها بعد الحرب، وانتقلت إلى بيت عمها.",
+  "colors": [
+   "#8C6BFF",
+   "#5B3FCC",
+   "#1D1050"
+  ],
+  "classic": true
+ },
+ "oz": {
+  "genres": [
+   "مغامرات",
+   "خيال"
+  ],
+  "age": "للجميع",
+  "year": 1986,
+  "country": "اليابان",
+  "studio": "بان ميديا",
+  "ref": "https://ar.wikipedia.org/wiki/سالي_في_رحلة_العجائب",
+  "about": "سالي وكلبها والفزاعة والحطاب الصفيحي والليث على طريق ساحر أوز.",
+  "colors": [
+   "#FFC93C",
+   "#EE9A2E",
+   "#4A1C4F"
+  ],
+  "classic": true
+ },
+ "bannertail": {
+  "genres": [
+   "مغامرات"
+  ],
+  "age": "للجميع",
+  "year": 1979,
+  "country": "اليابان",
+  "studio": "نيبون أنيميشن",
+  "ref": "https://ar.wikipedia.org/wiki/سنجوب",
+  "about": "سنجاب ربّته قطة، ثم رجع يتعلم حياة الغابة.",
+  "colors": [
+   "#E9B44C",
+   "#2F6B78",
+   "#0A1F26"
+  ],
+  "classic": true
+ },
+ "driver-f": {
+  "genres": [
+   "رياضة",
+   "منافسات"
+  ],
+  "age": "للجميع",
+  "year": 1988,
+  "country": "اليابان",
+  "studio": "ستوديو دين",
+  "ref": "https://ar.wikipedia.org/wiki/السائق_(أنمي)",
+  "about": "شاب من الريف يحلم بسباقات الفورمولا.",
+  "colors": [
+   "#FF8A3D",
+   "#C9571A",
+   "#3A1530"
+  ],
+  "classic": true
+ },
+ "rascal": {
+  "genres": [
+   "دراما"
+  ],
+  "age": "للجميع",
+  "year": 1977,
+  "country": "اليابان",
+  "studio": "نيبون أنيميشن",
+  "ref": "https://ar.wikipedia.org/wiki/راسكال",
+  "about": "ولد يربي راكونًا صغيرًا، وتكبر بينهما صداقة ما تنتسي.",
+  "colors": [
+   "#3FA7FF",
+   "#2378CC",
+   "#10205C"
+  ],
+  "classic": true
+ },
+ "pollyanna": {
+  "genres": [
+   "دراما"
+  ],
+  "age": "للجميع",
+  "year": 1986,
+  "country": "اليابان",
+  "studio": "نيبون أنيميشن",
+  "ref": "https://ar.wikipedia.org/wiki/بوليانا_(أنمي)",
+  "about": "بوليانا اليتيمة ولعبة الفرح: تلقى في كل شيء سببًا للسعادة.",
+  "colors": [
+   "#FF5D73",
+   "#C93A5B",
+   "#130D4A"
+  ],
+  "classic": true
+ },
+ "daddy-long-legs": {
+  "genres": [
+   "دراما"
+  ],
+  "age": "للجميع",
+  "year": 1990,
+  "country": "اليابان",
+  "studio": "نيبون أنيميشن",
+  "ref": "https://ar.wikipedia.org/wiki/صاحب_الظل_الطويل_(أنمي)",
+  "about": "جودي تترك دار الأيتام وتدرس على حساب رجل ما شافت منه إلا ظله الطويل.",
+  "colors": [
+   "#8C6BFF",
+   "#5B3FCC",
+   "#1D1050"
+  ],
+  "classic": true
+ },
+ "fadi": {
+  "genres": [
+   "دراما"
+  ],
+  "age": "للجميع",
+  "year": 1975,
+  "country": "اليابان",
+  "studio": "نيبون أنيميشن",
+  "about": "ولد يحب الرسم، يوزع الحليب مع جده وكلبه الوفي.",
+  "colors": [
+   "#FFC93C",
+   "#EE9A2E",
+   "#4A1C4F"
+  ],
+  "classic": true
+ },
+ "misterjaw": {
+  "genres": [
+   "كوميدي"
+  ],
+  "age": "للجميع",
+  "year": 1976,
+  "country": "الولايات المتحدة",
+  "about": "قرش أزرق بقبعة عالية، يحب يخوّف الناس.",
+  "colors": [
+   "#E9B44C",
+   "#2F6B78",
+   "#0A1F26"
+  ],
+  "classic": true
+ },
+ "akakichi": {
+  "genres": [
+   "رياضة",
+   "منافسات"
+  ],
+  "age": "للجميع",
+  "year": 1970,
+  "country": "اليابان",
+  "studio": "نيبون أنيميشن",
+  "ref": "https://ar.wikipedia.org/wiki/أبطال_الملاعب",
+  "about": "فريق مدرسي لكرة القدم، ومدرب ما يرحم.",
+  "colors": [
+   "#FF8A3D",
+   "#C9571A",
+   "#3A1530"
+  ],
+  "classic": true
+ },
+ "isami": {
+  "genres": [
+   "مغامرات",
+   "أكشن"
+  ],
+  "age": "للجميع",
+  "year": 1995,
+  "country": "اليابان",
+  "studio": "مجموعة تي.إي.سي",
+  "ref": "https://ar.wikipedia.org/wiki/زهرة_والسيف_المضيء",
+  "about": "زهرة ورفاقها ورثوا سيفًا مضيئًا، ومعه عدو قديم.",
+  "colors": [
+   "#3FA7FF",
+   "#2378CC",
+   "#10205C"
+  ],
+  "classic": false
+ },
+ "yamato": {
+  "genres": [
+   "خيال علمي",
+   "أكشن"
+  ],
+  "age": "للجميع",
+  "year": 1974,
+  "country": "اليابان",
+  "studio": "أكاديمي برودكشنز",
+  "ref": "https://ar.wikipedia.org/wiki/نسور_الفضاء",
+  "about": "سفينة ياماتو تعبر الفضاء لتنقذ الأرض، والوقت يمشي.",
+  "colors": [
+   "#FF5D73",
+   "#C93A5B",
+   "#130D4A"
+  ],
+  "classic": true
+ },
+ "cuore": {
+  "genres": [
+   "دراما"
+  ],
+  "age": "للجميع",
+  "year": 1981,
+  "country": "اليابان",
+  "studio": "نيبون أنيميشن",
+  "ref": "https://ar.wikipedia.org/wiki/أحلى_الأيام",
+  "about": "أيام طالب إيطالي وأصحابه ومعلمهم، عن رواية «قلب».",
+  "colors": [
+   "#8C6BFF",
+   "#5B3FCC",
+   "#1D1050"
+  ],
+  "classic": true
+ },
+ "jacky": {
+  "genres": [
+   "دراما",
+   "مغامرات"
+  ],
+  "age": "للجميع",
+  "year": 1977,
+  "country": "اليابان",
+  "studio": "نيبون أنيميشن",
+  "about": "دبّان صغيران فقدا أمهما، وولد يتعلق فيهما.",
+  "colors": [
+   "#FFC93C",
+   "#EE9A2E",
+   "#4A1C4F"
+  ],
+  "classic": true
+ },
+ "charlotte": {
+  "genres": [
+   "دراما"
+  ],
+  "age": "للجميع",
+  "year": 1977,
+  "country": "اليابان",
+  "studio": "نيبون أنيميشن",
+  "ref": "https://ar.wikipedia.org/wiki/شهلاء_اليتيمة",
+  "about": "شهلاء في مزرعتها، وماضي عائلتها يطلع لها فجأة.",
+  "colors": [
+   "#E9B44C",
+   "#2F6B78",
+   "#0A1F26"
+  ],
+  "classic": true
+ },
+ "oddball": {
+  "genres": [
+   "كوميدي"
+  ],
+  "age": "للجميع",
+  "year": 1975,
+  "country": "الولايات المتحدة",
+  "about": "قط مرتب وكلب فوضوي يسكنان ويشتغلان سوا.",
+  "colors": [
+   "#FF8A3D",
+   "#C9571A",
+   "#3A1530"
+  ],
+  "classic": true
+ },
+ "blue-blink": {
+  "genres": [
+   "مغامرات",
+   "خيال"
+  ],
+  "age": "للجميع",
+  "year": 1989,
+  "country": "اليابان",
+  "studio": "تيزوكا برودكشنز",
+  "ref": "https://ar.wikipedia.org/wiki/الوميض_الأزرق",
+  "about": "ولد خوّاف ومهر أزرق عجيب، في رحلة لإنقاذ والده.",
+  "colors": [
+   "#3FA7FF",
+   "#2378CC",
+   "#10205C"
+  ],
+  "classic": true
+ },
+ "guzura": {
+  "genres": [
+   "كوميدي"
+  ],
+  "age": "للجميع",
+  "year": 1967,
+  "country": "اليابان",
+  "studio": "تاتسونوكو",
+  "ref": "https://ar.wikipedia.org/wiki/جازورا",
+  "about": "وحش وردي أليف ياكل الحديد، نازل على عائلة عادية.",
+  "colors": [
+   "#FF5D73",
+   "#C93A5B",
+   "#130D4A"
+  ],
+  "classic": true
+ },
+ "jetter-mars": {
+  "genres": [
+   "خيال علمي"
+  ],
+  "age": "للجميع",
+  "year": 1977,
+  "country": "اليابان",
+  "studio": "توي أنيميشن",
+  "ref": "https://ar.wikipedia.org/wiki/كوكي_العجيب",
+  "about": "ولد آلي قوي يتعلم متى يستخدم قوته، من مبتكر أسترو بوي.",
+  "colors": [
+   "#8C6BFF",
+   "#5B3FCC",
+   "#1D1050"
+  ],
+  "classic": true
+ },
+ "nawal": {
+  "genres": [
+   "مغامرات",
+   "دراما"
+  ],
+  "age": "للجميع",
+  "year": 1979,
+  "country": "اليابان",
+  "about": "مغامرات بنت اسمها نوال.",
+  "colors": [
+   "#FFC93C",
+   "#EE9A2E",
+   "#4A1C4F"
+  ],
+  "classic": true
+ },
+ "ziko": {
+  "genres": [
+   "كوميدي"
+  ],
+  "age": "للجميع",
+  "year": 1986,
+  "country": "اليابان",
+  "studio": "توي أنيميشن",
+  "ref": "https://ar.wikipedia.org/wiki/زيكو_العجيب",
+  "about": "ألترامان وأصحابه وهم صغار، وفي كل حلقة مَثَل.",
+  "colors": [
+   "#E9B44C",
+   "#2F6B78",
+   "#0A1F26"
+  ],
+  "classic": true
+ },
+ "alice": {
+  "genres": [
+   "مغامرات",
+   "خيال"
+  ],
+  "age": "للجميع",
+  "year": 1983,
+  "country": "اليابان",
+  "studio": "نيبون أنيميشن",
+  "about": "أليس وأرنبها في بلاد ما فيها شيء عادي.",
+  "colors": [
+   "#FF8A3D",
+   "#C9571A",
+   "#3A1530"
+  ],
+  "classic": true
+ },
+ "grisu": {
+  "genres": [
+   "كوميدي"
+  ],
+  "age": "للجميع",
+  "year": 1972,
+  "country": "إيطاليا",
+  "ref": "https://ar.wikipedia.org/wiki/التنين_الصغير",
+  "about": "تنين صغير حلمه يصير رجل إطفاء.",
+  "colors": [
+   "#3FA7FF",
+   "#2378CC",
+   "#10205C"
+  ],
+  "classic": true
+ },
+ "maya": {
+  "genres": [
+   "مغامرات"
+  ],
+  "age": "للجميع",
+  "year": 1975,
+  "country": "اليابان",
+  "studio": "نيبون أنيميشن",
+  "ref": "https://ar.wikipedia.org/wiki/مغامرات_زينة_ونحول",
+  "about": "نحلة صغيرة تطلع من الخلية تكتشف الحقل مع صديقها.",
+  "colors": [
+   "#FF5D73",
+   "#C93A5B",
+   "#130D4A"
+  ],
+  "classic": true
+ },
+ "princess-knight": {
+  "genres": [
+   "مغامرات",
+   "خيال"
+  ],
+  "age": "للجميع",
+  "year": 1967,
+  "country": "اليابان",
+  "studio": "موشي برودكشن",
+  "ref": "https://ar.wikipedia.org/wiki/الأميرة_ياقوت",
+  "about": "أميرة تتنكر في ثياب أمير لتحمي عرش المملكة.",
+  "colors": [
+   "#8C6BFF",
+   "#5B3FCC",
+   "#1D1050"
+  ],
+  "classic": true
+ },
+ "snorks": {
+  "genres": [
+   "كوميدي"
+  ],
+  "age": "للجميع",
+  "year": 1984,
+  "country": "الولايات المتحدة",
+  "studio": "هانا باربيرا",
+  "ref": "https://ar.wikipedia.org/wiki/شناكل",
+  "about": "مخلوقات ملونة تعيش في قاع البحر، وعلى رؤوسها أنابيب تنفس.",
+  "colors": [
+   "#FFC93C",
+   "#EE9A2E",
+   "#4A1C4F"
+  ],
+  "classic": true
+ },
+ "bumbo": {
+  "genres": [
+   "كوميدي",
+   "مغامرات"
+  ],
+  "age": "للجميع",
+  "year": 1985,
+  "country": "اليابان",
+  "studio": "نيبون أنيميشن",
+  "ref": "https://ar.wikipedia.org/wiki/بومبو",
+  "about": "سيارة صفراء تتكلم، وصاحبها الصغير يدوّر أمه.",
+  "colors": [
+   "#E9B44C",
+   "#2F6B78",
+   "#0A1F26"
+  ],
+  "classic": true
+ },
+ "beany-cecil": {
+  "genres": [
+   "كوميدي"
+  ],
+  "age": "للجميع",
+  "year": 1962,
+  "country": "الولايات المتحدة",
+  "ref": "https://ar.wikipedia.org/wiki/نبيه_وصالح",
+  "about": "ولد وصديقه ثعبان البحر الأخضر في رحلات غريبة.",
+  "colors": [
+   "#FF8A3D",
+   "#C9571A",
+   "#3A1530"
+  ],
+  "classic": true
+ },
+ "labiba": {
+  "genres": [
+   "تعليمي",
+   "خيال علمي"
+  ],
+  "age": "للجميع",
+  "year": 1983,
+  "country": "اليابان",
+  "studio": "نيبون أنيميشن",
+  "ref": "https://ar.wikipedia.org/wiki/اسألوا_لبيبة",
+  "about": "لبيبة الوردية تطلع من الحاسوب وتشرح للأطفال الاختراعات والعلوم.",
+  "colors": [
+   "#3FA7FF",
+   "#2378CC",
+   "#10205C"
+  ],
+  "classic": true
+ },
+ "time-machine": {
+  "genres": [
+   "كوميدي",
+   "خيال علمي"
+  ],
+  "age": "للجميع",
+  "year": 1980,
+  "country": "الولايات المتحدة",
+  "studio": "هانا باربيرا",
+  "about": "شلة الخمسينات وكلبهم ضاعوا في الزمن، وكل مرة ينزلون في عصر.",
+  "colors": [
+   "#FF5D73",
+   "#C93A5B",
+   "#130D4A"
+  ],
+  "classic": true
+ },
+ "astroganga": {
+  "genres": [
+   "خيال علمي",
+   "أكشن"
+  ],
+  "age": "للجميع",
+  "year": 1972,
+  "country": "اليابان",
+  "studio": "كناك برودكشنز",
+  "ref": "https://ar.wikipedia.org/wiki/غزاة_من_الفضاء",
+  "about": "آلي عملاق من معدن حي، يندمج فيه ولد لصد الغزاة.",
+  "colors": [
+   "#8C6BFF",
+   "#5B3FCC",
+   "#1D1050"
+  ],
+  "classic": true
+ },
+ "littl-bits": {
+  "genres": [
+   "مغامرات"
+  ],
+  "age": "للصغار",
+  "year": 1980,
+  "country": "اليابان",
+  "studio": "تاتسونوكو",
+  "ref": "https://ar.wikipedia.org/wiki/بسمة_وعبدو",
+  "about": "أقزام طيبون في الغابة، ويومياتهم.",
+  "colors": [
+   "#FFC93C",
+   "#EE9A2E",
+   "#4A1C4F"
+  ],
+  "classic": true
+ },
+ "ranze": {
+  "genres": [
+   "كوميدي",
+   "خيال"
+  ],
+  "age": "للجميع",
+  "year": 1982,
+  "country": "اليابان",
+  "studio": "توي أنيميشن",
+  "ref": "https://ar.wikipedia.org/wiki/رانزي_المدهشة",
+  "about": "أبوها مصاص دماء وأمها مستذئبة، وهي تبي حياة عادية.",
+  "colors": [
+   "#E9B44C",
+   "#2F6B78",
+   "#0A1F26"
+  ],
+  "classic": true
+ },
+ "kimba": {
+  "genres": [
+   "مغامرات"
+  ],
+  "age": "للجميع",
+  "year": 1965,
+  "country": "اليابان",
+  "studio": "موشي برودكشن",
+  "ref": "https://ar.wikipedia.org/wiki/الليث_الأبيض",
+  "about": "شبل أبيض ورث الغابة عن أبيه، ويبيها تعيش بسلام.",
+  "colors": [
+   "#FF8A3D",
+   "#C9571A",
+   "#3A1530"
+  ],
+  "classic": true
+ },
+ "kickers": {
+  "genres": [
+   "رياضة",
+   "منافسات"
+  ],
+  "age": "للجميع",
+  "year": 1986,
+  "country": "اليابان",
+  "studio": "استديو بيرو",
+  "ref": "https://ar.wikipedia.org/wiki/الهداف_(مسلسل)",
+  "about": "لاعب جديد في أضعف فريق مدرسة، وحماسه يعدي الكل.",
+  "colors": [
+   "#3FA7FF",
+   "#2378CC",
+   "#10205C"
+  ],
+  "classic": true
+ },
+ "wowser": {
+  "genres": [
+   "كوميدي"
+  ],
+  "age": "للجميع",
+  "year": 1988,
+  "country": "اليابان",
+  "ref": "https://ar.wikipedia.org/wiki/كعبول",
+  "about": "كلب أبيض سمين وكسول، وصاحبه المخترع.",
+  "colors": [
+   "#FF5D73",
+   "#C93A5B",
+   "#130D4A"
+  ],
+  "classic": true
+ },
+ "kabamaru": {
+  "genres": [
+   "كوميدي",
+   "أكشن"
+  ],
+  "age": "للجميع",
+  "year": 1984,
+  "country": "اليابان",
+  "about": "نينجا جائع دايمًا ينزل من الجبل إلى المدينة.",
+  "colors": [
+   "#8C6BFF",
+   "#5B3FCC",
+   "#1D1050"
+  ],
+  "classic": true
+ },
+ "thumb": {
+  "genres": [
+   "مغامرات",
+   "خيال"
+  ],
+  "age": "للصغار",
+  "year": 1973,
+  "country": "اليابان",
+  "about": "صغار بحجم الأصبع يعيشون بين الأوراق والحشرات.",
+  "colors": [
+   "#FFC93C",
+   "#EE9A2E",
+   "#4A1C4F"
+  ],
+  "classic": true
+ },
+ "calimero-92": {
+  "genres": [
+   "كوميدي"
+  ],
+  "age": "للصغار",
+  "year": 1992,
+  "country": "اليابان، إيطاليا",
+  "studio": "توي أنيميشن",
+  "ref": "https://ar.wikipedia.org/wiki/كاليميرو",
+  "about": "كاليميرو وقشرته البيضاء، نسخة التسعينات.",
+  "colors": [
+   "#E9B44C",
+   "#2F6B78",
+   "#0A1F26"
+  ],
+  "classic": true
+ },
+ "lupin": {
+  "genres": [
+   "مغامرات",
+   "أكشن"
+  ],
+  "age": "للجميع",
+  "year": 1996,
+  "about": "اللص الظريف لوبين، دايمًا أسرع من الشرطة ومن أشرار أخطر منه.",
+  "colors": [
+   "#FF5D73",
+   "#C93A5B",
+   "#130D4A"
+  ],
+  "classic": true
+ },
+ "willow-town": {
+  "genres": [
+   "مغامرات"
+  ],
+  "age": "للجميع",
+  "about": "ضفدع أنيق وأصحابه من حيوانات البلدة، ومغامرة كل يوم.",
+  "colors": [
+   "#8C6BFF",
+   "#5B3FCC",
+   "#1D1050"
+  ],
+  "classic": false
+ },
+ "orson-olivia": {
+  "genres": [
+   "مغامرات"
+  ],
+  "age": "للجميع",
+  "year": 1993,
+  "about": "طفلان يتيمان في شوارع لندن القديمة، بين الضباب والأسرار.",
+  "colors": [
+   "#FFC93C",
+   "#EE9A2E",
+   "#4A1C4F"
+  ],
+  "classic": false
+ },
+ "air-squad": {
+  "genres": [
+   "مغامرات",
+   "أكشن"
+  ],
+  "age": "للجميع",
+  "about": "فريق إنقاذ بطائرة مائية صفراء، يوصل قبل الكل.",
+  "colors": [
+   "#E9B44C",
+   "#2F6B78",
+   "#0A1F26"
+  ],
+  "classic": false
+ },
+ "macleod": {
+  "genres": [
+   "أكشن",
+   "خيال علمي"
+  ],
+  "age": "للجميع",
+  "year": 1994,
+  "about": "آخر آل ماكلاود، محارب خالد يواجه طاغية في زمن بعيد.",
+  "colors": [
+   "#FF8A3D",
+   "#C9571A",
+   "#3A1530"
+  ],
+  "classic": true
+ },
+ "sam": {
+  "genres": [
+   "مغامرات"
+  ],
+  "age": "للجميع",
+  "about": "سام ورفاقه في رحلات بعيدة.",
+  "colors": [
+   "#3FA7FF",
+   "#2378CC",
+   "#10205C"
+  ],
+  "classic": false
+ },
+ "yolanda": {
+  "genres": [
+   "مغامرات"
+  ],
+  "age": "للجميع",
+  "about": "يولاندا بين القراصنة والمبارزات.",
+  "colors": [
+   "#FF5D73",
+   "#C93A5B",
+   "#130D4A"
+  ],
+  "classic": false
+ },
+ "rescue-heroes": {
+  "genres": [
+   "مغامرات",
+   "أكشن"
+  ],
+  "age": "للجميع",
+  "about": "فرقة إنقاذ تتدخل وقت الكوارث.",
+  "colors": [
+   "#8C6BFF",
+   "#5B3FCC",
+   "#1D1050"
+  ],
+  "classic": false
+ },
+ "cliff-hanger": {
+  "genres": [
+   "كوميدي",
+   "مغامرات"
+  ],
+  "age": "للجميع",
+  "about": "مغامر يطلع من ورطة ويطيح في الثانية.",
+  "colors": [
+   "#FFC93C",
+   "#EE9A2E",
+   "#4A1C4F"
+  ],
+  "classic": false
+ },
+ "davy-crockett": {
+  "genres": [
+   "مغامرات"
+  ],
+  "age": "للجميع",
+  "about": "ديفي كروكيت في الغرب الأمريكي، بين قطاع الطرق والبراري.",
+  "colors": [
+   "#E9B44C",
+   "#2F6B78",
+   "#0A1F26"
+  ],
+  "classic": false
+ },
+ "budgie": {
+  "genres": [
+   "مغامرات"
+  ],
+  "age": "للصغار",
+  "year": 1994,
+  "about": "طائرة هليكوبتر صغيرة، شجاعة وفضولية.",
+  "colors": [
+   "#FF8A3D",
+   "#C9571A",
+   "#3A1530"
+  ],
+  "classic": false
+ },
+ "drak-pack": {
+  "genres": [
+   "كوميدي",
+   "مغامرات"
+  ],
+  "age": "للجميع",
+  "year": 1980,
+  "country": "الولايات المتحدة",
+  "studio": "هانا باربيرا",
+  "about": "أحفاد دراكولا وفرانكشتاين والمستذئب، صاروا أبطالًا يصلحون سمعة أجدادهم.",
+  "colors": [
+   "#3FA7FF",
+   "#2378CC",
+   "#10205C"
+  ],
+  "classic": true
+ },
+ "squirrel-trip": {
+  "genres": [
+   "مغامرات"
+  ],
+  "age": "للصغار",
+  "about": "سنجاب طائر صغير في رحلته بين الأشجار.",
+  "colors": [
+   "#FF5D73",
+   "#C93A5B",
+   "#130D4A"
+  ],
+  "classic": false
  }
 }

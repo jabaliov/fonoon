@@ -30,5 +30,7 @@ export function score(query: string, text: string): number {
 }
 export const LANGS: Record<string, string> = { ar: 'العربية', en: 'الإنجليزية', fr: 'الفرنسية', es: 'الإسبانية', ru: 'الروسية', ja: 'اليابانية', it: 'الإيطالية', tl: 'الفلبينية' };
 export const clock = (s: number) => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? `${h}:${String(m).padStart(2, '0')}` : `${m}`) + `:${String(s % 60).padStart(2, '0')}`; };
+/** مدة طويلة بالكلام */
+export const long = (s: number) => { const h = Math.floor(s / 3600), m = Math.round(s / 60) % 60, a = h && count(h, 'ساعة', 'ساعتان', 'ساعات', 'ساعة').replace('ساعة واحدة', 'ساعة'), b = m && `${m} دقيقة`; return [a, b].filter(Boolean).join(' و'); };
 export const count = (n: number, one: string, two: string, few: string, many = one) => n === 1 ? `${one} واحدة` : n === 2 ? two : n % 100 >= 3 && n % 100 <= 10 ? `${n} ${few}` : `${n} ${many}`;
 export const episodes = (n: number) => count(n, 'حلقة', 'حلقتان', 'حلقات');

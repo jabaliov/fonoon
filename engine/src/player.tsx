@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Episode, Show, Video } from './types';
 import { epKey, me, save, update } from './store';
-import { away, Back, epName, isReel, watch } from './ui';
+import { away, Back, epName, isFull, isReel, label, siblings, watch } from './ui';
 import { Icon, Still } from './paper';
 import { clock, LANGS } from './text';
 import { load } from './yt';
@@ -13,13 +13,13 @@ export function Player({ s, e, at }: { s: Show; e: Episode; at?: number }) {
   const pick = (l: string) => e.v.filter(v => !v.x && v.l === l && !tried.current.has(v.id))[0];
   const langs = [...new Set(e.v.map(v => v.l))], [v, setV] = useState<Video | undefined>(() => pick(prior?.lang ?? p.lang) ?? pick('ar') ?? e.v.find(v => !v.x));
   const start = useRef(at ?? (prior && prior.at / (prior.dur || 1) < 0.92 ? prior.at : 0));
-  const [t, setT] = useState(0), [d, setD] = useState(v?.d ?? 0), [on, setOn] = useState(false), [ended, setEnded] = useState(false), [note, setNote] = useState(away(e) ? 'صاحب هذه الحلقة يسمح بتشغيلها في يوتيوب فقط' : ''), [mark, setMark] = useState<number | null>(null), [text, setText] = useState(''), [wide, setWide] = useState(false);
-  const i = s.episodes.indexOf(e), next = s.episodes[i + 1], prev = s.episodes[i - 1], cur = useRef(v); cur.current = v;
+  const [t, setT] = useState(0), [d, setD] = useState(v?.d ?? 0), [on, setOn] = useState(false), [ended, setEnded] = useState(false), [note, setNote] = useState(away(e) ? 'صاحب هذا الفيديو يسمح بتشغيلها في يوتيوب فقط' : ''), [mark, setMark] = useState<number | null>(null), [text, setText] = useState(''), [wide, setWide] = useState(false);
+  const list = siblings(s, e), i = list.indexOf(e), next = list[i + 1], prev = list[i - 1], cur = useRef(v); cur.current = v;
   const song = isReel(s.id); const keep = () => { if (song) return; const { t, d } = now.current; if (t > 5 && cur.current) save({ show: s.id, s: e.s, n: e.n, at: Math.floor(t), dur: Math.floor(d), lang: cur.current.l, when: Date.now() }); };
   const fail = () => {
     const bad = cur.current; if (!bad) return; tried.current.add(bad.id); start.current = now.current.t || start.current;
     const same = pick(bad.l), other = e.v.find(x => !x.x && !tried.current.has(x.id));
-    if (same) { setNote(`هذي النسخة ما اشتغلت، شغّلنا ${same.by ? `نسخة ${same.by}` : 'نسخة ثانية'}`); setV(same); } else if (other) { setNote(`ما فيه نسخة ${LANGS[bad.l]} شغالة، هذي ${LANGS[other.l]}`); setV(other); } else { setNote('هذي الحلقة ما تشتغل هنا حاليًا'); setV(undefined); }
+    if (same) { setNote(`هذي النسخة ما اشتغلت، شغّلنا ${same.by ? `نسخة ${same.by}` : 'نسخة ثانية'}`); setV(same); } else if (other) { setNote(`ما فيه نسخة ${LANGS[bad.l]} شغالة، هذي ${LANGS[other.l]}`); setV(other); } else { setNote('هذا الفيديو ما يشتغل هنا حاليًا'); setV(undefined); }
   };
   useEffect(() => {
     if (!v) return; let dead = false, timer = 0, n = 0;
@@ -38,11 +38,11 @@ export function Player({ s, e, at }: { s: Show; e: Episode; at?: number }) {
   useEffect(() => { const f = (k: KeyboardEvent) => { if (k.target instanceof HTMLInputElement) return; if (k.key === ' ' && !(k.target instanceof HTMLButtonElement) || k.key === 'MediaPlayPause') { k.preventDefault(); toggle(); } if (k.key === 'f') setWide(true); }; addEventListener('keydown', f); const z = () => { yt.current?.pauseVideo?.(); keep(); }; addEventListener('fonoonpause', z); addEventListener('pagehide', z); return () => { removeEventListener('keydown', f); removeEventListener('fonoonpause', z); removeEventListener('pagehide', z); }; }, []);
   const open = () => { const id = (v ?? e.v.find(x => !tried.current.has(x.id)) ?? e.v[0]).id; if (!v) { save({ show: s.id, s: e.s, n: e.n, at: e.v[0].d, dur: e.v[0].d, lang: e.v[0].l, when: Date.now() }); setEnded(true); } if (window.FonoonTV) window.FonoonTV.openYouTube(id, Math.floor(now.current.t)); else window.open(`https://www.youtube.com/watch?v=${id}&t=${Math.floor(now.current.t)}s`, '_blank', 'noopener'); };
   return <div class={`player ${wide ? 'wide' : ''}`}><div class="screen"><div class="frame" ref={box} />{!v && <><Still id={e.v[0].id} big /><div class="empty"><p>{note}</p><button class="btn main" data-start onClick={open}><Icon i="play" />افتحها في يوتيوب</button></div></>}</div>
-    <div class="desk"><div class="now"><Back /><div class="title"><h1><a href={`#/show/${s.id}`}>{s.ar}</a></h1><p>{song ? `${e.of ? `${e.of}: ` : ''}${e.t.ar}` : <>الحلقة {e.n}</>}{!song && e.t[v?.l ?? 'ar'] ? `: ${epName(s, e, v?.l)}` : ''}</p></div>{v && <time dir="ltr">{clock(t)} / {clock(d)}</time>}</div>
-      {v && <input type="range" dir="ltr" min={0} max={Math.max(1, Math.floor(d))} value={Math.floor(t)} aria-label="مكانك في الحلقة" aria-valuetext={clock(t)} style={{ '--p': d ? t / d : 0 }} onInput={x => { const n = Number(x.currentTarget.value); setT(n); yt.current?.seekTo?.(n, true); }} onKeyDown={k => { if (k.key === 'ArrowLeft' || k.key === 'ArrowRight') { k.preventDefault(); jump(k.key === 'ArrowLeft' ? -10 : 10); } }} />}
+    <div class="desk"><div class="now"><Back /><div class="title"><h1><a href={`#/show/${s.id}`}>{s.ar}</a></h1><p>{song ? `${e.of ? `${e.of}: ` : ''}${e.t.ar}` : label(s, e)}{!song && !isFull(e) && e.t[v?.l ?? 'ar'] ? `: ${epName(s, e, v?.l)}` : ''}</p></div>{v && <time dir="ltr">{clock(t)} / {clock(d)}</time>}</div>
+      {v && <input type="range" dir="ltr" min={0} max={Math.max(1, Math.floor(d))} value={Math.floor(t)} aria-label={isFull(e) ? 'مكانك في العمل' : 'مكانك في الحلقة'} aria-valuetext={clock(t)} style={{ '--p': d ? t / d : 0 }} onInput={x => { const n = Number(x.currentTarget.value); setT(n); yt.current?.seekTo?.(n, true); }} onKeyDown={k => { if (k.key === 'ArrowLeft' || k.key === 'ArrowRight') { k.preventDefault(); jump(k.key === 'ArrowLeft' ? -10 : 10); } }} />}
       {note && v && <p class="note" role="status">{note}</p>}
-      {mark === null ? <div class="tools" data-row>{ended && next && <a class="btn main" href={watch(s, next)}><Icon i="next" />الحلقة {next.n}</a>}
-        {v && <><button class={`btn ${ended ? '' : 'main'}`} data-start onClick={toggle}><Icon i={on ? 'pause' : 'play'} />{on ? 'وقّف' : 'شغّل'}</button><button class="btn" onClick={() => setWide(true)}><Icon i="full" />ملء الشاشة</button></>}
+      {mark === null ? <div class="tools" data-row>{ended && next && <a class="btn main" href={watch(s, next)}><Icon i="next" />{label(s, next)}</a>}
+        {v && <><button class={`btn ${ended ? '' : 'main'}`} data-start onClick={toggle}><Icon i={on ? 'pause' : 'play'} />{on ? 'وقّف' : 'شغّل'}</button><button class="btn" onClick={() => setWide(true)}><Icon i="full" />ملء الشاشة</button>{d > 5400 && <><button class="btn" onClick={() => jump(-600)}>ارجع 10 دقائق</button><button class="btn" onClick={() => jump(600)}>قدّم 10 دقائق</button></>}</>}
         {prev && <a class="btn" href={watch(s, prev)}><Icon i="prev" />السابقة</a>}{next && !ended && <a class="btn" href={watch(s, next)}><Icon i="next" />التالية</a>}
         {v && !song && <button class="btn" onClick={() => { yt.current?.pauseVideo?.(); setMark(Math.floor(now.current.t)); }}><Icon i="flag" />احفظ اللحظة</button>}{v && <button class="btn" onClick={open}>يوتيوب</button>}</div>
         : <form class="tools" onSubmit={x => { x.preventDefault(); if (!text.trim()) return; update(m => ({ moments: [{ show: s.id, s: e.s, n: e.n, at: mark, text: text.trim() }, ...m.moments] })); setMark(null); setText(''); setNote('انحفظت. تلقاها في البحث وفي مكتبتك'); yt.current?.playVideo?.(); }}><input value={text} ref={x => x?.focus()} maxLength={90} placeholder="وش صار هنا؟ مثلًا: إيميلي تقول لسالي ماما" aria-label="وصف اللحظة" onInput={x => setText(x.currentTarget.value)} /><button class="btn main" disabled={!text.trim()}>احفظ عند {clock(mark)}</button><button type="button" class="btn" onClick={() => setMark(null)}>إلغاء</button></form>}

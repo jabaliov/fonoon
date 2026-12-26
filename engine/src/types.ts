@@ -4,6 +4,7 @@ export interface Cast { role: string; actor: string }
 export interface Show {
   id: string; ar: string; en: string; year?: number; country?: string; studio?: string; dubStudio?: string;
   genres: string[]; age: string; kids?: boolean; classic?: boolean; about?: string; cast?: Cast[]; ref?: string; colors: [string, string, string]; episodes: Episode[]; own?: boolean; theme?: string;
+  /** العمل كامل في مقطع واحد (أو جزأين)، جنب حلقاته */ full?: Episode[];
 }
 export interface Moment { show: string; s: number; n: number; at: number; text: string }
 export interface Theme { id: string; t: string; d: number; show?: string; /** نسخ بديلة */ b?: string[] }
