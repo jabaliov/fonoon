@@ -1,6 +1,7 @@
 // يبني فهرس تطبيق: node engine/tools/harvest.mjs cartoon
 import fs from 'node:fs';
 import { playlist, pool } from './youtube.mjs';
+import { merge } from './merge.mjs';
 import { episodeNumber, episodeTitle, seasonNumber } from './episode.mjs';
 
 const app = process.argv[2] ?? 'cartoon';
@@ -47,6 +48,8 @@ for (const show of shows) {
   for (const x of e) for (const l of new Set(x.v.map(v => v.l))) langs[l] = (langs[l] ?? 0) + 1;
   console.log(show.id.padEnd(16), String(e.length).padStart(4), JSON.stringify(langs), 'backups', e.filter(x => x.v.length > new Set(x.v.map(v => v.l)).size).length, '|', Object.values(e[0]?.t ?? {})[0] ?? '');
 }
+// بدون مفتاح رسمي على GitHub نضيف فقط وما نحذف
+if (process.argv.includes('--add-only')) Object.assign(out, merge(old, out));
 const total = o => Object.values(o).reduce((a, b) => a + b.length, 0);
 if (total(out) < total(old) * 0.85) throw new Error(`عدد الحلقات نزل من ${total(old)} إلى ${total(out)}. ما حفظت شيئًا.`);
 fs.mkdirSync(new URL('data/', dir), { recursive: true });

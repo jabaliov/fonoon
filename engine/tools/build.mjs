@@ -12,10 +12,10 @@ for (const app of apps) {
   const id = crypto.createHash('sha256').update(files.map(f => fs.readFileSync(path.join(out, f))).join()).digest('hex').slice(0, 10);
   // الواجهة من الجهاز فورًا، والفهرس من الجهاز ثم يتحدث في الخلفية
   fs.writeFileSync(`${out}/sw.js`, `const C='${app}-${id}',P='${app}-',F=${JSON.stringify(['./', ...files.filter(f => f !== 'index.html').map(f => './' + f)])};
-addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>skipWaiting())));
+addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))).then(()=>skipWaiting())));
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith(P)&&x!==C).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||!u.href.startsWith(registration.scope))return;
-const net=()=>fetch(e.request).then(r=>{if(r.ok){const k=r.clone();caches.open(C).then(c=>c.put(e.request,k))}return r});
+const net=()=>fetch(e.request.mode==='navigate'?e.request:new Request(e.request,{cache:'no-cache'})).then(r=>{if(r.ok){const k=r.clone();caches.open(C).then(c=>c.put(e.request,k))}return r});
 if(e.request.mode==='navigate')return e.respondWith(caches.match('./').then(r=>r||net()));
 if(u.pathname.endsWith('catalog.json')){const fresh=net();e.waitUntil(fresh.catch(()=>{}));return e.respondWith(caches.match(e.request).then(r=>r||fresh))}
 e.respondWith(caches.match(e.request).then(r=>r||net()))});`);

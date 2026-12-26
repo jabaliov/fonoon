@@ -16,7 +16,7 @@ jobs:
       - run: npm ci
       - name: تحديث الحلقات
         if: github.event_name != 'push'
-        run: node engine/tools/harvest.mjs cartoon
+        run: node engine/tools/harvest.mjs cartoon $([ -z "$YOUTUBE_API_KEY" ] && echo --add-only)
         env: { YOUTUBE_API_KEY: '${{ secrets.YOUTUBE_API_KEY }}' }
       - run: npx tsc --noEmit && node --test tests/*.test.mjs
       - run: node engine/tools/build.mjs
