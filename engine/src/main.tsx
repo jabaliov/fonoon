@@ -5,6 +5,7 @@ import type { Catalog } from './types';
 import { get, me, ownShow, useStore } from './store';
 import { install, remember, restore } from './nav';
 import { Add, Explore, Home, Mine, Profiles, Search, ShowPage, Unlock, Voice, Voices, leave, people } from './views';
+import { Trail } from './trail';
 import { Player } from './player';
 import { Face } from './paper';
 import { Empty } from './ui';
@@ -30,7 +31,8 @@ function App() {
   const tabs: [string, string][] = [['', 'الرئيسية'], ['explore', 'استكشف'], ...(people(shows).length ? [['voices', __APP__.people] as [string, string]] : []), ['search', 'البحث'], ['me', 'مكتبتي']];
   return <>{a !== 'watch' && <nav data-row><a class="logo" href="#/">{__APP__.name}</a><div>{tabs.map(([k, l]) => <a key={k} href={`#/${k}`} aria-current={(a ?? '') === k ? 'page' : undefined}>{l}</a>)}</div><button class="self" onClick={leave} aria-label={`حساب ${p.name}، بدّل الحساب`}><Face n={p.face} /></button></nav>}<main>{page()}</main></>;
 }
-(window as any).fonoonBack = () => { const h = location.hash; if (document.querySelector('.player.wide')) { dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); return true; } if (!h || h === '#/') return false; const m = h.match(/^#\/watch\/([^/]+)/); if (m) location.hash = `#/show/${m[1]}`; else history.length > 1 ? history.back() : (location.hash = '#/'); return true; };
+const trail = new Trail(); trail.visit(location.hash); addEventListener('hashchange', () => trail.visit(location.hash));
+(window as any).fonoonBack = () => { if (document.querySelector('.player.wide')) { dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); return true; } const to = trail.back(location.hash); if (to === null) return false; location.hash = to; return true; };
 install(() => { if (!(window as any).fonoonBack()) window.FonoonTV?.exit(); });
 render(<App />, document.getElementById('app')!);
 if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register('./sw.js');
