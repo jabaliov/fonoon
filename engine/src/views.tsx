@@ -1,37 +1,63 @@
-import { useEffect, useMemo, useState } from 'preact/hooks';
-import type { Catalog, Episode, Show } from './types';
-import { addOwn, addPack, addProfile, makePack, readPack, done, flipOwn, get, isSmall, me, removeOwn, set, toggleFav, update } from './store';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import type { Catalog, Episode, Shelf, Show } from './types';
+import { addOwn, addPack, addProfile, makePack, readPack, done, flipOwn, get, hide, isSmall, me, recent, unhide, removeOwn, set, toggleFav, update } from './store';
 import type { Side } from './store';
 import { parse, readList } from './yt';
 import { FACETS, Filters, Facet, langs, matches, options, search } from './search';
 import { Avatar, Face, Icon, Scene } from './paper';
-import { away, cover, Empty, EpisodeCard, meta, PlayLink, Rail, resume, scenesOf, seasons, ShowCard, ThemeCard, watch } from './ui';
+import { away, cover, Door, Empty, fill, More, EpisodeCard, meta, PlayLink, Rail, resume, scenesOf, seasons, ShowCard, ThemeCard, watch, works } from './ui';
+import type { Full } from './ui';
+import { jump } from './nav';
 import { justUpdated, latest } from './latest';
-import { clock, count, episodes, LANGS, norm, score } from './text';
+import { clock, episodes, LANGS, norm, score } from './text';
 
-const works = (n: number) => count(n, 'عمل', 'عملان', 'أعمال', n % 100 > 10 ? 'عملًا' : 'عمل').replace('عمل واحدة', 'عمل واحد');
 const rank = (s: Show) => s.own ? 0 : s.classic ? 1 : 2;
-const query = (f: Filters) => { const p = new URLSearchParams(Object.entries(f).filter(x => x[1]) as [string, string][]); return `#/explore?${p}`; };
+const query = (f: Filters) => { const p = new URLSearchParams(Object.entries(f).filter(x => x[1]) as [string, string][]); return `#/all?${p}`; };
 
-export function Home({ shows: every, themes, scenes }: { shows: Show[]; themes: Show; scenes: Show }) {
+const Sides = ({ side, pick }: { side: Side; pick?: () => void }) => <>{([['big', 'للكبار'], ['small', 'للصغار']] as [Side, string][]).map(([k, l]) => <button key={k} aria-pressed={side === k} onClick={() => { pick?.(); update(() => ({ side: k })); }}>{l}</button>)}</>;
+/** اللي بدأه المستخدم وما كمّله، عمل واحد مرة واحدة */
+function Going({ list }: { list: { s: Show; e: Episode }[] }) {
+  const [gone, setGone] = useState<Show | null>(null), undo = useRef<HTMLButtonElement>(null);
+  useEffect(() => { if (gone) undo.current?.focus({ preventScroll: true }); }, [gone]);
+  return <>{list.length > 0 && <Rail title="كمّل المشاهدة">{list.map(({ s, e }) => <div class="going" key={s.id}><EpisodeCard s={s} e={e} named /><button class="drop" onClick={() => { hide(s.id); setGone(s); }} aria-label={`شيل ${s.ar} من كمّل المشاهدة`}>شيله من هنا</button></div>)}</Rail>}
+    {gone && <div class="undo" role="status" data-row><p>شلنا {gone.ar}. مكانك فيه محفوظ.</p><button class="btn" ref={undo} onClick={() => { unhide(gone.id); setGone(null); setTimeout(() => document.querySelector<HTMLElement>('.going a')?.focus({ preventScroll: true }), 60); }}>رجّعه</button></div>}</>;
+}
+/** مكتبة صغيرة، مثل حساب الطفل: تظهر كلها بدون رفوف */
+const few = (shows: Show[]) => shows.length <= 24;
+export function Home({ shows: every, themes, shelves }: { shows: Show[]; themes: Show; shelves: Shelf[] }) {
   const p = me()!, side: Side = p.side ?? 'big', shows = p.kids ? every : every.filter(s => isSmall(s) === (side === 'small')).sort((a, b) => rank(a) - rank(b));
-  const progress = Object.values(p.seen).sort((a, b) => b.when - a.when).filter(x => !done(x)).slice(0, 12).flatMap(x => { const s = every.find(y => y.id === x.show), e = s?.episodes.find(y => y.s === x.s && y.n === x.n); return s && e ? [{ s, e }] : []; });
-  const favs = p.favs.map(id => every.find(s => s.id === id)!).filter(Boolean), own = shows.filter(s => s.own), classics = shows.filter(s => s.classic);
+  const progress = recent(p).flatMap(x => { const s = every.find(y => y.id === x.show), e = s && resume(s); return s && e && !(done(x) && e.s === x.s && e.n === x.n) ? [{ s, e }] : []; }).slice(0, 12);
+  const favs = p.favs.map(id => every.find(s => s.id === id)!).filter(Boolean), own = shows.filter(s => s.own), classics = shows.filter(s => s.classic), full = p.kids && few(shows) ? [] : fill(shelves.filter(x => p.kids || x.side === side), every);
   // جدار العناوين: التنقل بين الأسماء يبدّل المشهد
   const wall = useMemo(() => [...new Map([...favs, ...own, ...classics, ...shows].filter(s => shows.includes(s) && s.episodes.length > 9).map(s => [s.id, s])).values()].slice(0, 6), [every, side, p.favs]);
   const [id, setId] = useState(''), cur = wall.find(s => s.id === id) ?? wall[0], last = progress[0];
   return <>{cur && <section class="stage"><Scene pic={cover(cur)} /><div class="wall">
       {last && <a class="btn main" data-start href={watch(last.s, last.e)}><Icon i="play" />كمّل {last.s.ar}، الحلقة {last.e.n}</a>}
       <ul>{wall.map((s, i) => <li key={s.id}><a href={`#/show/${s.id}`} class={s === cur ? 'on' : ''} {...(!last && !i ? { 'data-start': true } : {})} onFocus={() => setId(s.id)} onPointerEnter={() => setId(s.id)}>{s.ar}</a></li>)}</ul><p>{meta(cur)}{cur.genres.length && !cur.own ? `، ${cur.genres.join(' و')}` : ''}</p></div></section>}
-    <div class="lift">{!p.kids && <div class="sides" data-row>{([['big', 'للكبار'], ['small', 'للصغار']] as [Side, string][]).map(([k, l]) => <button key={k} aria-pressed={side === k} onClick={() => { setId(''); update(() => ({ side: k })); }}>{l}</button>)}<a class="btn" href="#/add">أضف كرتونك</a></div>}
-      {progress.length > 0 && <Rail title="كمّل المشاهدة">{progress.map(x => <EpisodeCard key={x.s.id + x.e.s + x.e.n} s={x.s} e={x.e} named />)}</Rail>}
-      {own.length > 0 && <Rail title="من إضافتك">{own.map(s => <ShowCard key={s.id} s={s} />)}</Rail>}
-      {classics.length > 1 && <Rail title="كلاسيكيات">{classics.map(s => <ShowCard key={s.id} s={s} />)}</Rail>}
-      {themes.episodes.length > 0 && <Rail title="تترات زمان" href="#/themes">{themes.episodes.slice(0, 14).map(e => <ThemeCard key={e.n} e={e} />)}</Rail>}
-      {side === 'big' && scenes.episodes.length > 0 && <Rail title="مشاهد ما تنتسي" href="#/scenes">{[...new Map(scenes.episodes.map(e => [e.of, e])).values()].slice(0, 14).map(e => <ThemeCard key={e.n} e={e} />)}</Rail>}
+    <div class="lift">{!p.kids && <div class="sides" data-row><Sides side={side} pick={() => setId('')} /><a class="btn" href="#/add">أضف كرتونك</a></div>}
+      <Going list={progress} />
       {favs.length > 0 && <Rail title="مفضلتك" href="#/me">{favs.map(s => <ShowCard key={s.id} s={s} />)}</Rail>}
-      <Rail title="كل الكرتون" href="#/explore">{shows.map(s => <ShowCard key={s.id} s={s} />)}</Rail>
-      {options(shows, {}, 'genre').filter(x => x[1] > 2 && x[0] !== 'من إضافتك').slice(0, 4).map(([g]) => <Rail key={g} title={g} href={query({ genre: g })}>{shows.filter(s => s.genres.includes(g)).map(s => <ShowCard key={s.id} s={s} />)}</Rail>)}</div></>;
+      {own.length > 0 && <Rail title="من إضافتك">{own.map(s => <ShowCard key={s.id} s={s} />)}</Rail>}
+      {full.map(x => <Rail key={x.id} title={x.t} href={`#/shelf/${x.id}`}>{x.list.slice(0, 12).map(s => <ShowCard key={s.id} s={s} />)}{x.list.length > 12 && <More href={`#/shelf/${x.id}`} n={x.list.length} />}</Rail>)}
+      {!full.length && <Rail title="كل الأعمال" href="#/all">{shows.map(s => <ShowCard key={s.id} s={s} />)}</Rail>}
+      {side === 'big' && themes.episodes.length > 0 && <Rail title="تترات زمان" href="#/themes">{themes.episodes.slice(0, 12).map(e => <ThemeCard key={e.n} e={e} />)}</Rail>}</div></>;
+}
+/** أبواب الأعمال: الرفوف أول، ومن يعرف وش يبي بالضبط عنده كل الأعمال */
+export function Works({ shows, shelves }: { shows: Show[]; shelves: Shelf[] }) {
+  const p = me()!, side: Side = p.side ?? 'big', full = fill(shelves.filter(x => p.kids || x.side === side), shows), own = shows.filter(s => s.own && isSmall(s) === (side === 'small'));
+  if (p.kids && few(shows)) return <ShelfPage x={{ id: '', t: __APP__.works ?? 'الأعمال', side: 'small', shows: [], list: shows }} />;
+  if (!fill(shelves, shows).length) return <All shows={shows} params={new URLSearchParams()} />;
+  return <div class="page"><h1 class="sr">{__APP__.works ?? 'الأعمال'}</h1>{!p.kids && <div class="sides flat" data-row><Sides side={side} /></div>}
+    <div class="doors">{full.map((x, i) => <Door key={x.id} x={x} start={!i} />)}</div>
+    <div class="row ways" data-row><a class="btn" href="#/all">كل الأعمال أبجديًا، مع التصفية</a>{people(shows).length > 0 && <a class="btn" href="#/voices">{__APP__.people}</a>}</div>
+    {own.length > 0 && <Rail title="من إضافتك">{own.map(s => <ShowCard key={s.id} s={s} />)}</Rail>}</div>;
+}
+export const ShelfPage = ({ x }: { x: Full }) => <div class="page"><header class="head"><h1>{x.t}</h1><p>{works(x.list.length)}</p></header><div class="grid">{x.list.map((s, i) => <ShowCard key={s.id} s={s} start={!i} />)}</div></div>;
+/** التترات والمشاهد في مكان واحد */
+export function Memories({ themes, scenes }: { themes: Show; scenes: Show }) {
+  const one = [...new Map(scenes.episodes.map(e => [e.of, e])).values()];
+  const part = (s: Show, title: string, list: Episode[], start?: boolean) => s.episodes.length > 0 && <Rail title={title} href={`#/${s.id}`}><a class="more" href={`#/${s.id}`} {...(start ? { 'data-start': true } : {})}><b>الكل</b><small>{s.episodes.length}</small></a>{list.slice(0, 16).map(e => <ThemeCard key={e.n} e={e} />)}</Rail>;
+  return <div class="page"><header class="head"><h1>الذكريات</h1></header>{part(themes, 'التترات', themes.episodes, true)}{part(scenes, 'مشاهد ما تنتسي', one)}</div>;
 }
 export const Reel = ({ s }: { s: Show }) => <div class="page"><header class="head"><h1>{s.ar}</h1>{s.episodes[0] && <a class="btn main" data-start href={watch(s, s.episodes[0])}><Icon i="play" />شغّلها ورا بعض</a>}</header><div class="grid">{s.episodes.map(e => <ThemeCard key={e.n} e={e} />)}</div></div>;
 
@@ -39,10 +65,17 @@ export function Chips({ shows, f, go }: { shows: Show[]; f: Filters; go: (f: Fil
   return <div class="facets">{FACETS.map(x => { const o = options(shows, f, x.key as Facet); return o.length > 0 && <div class="facet" key={x.key} data-row><span>{x.label}</span><div>{o.map(([v, n]) =>
     <button key={v} class="chip" aria-pressed={f[x.key] === v} onClick={() => go({ ...f, [x.key]: f[x.key] === v ? undefined : v })}>{v}<small>{n}</small></button>)}</div></div>; })}</div>;
 }
-export function Explore({ shows, params }: { shows: Show[]; params: URLSearchParams }) {
-  const f = Object.fromEntries(params) as Filters, list = shows.filter(s => matches(s, f)), any = Object.values(f).some(Boolean);
-  return <div class="page"><header class="head"><h1>{works(list.length)}</h1>{any && <a class="btn" href="#/explore">امسح الفلاتر</a>}</header>
-    <Chips shows={shows} f={f} go={n => { history.replaceState(null, '', query(n)); dispatchEvent(new HashChangeEvent('hashchange')); }} /><div class="grid">{list.map(s => <ShowCard key={s.id} s={s} />)}</div></div>;
+const LOOSE: Facet[] = ['decade', 'country', 'studio'], letter = (s: Show) => norm(s.ar).replace(/^ال(?=..)/, '')[0], name = (s: Show) => norm(s.ar).replace(/^ال(?=..)/, '');
+export function All({ shows, params }: { shows: Show[]; params: URLSearchParams }) {
+  const f = Object.fromEntries(params) as Filters, any = Object.values(f).some(Boolean), list = shows.filter(s => matches(s, f)).sort((a, b) => name(a).localeCompare(name(b), 'ar')), first = new Map<string, string>();
+  for (const s of list) if (!first.has(letter(s))) first.set(letter(s), s.id);
+  // معلومة ناقصة ما تعني إن العمل مو موجود، فنقولها
+  const lost = LOOSE.filter(k => f[k]).map(k => [FACETS.find(x => x.key === k)!, shows.filter(s => matches(s, { ...f, [k]: undefined }) && !FACETS.find(x => x.key === k)!.of(s).length).length] as const).filter(x => x[1]);
+  return <div class="page"><header class="head"><h1>{works(list.length)}</h1>{any && <a class="btn" href="#/all">امسح الفلاتر</a>}</header>
+    <Chips shows={shows} f={f} go={n => { history.replaceState(null, '', query(n)); dispatchEvent(new HashChangeEvent('hashchange')); }} />
+    {lost.map(([x, n]) => <p class="about" key={x.key}>{works(n)} ما ظهرت هنا، لأن معلومة «{x.label}» ناقصة عندنا.</p>)}
+    {!any && first.size > 5 && <div class="facet letters" data-row><span>الحرف</span><div>{[...first].map(([l, id]) => <button class="chip" key={l} onClick={() => jump(document.querySelector(`.grid a[href="#/show/${id}"]`))}>{l}</button>)}</div></div>}
+    <div class="grid">{list.map(s => <ShowCard key={s.id} s={s} />)}</div></div>;
 }
 
 export function ShowPage({ s, themes, scenes }: { s: Show; themes: Show; scenes: Show }) {
@@ -57,7 +90,7 @@ export function ShowPage({ s, themes, scenes }: { s: Show; themes: Show; scenes:
       <div class="row" data-row><PlayLink s={s} start />{song && <a class="btn" href={watch(themes, song)}><Icon i="note" />التتر</a>}<button class="btn" aria-pressed={fav} onClick={() => toggleFav(s.id)}><Icon i="heart" />{fav ? 'في مفضلتك' : 'أضف للمفضلة'}</button></div></div></section>
     <div class="lift page">{list.some(away) && <p class="about">{list.every(away) ? 'حلقات هذا الكرتون' : `${episodes(list.filter(away).length)} من هذا الكرتون`} تنفتح في يوتيوب، لأن صاحبها ما يسمح بتشغيلها خارجه. ونحفظ لك وين وصلت.</p>}<div class="picks">{langs(s).length > 1 && <div class="facet" data-row><span>الدبلجة</span><div>{langs(s).map(l => <button class="chip" key={l} aria-pressed={l === lang} onClick={() => { setLang(l); update(() => ({ lang: l })); }}>{LANGS[l] ?? l}</button>)}</div></div>}
         {parts.length > 1 && <div class="facet" data-row><span>الأجزاء</span><div>{parts.map(x => <button class="chip" key={x} onClick={() => go(x)}>الجزء {x}</button>)}</div></div>}</div>
-      {parts.map(x => { const eps = list.filter(e => e.s === x); return <section key={x}><h2 id={`part-${x}`}>{parts.length > 1 ? `الجزء ${x}، ` : ''}{episodes(eps.length)}</h2><div class="grid">{eps.map(e => <EpisodeCard key={`${e.s}/${e.n}`} s={s} e={e} lang={lang} />)}</div></section>; })}
+      {parts.map(x => { const eps = list.filter(e => e.s === x); return <section key={x}><h2 id={`part-${x}`}>{parts.length > 1 ? `الجزء ${x}، ` : ''}{episodes(eps.length)}</h2>{eps.length > 60 && <div class="facet" data-row><span>اقفز إلى</span><div>{Array.from({ length: Math.ceil(eps.length / 50) }, (_, i) => eps.slice(i * 50, i * 50 + 50)).map(g => <button class="chip" key={g[0].n} onClick={() => jump(document.querySelector(`.grid a[href="${watch(s, g[0])}"]`))}>{g[0].n} إلى {g[g.length - 1].n}</button>)}</div></div>}<div class="grid">{eps.map(e => <EpisodeCard key={`${e.s}/${e.n}`} s={s} e={e} lang={lang} />)}</div></section>; })}
       {clips.length > 0 && <Rail title="مشاهد">{clips.map(e => <ThemeCard key={e.n} e={e} />)}</Rail>}
       {!!s.cast?.length && <><h2>أصوات النسخة العربية{s.dubStudio ? `، ${s.dubStudio}` : ''}</h2><div class="people">{s.cast.map(c => <Person key={c.role} name={c.actor} note={c.role} />)}</div></>}
       {s.own && !p.kids && <div class="row end"><button class="btn" onClick={() => flipOwn(s.id)}>اعكس ترتيب الحلقات</button><button class="btn" onClick={() => { if (sure) { location.hash = '#/'; removeOwn(s.id); } else setSure(true); }}>{sure ? 'متأكد؟ اضغط للحذف' : 'احذف هذا الكرتون'}</button></div>}</div></>;
@@ -74,15 +107,17 @@ export function Voice({ shows, name }: { shows: Show[]; name: string }) {
   return <div class="page"><header class="head"><h1>{name}</h1><p>{works(list.length)}</p></header>{list.map(s => <section class="credit" key={s.id}><ShowCard s={s} /><ul>{roles.filter(r => r.show === s).map(r => <li key={r.role}>{r.role}</li>)}</ul></section>)}</div>;
 }
 
-export function Search({ cat, shows, themes, scenes, params }: { cat: Catalog; themes: Show; scenes: Show; shows: Show[]; params: URLSearchParams }) {
+export function Search({ cat, shows, shelves, themes, scenes, params }: { cat: Catalog; shelves: Shelf[]; themes: Show; scenes: Show; shows: Show[]; params: URLSearchParams }) {
   const [q, setQ] = useState(params.get('q') ?? ''), mine = me()!.moments, r = useMemo(() => search(cat, shows, q, mine), [q, shows]), used = Object.values(r.filters);
   const type = (v: string) => { setQ(v); history.replaceState(null, '', `#/search?q=${encodeURIComponent(v)}`); };
   const bare = norm(q).replace(/(^| )(ال)?(تتر|تترات|شاره|شارات|اغنيه|اغاني)( |$)/g, ' ').trim(), songs = norm(q) ? themes.episodes.filter(e => bare ? score(bare, norm(e.t.ar)) >= 2 : /تتر|شار/.test(norm(q))).slice(0, 16) : [];
   const say = norm(q).replace(/(^| )(ال)?(مشهد|مشاهد|لحظه|لحظات)( |$)/g, ' ').trim(), clips = norm(q) ? scenes.episodes.filter(e => say ? score(say, norm(`${e.t.ar} ${e.of}`)) >= 2 : true).slice(0, 24) : [];
-  const nothing = norm(q) && !songs.length && !clips.length && !r.shows.length && !r.episodes.length && !r.people.length && !r.roles.length && !r.moments.length;
+  const doors = norm(q).length > 2 ? fill(shelves, shows).filter(x => score(norm(q), norm(x.t)) >= 2) : [];
+  const nothing = norm(q) && !doors.length && !songs.length && !clips.length && !r.shows.length && !r.episodes.length && !r.people.length && !r.roles.length && !r.moments.length;
   return <div class="page"><label class="search"><Icon i="search" /><input data-start type="search" value={q} onInput={e => type(e.currentTarget.value)} placeholder="كرتون، شخصية، مدبلج، أو لحظة" aria-label="ابحث" enterkeyhint="search" /></label>
     {!norm(q) && <div class="tries" data-row>{['توم سوير 12', 'دراما الثمانينات', 'تتر النمر المقنع', 'مشاهد غرندايزر', 'مغامرات اليابان'].map(t => <button class="chip" key={t} onClick={() => type(t)}>{t}</button>)}</div>}
     {used.length > 0 && <p class="about">فهمت: {used.join(' + ')}</p>}{nothing && <div class="empty"><p>ما لقينا «{q}». جرّب كلمة أقصر، أو تصفّح بالفلاتر.</p><a class="btn" href="#/explore">استكشف</a></div>}
+    {doors.length > 0 && <div class="doors">{doors.map(x => <Door key={x.id} x={x} />)}</div>}
     {r.moments.length > 0 && <Rail title="لحظات">{r.moments.map(m => <MomentCard key={m.show + m.n + m.at} m={m} shows={shows} />)}</Rail>}
     {r.episodes.length > 0 && <Rail title="حلقات">{r.episodes.map(x => <EpisodeCard key={x.show.id + x.ep.s + x.ep.n} s={x.show} e={x.ep} named />)}</Rail>}
     {songs.length > 0 && <Rail title="تترات">{songs.map(e => <ThemeCard key={e.n} e={e} />)}</Rail>}

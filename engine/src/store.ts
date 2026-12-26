@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { Moment, Show } from './types';
 export interface Progress { show: string; s: number; n: number; at: number; dur: number; lang: string; when: number }
-export interface Profile { id: string; name: string; face: number; kids: boolean; favs: string[]; seen: Record<string, Progress>; moments: Moment[]; lang: string; side?: Side }
+export interface Profile { id: string; name: string; face: number; kids: boolean; favs: string[]; seen: Record<string, Progress>; moments: Moment[]; lang: string; side?: Side; /** أعمال شالها من «كمّل المشاهدة» ومتى */ hid?: Record<string, number> }
 export type Side = 'big' | 'small';
 /** كرتون أضافه أهل البيت برابط يوتيوب. ينحفظ على هذا الجهاز فقط */
 export interface Own { id: string; name: string; small: boolean; videos: string[]; nums?: number[]; theme?: string; year?: number }
@@ -21,6 +21,14 @@ export const epKey = (show: string, s: number, n: number) => `${show}/${s}/${n}`
 export const toggleFav = (id: string) => update(p => ({ favs: p.favs.includes(id) ? p.favs.filter(x => x !== id) : [id, ...p.favs] }));
 export function save(p: Progress) { update(m => ({ seen: { ...m.seen, [epKey(p.show, p.s, p.n)]: p } })); }
 export const done = (p?: Progress) => !!p && p.dur > 0 && p.at / p.dur > 0.92;
+/** آخر حلقة لكل عمل، بدون اللي شاله المستخدم. إذا رجع وشاهده يرجع للقائمة */
+export function recent(p: Profile): Progress[] {
+  const last = new Map<string, Progress>();
+  for (const x of Object.values(p.seen).sort((a, b) => b.when - a.when)) if (!last.has(x.show)) last.set(x.show, x);
+  return [...last.values()].filter(x => x.when > (p.hid?.[x.show] ?? 0));
+}
+export const hide = (show: string) => update(p => ({ hid: { ...p.hid, [show]: Date.now() } }));
+export const unhide = (show: string) => update(p => { const hid = { ...p.hid }; delete hid[show]; return { hid }; });
 const TINTS: [string, string, string][] = [['#FF8A3D', '#C9571A', '#3A1530'], ['#8C6BFF', '#5B3FCC', '#1D1050'], ['#3FA7FF', '#2378CC', '#10205C'], ['#FF5D73', '#C43A55', '#3A1040']];
 const built = new WeakMap<Own, Show>();
 export const ownShow = (o: Own): Show => { let s = built.get(o); if (!s) { s = { id: o.id, ar: o.name, en: '', genres: ['من إضافتك'], age: o.small ? 'للصغار' : 'للكبار', kids: o.small, own: true, theme: o.theme, year: o.year, colors: TINTS[parseInt(o.id.slice(-3), 36) % 4], episodes: o.videos.map((id, i) => ({ s: 1, n: o.nums?.[i] ?? i + 1, t: {}, v: [{ id, l: 'own', by: 'يوتيوب', d: 0 }] })) }; built.set(o, s); } return s; };

@@ -9,6 +9,8 @@ export interface Moment { show: string; s: number; n: number; at: number; text: 
 export interface Theme { id: string; t: string; d: number; show?: string; /** نسخ بديلة */ b?: string[] }
 /** مشهد قصير مشهور، ممكن يكون من عمل مو موجود عندنا */
 export interface Clip extends Theme { of: string }
-export interface Catalog { updated: string; themes: Theme[]; /** غائب في الفهارس المحفوظة قبل إضافته */ scenes?: Clip[]; shows: Show[]; moments: Moment[] }
-export interface AppConfig { name: string; slug: string; tagline: string; developer: string; github: string; repo: string; people: string; version: string; features: Record<string, boolean> }
+export interface Catalog { updated: string; themes: Theme[]; /** غائب في الفهارس المحفوظة قبل إضافته */ scenes?: Clip[]; shelves?: Shelf[]; shows: Show[]; moments: Moment[] }
+/** رف في صفحة الأعمال. كل عمل له رف أساسي واحد، وalso رف ثانٍ يتوقعه الناس فيه */
+export interface Shelf { id: string; t: string; side: 'big' | 'small'; shows: string[]; also?: string[]; /** العمل اللي صورته على الباب */ face?: string }
+export interface AppConfig { name: string; slug: string; tagline: string; developer: string; github: string; repo: string; people: string; works?: string; version: string; features: Record<string, boolean> }
 declare global { const __APP__: AppConfig; interface Window { YT?: any; onYouTubeIframeAPIReady?: () => void; FonoonTV?: { openYouTube(id: string, at: number): void; exit(): void; version(): string } } }

@@ -21,6 +21,8 @@ export function move(dir: 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight'):
   focus(best); return true;
 }
 export function focus(e: HTMLElement) { e.focus({ preventScroll: true }); e.scrollIntoView({ block: 'center', inline: 'center', behavior: document.documentElement.dataset.tv ? 'auto' : 'smooth' }); }
+/** قفزة بعيدة: بدون حركة، ومرتين لأن ارتفاع الصفوف المخفية يتغير لما تظهر */
+export function jump(e: HTMLElement | null) { if (!e) return; const go = () => e.scrollIntoView({ block: 'center', behavior: 'auto' }); e.focus({ preventScroll: true }); go(); setTimeout(go, 80); }
 export function focusFirst() { const e = document.querySelector<HTMLElement>('[data-start]') ?? document.querySelector<HTMLElement>('main a[href],main button') ?? items()[0]; if (e) e.focus({ preventScroll: true }); }
 export const remember = (route: string) => { const h = (document.activeElement as HTMLElement)?.getAttribute?.('href'); if (h) last.set(route, h); };
 export function restore(route: string) { const h = last.get(route); const e = h && [...document.querySelectorAll<HTMLElement>('main a')].find(x => x.getAttribute('href') === h); if (e) focus(e); else focusFirst(); }
