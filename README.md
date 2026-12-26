@@ -10,9 +10,11 @@
 
 ## التثبيت
 
-**تلفزيون أندرويد:** افتح تطبيق Downloader واكتب الرابط أو الرقم المختصر:
+**تلفزيون أندرويد:** افتح تطبيق Downloader واكتب الرقم:
 
-`github.com/jabaliov/fonoon/releases/latest/download/fonoon-cartoon.apk`
+## `7836170`
+
+أو حمّل [ملف التطبيق](https://github.com/jabaliov/fonoon/releases/latest/download/fonoon-cartoon.apk) مباشرة.
 
 **الكمبيوتر:** افتح الرابط في Chrome أو Edge، واضغط زر التثبيت في شريط العنوان. يفتح بعدها كبرنامج مستقل.
 
