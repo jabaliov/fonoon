@@ -23,6 +23,7 @@ const lists = await pool(jobs, 6, async ({ src }) => { try { return await once(s
 const out = {};
 for (const show of shows) {
   const mine = jobs.map((j, i) => ({ ...j, items: lists[i] })).filter(j => j.show === show);
+  // القوائم المحفوظة مطابقة يدويًا، فما نقارن مدتها
   // إذا فشل مصدر، نبقي اللي عندنا بدل ما نحذف حلقات بالغلط
   if (mine.some(j => !j.items) && old[show.id]) { out[show.id] = old[show.id]; continue; }
   const eps = new Map(), names = [show.ar, show.en, ...(show.aka ?? [])];
@@ -34,14 +35,14 @@ for (const show of shows) {
       let n = x.n ?? (show.names?.[src.lang] ? byName(x.title) : episodeNumber(x.title));
       if (n === null) return void skipped.push(x.title);
       if (src.offset && n > src.offset) n -= src.offset;
-      const s = seasonNumber(x.title) ?? src.season ?? 1;
+      const s = x.s ?? seasonNumber(x.title) ?? src.season ?? 1;
       const ep = eps.get(`${s}:${n}`) ?? { s, n, t: {}, v: [] };
       if (ep.v.some(v => v.id === x.id)) return;
       // نفس الرقم من نفس القناة بمدة مختلفة = غالبًا حلقة ثانية، فما ندمجها
-      if (ep.v.some(v => v.l === src.lang && Math.abs(v.d - x.sec) > 150)) return void conflicts.push(`${show.id} ${s}:${n} ${x.title}`);
+      if (!src.saved && ep.v.some(v => v.l === src.lang && Math.abs(v.d - x.sec) > 150)) return void conflicts.push(`${show.id} ${s}:${n} ${x.title}`);
       const title = src.saved ? x.t ?? '' : episodeTitle(x.title, names);
       if (title && !ep.t[src.lang]) ep.t[src.lang] = title;
-      ep.v.push({ id: x.id, l: src.lang, by: src.by, d: x.sec, ...(x.x && { x: 1 }) });
+      ep.v.push({ id: x.id, l: src.lang, by: x.by ?? src.by, d: x.sec, ...(x.x && { x: 1 }) });
       eps.set(`${s}:${n}`, ep);
     });
   }
@@ -51,7 +52,7 @@ for (const show of shows) {
   console.log(show.id.padEnd(16), String(e.length).padStart(4), JSON.stringify(langs), 'backups', e.filter(x => x.v.length > new Set(x.v.map(v => v.l)).size).length, '|', Object.values(e[0]?.t ?? {})[0] ?? '');
 }
 // بدون مفتاح رسمي على GitHub نضيف فقط وما نحذف
-if (process.argv.includes('--add-only')) Object.assign(out, merge(old, out));
+if (process.argv.includes('--add-only')) Object.assign(out, merge(old, out, new Set(Object.values(saved).flat().map(x => x.id))));
 const total = o => Object.values(o).reduce((a, b) => a + b.length, 0);
 if (total(out) < total(old) * 0.85) throw new Error(`عدد الحلقات نزل من ${total(old)} إلى ${total(out)}. ما حفظت شيئًا.`);
 fs.mkdirSync(new URL('data/', dir), { recursive: true });

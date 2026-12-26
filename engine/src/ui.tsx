@@ -30,5 +30,5 @@ export const PlayLink = ({ s, start }: { s: Show; start?: boolean }) => { const 
 
 export const Back = () => <button class="btn back" onClick={() => (window as any).fonoonBack()}><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" /></svg>رجوع</button>;
 /** كل التترات كعمل واحد، فيشتغل عليها نفس المشغّل والتنقل */
-export const themeShow = (list: { id: string; t: string; d: number }[]): Show => ({ id: 'themes', ar: 'التترات', en: '', genres: [], age: '', colors: ['', '', ''], episodes: list.map((x, i) => ({ s: 1, n: i + 1, t: { ar: x.t }, v: [{ id: x.id, l: 'ar', by: '', d: x.d }] })) });
+export const themeShow = (list: { id: string; t: string; d: number; b?: string[] }[]): Show => ({ id: 'themes', ar: 'التترات', en: '', genres: [], age: '', colors: ['', '', ''], episodes: list.map((x, i) => ({ s: 1, n: i + 1, t: { ar: x.t }, v: [x.id, ...(x.b ?? [])].map(id => ({ id, l: 'ar', by: '', d: x.d })) })) });
 export const ThemeCard = ({ e }: { e: Episode }) => <a class="ep" href={`#/watch/themes/1/${e.n}`}><span class="pic"><Still id={e.v[0].id} /></span><b>{e.t.ar}</b></a>;

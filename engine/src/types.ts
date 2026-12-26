@@ -6,7 +6,7 @@ export interface Show {
   genres: string[]; age: string; kids?: boolean; classic?: boolean; about?: string; cast?: Cast[]; ref?: string; colors: [string, string, string]; episodes: Episode[]; own?: boolean; theme?: string;
 }
 export interface Moment { show: string; s: number; n: number; at: number; text: string }
-export interface Theme { id: string; t: string; d: number; show?: string }
+export interface Theme { id: string; t: string; d: number; show?: string; /** نسخ بديلة */ b?: string[] }
 export interface Catalog { updated: string; themes: Theme[]; shows: Show[]; moments: Moment[] }
 export interface AppConfig { name: string; slug: string; tagline: string; developer: string; github: string; repo: string; people: string; version: string; features: Record<string, boolean> }
 declare global { const __APP__: AppConfig; interface Window { YT?: any; onYouTubeIframeAPIReady?: () => void; FonoonTV?: { openYouTube(id: string, at: number): void; exit(): void; version(): string } } }
