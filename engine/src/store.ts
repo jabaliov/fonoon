@@ -40,3 +40,12 @@ export function readPack(raw: string): Pack {
 export const makePack = (list: Own[]) => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(list.map(({ id, ...o }) => o))))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 /** نفس الاسم يتحدّث بدل ما يتكرر */
 export function addPack(p: Pack) { const t = Date.now(); set({ own: [...p.map((o, i) => ({ ...o, id: state.own.find(x => x.name === o.name)?.id ?? `my-${(t + i).toString(36)}` })), ...state.own.filter(x => !p.some(o => o.name === x.name))] }); }
+/** إذا وصل كرتونك للفهرس العام بكل حلقاته، ننقل مكانك ومفضلتك له بدل ما يظهر مرتين */
+export function adopt(shows: Show[]) {
+  for (const o of state.own) {
+    const s = o.nums && shows.find(x => x.ar === o.name); if (!s || !o.nums!.every(n => s.episodes.some(e => e.s === 1 && e.n === n))) continue;
+    const id = (x: string) => x === o.id ? s.id : x;
+    set({ own: state.own.filter(x => x !== o), profiles: state.profiles.map(p => ({ ...p, favs: [...new Set(p.favs.map(id))], moments: p.moments.map(m => ({ ...m, show: id(m.show) })),
+      seen: Object.fromEntries(Object.entries(p.seen).map(([k, v]) => v.show === o.id ? [k.replace(o.id, s.id), { ...v, show: s.id }] : [k, v])) })) });
+  }
+}

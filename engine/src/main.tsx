@@ -2,7 +2,7 @@ import { render } from 'preact';
 import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
 import '@fontsource-variable/reem-kufi/index.css'; import '@fontsource/ibm-plex-sans-arabic/400.css'; import '@fontsource/ibm-plex-sans-arabic/600.css'; import './style.css';
 import type { Catalog } from './types';
-import { get, me, ownShow, useStore } from './store';
+import { adopt, get, me, ownShow, useStore } from './store';
 import { install, remember, restore } from './nav';
 import { Add, Explore, Import, Themes, Home, Mine, Profiles, Search, ShowPage, Unlock, Voice, Voices, leave, people } from './views';
 import { Trail } from './trail';
@@ -13,7 +13,7 @@ const route = () => { const [path, q] = (location.hash.slice(1) || '/').split('?
 if (window.FonoonTV || /[?&]tv/.test(location.search)) document.documentElement.dataset.tv = '1';
 function App() {
   useStore(); const [cat, setCat] = useState<Catalog | null>(null), [bad, setBad] = useState(false), [r, setR] = useState(route()), p = me();
-  const fetchCat = () => { setBad(false); fetch('./catalog.json').then(x => { if (!x.ok) throw 0; return x.json(); }).then(setCat, () => setBad(true)); };
+  const fetchCat = () => { setBad(false); fetch('./catalog.json').then(x => { if (!x.ok) throw 0; return x.json(); }).then((c: Catalog) => { adopt(c.shows); setCat(c); }).catch(() => setBad(true)); };
   useEffect(() => { fetchCat(); let old = location.hash; const f = () => { remember(old); old = location.hash; setR(route()); }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
   const where = r.path;
   useLayoutEffect(() => { if (!r.params.has('q') && where !== '/explore') scrollTo(0, 0); if (cat) restore(location.hash); }, [where, !!cat, p?.id]);

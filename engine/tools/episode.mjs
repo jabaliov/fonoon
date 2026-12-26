@@ -36,6 +36,8 @@ export function seasonNumber(title) {
 
 /** يحذف اسم العمل والقناة ورقم الحلقة، ويرجع عنوان الحلقة إن وُجد */
 export function episodeTitle(title, names) {
+  // «اسم العمل الحلقة الثالثة 3 ( العنقاء ) جودة عالية»
+  const inside = digits(title).match(/الحلقة[^()|]*\d\s*\(\s*([^()\d]{3,}?)\s*\)/); if (inside) return inside[1];
   const noise = [...names, 'سبيستون', 'سبيس تون', 'Spacetoon', 'سبيستون غو'].map(s => s.toLowerCase());
   const parts = title.split(/\s*[|｜_]\s*|\s+[-–—]\s+/).map(s => s.replace(/[\p{Extended_Pictographic}\uFE0F]/gu, '').trim()).filter(p => {
     const low = p.toLowerCase();
