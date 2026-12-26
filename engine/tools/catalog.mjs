@@ -10,6 +10,7 @@ export function buildCatalog(app) {
     return { id, ar, en, ...f, episodes };
   }).filter(s => s.episodes.length);
   const themes = fs.existsSync(new URL('themes.json', dir)) ? read('themes.json') : [];
+  const scenes = fs.existsSync(new URL('scenes.json', dir)) ? read('scenes.json') : [];
   for (const s of shows) { const t = themes.find(x => x.show === s.id); if (t) s.theme = t.id; }
-  return { updated: new Date().toISOString().slice(0, 10), shows, themes, moments: read('moments.json') };
+  return { updated: new Date().toISOString().slice(0, 10), shows, themes, scenes, moments: read('moments.json') };
 }

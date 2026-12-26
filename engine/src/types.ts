@@ -1,5 +1,5 @@
 export interface Video { id: string; l: string; by: string; d: number; /** يشتغل في يوتيوب فقط */ x?: 1 }
-export interface Episode { s: number; n: number; t: Record<string, string>; v: Video[] }
+export interface Episode { s: number; n: number; t: Record<string, string>; v: Video[]; /** اسم العمل للمشهد */ of?: string; show?: string }
 export interface Cast { role: string; actor: string }
 export interface Show {
   id: string; ar: string; en: string; year?: number; country?: string; studio?: string; dubStudio?: string;
@@ -7,6 +7,8 @@ export interface Show {
 }
 export interface Moment { show: string; s: number; n: number; at: number; text: string }
 export interface Theme { id: string; t: string; d: number; show?: string; /** نسخ بديلة */ b?: string[] }
-export interface Catalog { updated: string; themes: Theme[]; shows: Show[]; moments: Moment[] }
+/** مشهد قصير مشهور، ممكن يكون من عمل مو موجود عندنا */
+export interface Clip extends Theme { of: string }
+export interface Catalog { updated: string; themes: Theme[]; /** غائب في الفهارس المحفوظة قبل إضافته */ scenes?: Clip[]; shows: Show[]; moments: Moment[] }
 export interface AppConfig { name: string; slug: string; tagline: string; developer: string; github: string; repo: string; people: string; version: string; features: Record<string, boolean> }
 declare global { const __APP__: AppConfig; interface Window { YT?: any; onYouTubeIframeAPIReady?: () => void; FonoonTV?: { openYouTube(id: string, at: number): void; exit(): void; version(): string } } }

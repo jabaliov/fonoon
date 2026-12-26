@@ -4,11 +4,11 @@ import '@fontsource-variable/reem-kufi/index.css'; import '@fontsource/ibm-plex-
 import type { Catalog } from './types';
 import { adopt, get, me, ownShow, useStore } from './store';
 import { install, remember, restore } from './nav';
-import { Add, Explore, Import, Themes, Home, Mine, Profiles, Search, ShowPage, Unlock, Voice, Voices, leave, people } from './views';
+import { Add, Explore, Import, Reel, Home, Mine, Profiles, Search, ShowPage, Unlock, Voice, Voices, leave, people } from './views';
 import { Trail } from './trail';
 import { Player } from './player';
 import { Avatar } from './paper';
-import { Back, cover, Empty, themeShow } from './ui';
+import { Back, cover, Empty, isReel, sceneShow, themeShow } from './ui';
 const route = () => { const [path, q] = (location.hash.slice(1) || '/').split('?'); return { key: location.hash || '#/', path, parts: path.split('/').filter(Boolean).map(decodeURIComponent), params: new URLSearchParams(q) }; };
 if (window.FonoonTV || /[?&]tv/.test(location.search)) document.documentElement.dataset.tv = '1';
 function App() {
@@ -20,11 +20,11 @@ function App() {
   if (bad) return <div class="gate"><h1>ما قدرنا نحمّل الكرتون</h1><p>تأكد من الإنترنت وجرّب مرة ثانية.</p><button class="btn main" data-start onClick={fetchCat}>جرّب مرة ثانية</button></div>;
   if (!cat) return <div class="gate wait" aria-label="نحمّل"><i /></div>;
   if (!p) return <Profiles pic={cover(cat.shows.find(s => s.id === 'tom-sawyer') ?? cat.shows[0])} />;
-  const every = [...get().own.map(ownShow), ...cat.shows], shows = p.kids ? every.filter(s => s.kids) : every, [a, id, s, n] = r.parts, themes = themeShow([...cat.themes, ...shows.filter(s => s.own && s.theme && !cat.themes.some(t => t.id === s.theme)).map(s => ({ id: s.theme!, t: s.ar, d: 0 }))]), show = id === 'themes' ? themes : shows.find(x => x.id === id);
+  const every = [...get().own.map(ownShow), ...cat.shows], shows = p.kids ? every.filter(s => s.kids) : every, [a, id, s, n] = r.parts, themes = themeShow([...cat.themes, ...shows.filter(s => s.own && s.theme && !cat.themes.some(t => t.id === s.theme)).map(s => ({ id: s.theme!, t: s.ar, d: 0 }))]), scenes = sceneShow(p.kids ? [] : cat.scenes ?? []), show = id === 'themes' ? themes : id === 'scenes' ? scenes : shows.find(x => x.id === id);
   const page = () => {
-    if (!a) return <Home shows={shows} themes={themes} />; if (a === 'explore') return <Explore shows={shows} params={r.params} />; if (a === 'search') return <Search cat={cat} themes={themes} shows={shows} params={r.params} />;
-    if (a === 'voices') return <Voices shows={shows} />; if (a === 'voice') return <Voice shows={shows} name={id} />; if (a === 'me') return <Mine shows={shows} />; if (a === 'themes' || (a === 'show' && id === 'themes')) return <Themes list={themes.episodes} />; if (a === 'import' && !p.kids) return <Import raw={id ?? ''} />; if (a === 'add' && !p.kids) return <Add />; if (a === 'unlock') return <Unlock />;
-    if (a === 'show' && show) return <ShowPage key={id} s={show} themes={themes} />; const e = show?.episodes.find(x => x.s === Number(s) && x.n === Number(n));
+    if (!a) return <Home shows={shows} themes={themes} scenes={scenes} />; if (a === 'explore') return <Explore shows={shows} params={r.params} />; if (a === 'search') return <Search cat={cat} themes={themes} scenes={scenes} shows={shows} params={r.params} />;
+    if (a === 'voices') return <Voices shows={shows} />; if (a === 'voice') return <Voice shows={shows} name={id} />; if (a === 'me') return <Mine shows={shows} />; const reel = a === 'show' ? id : a; if (isReel(reel)) return <Reel key={reel} s={reel === 'themes' ? themes : scenes} />; if (a === 'import' && !p.kids) return <Import raw={id ?? ''} />; if (a === 'add' && !p.kids) return <Add />; if (a === 'unlock') return <Unlock />;
+    if (a === 'show' && show) return <ShowPage key={id} s={show} themes={themes} scenes={scenes} />; const e = show?.episodes.find(x => x.s === Number(s) && x.n === Number(n));
     if (a === 'watch' && show && e) return <Player key={r.key} s={show} e={e} at={r.params.has('t') ? Number(r.params.get('t')) : undefined} />;
     return <Empty href="#/" label="الرئيسية">هذي الصفحة غير موجودة.</Empty>;
   };

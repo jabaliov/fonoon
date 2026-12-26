@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Episode, Show, Video } from './types';
 import { epKey, me, save, update } from './store';
-import { away, Back, epName, watch } from './ui';
+import { away, Back, epName, isReel, watch } from './ui';
 import { Icon, Still } from './paper';
 import { clock, LANGS } from './text';
 import { load } from './yt';
@@ -15,7 +15,7 @@ export function Player({ s, e, at }: { s: Show; e: Episode; at?: number }) {
   const start = useRef(at ?? (prior && prior.at / (prior.dur || 1) < 0.92 ? prior.at : 0));
   const [t, setT] = useState(0), [d, setD] = useState(v?.d ?? 0), [on, setOn] = useState(false), [ended, setEnded] = useState(false), [note, setNote] = useState(away(e) ? 'صاحب هذه الحلقة يسمح بتشغيلها في يوتيوب فقط' : ''), [mark, setMark] = useState<number | null>(null), [text, setText] = useState(''), [wide, setWide] = useState(false);
   const i = s.episodes.indexOf(e), next = s.episodes[i + 1], prev = s.episodes[i - 1], cur = useRef(v); cur.current = v;
-  const song = s.id === 'themes'; const keep = () => { if (song) return; const { t, d } = now.current; if (t > 5 && cur.current) save({ show: s.id, s: e.s, n: e.n, at: Math.floor(t), dur: Math.floor(d), lang: cur.current.l, when: Date.now() }); };
+  const song = isReel(s.id); const keep = () => { if (song) return; const { t, d } = now.current; if (t > 5 && cur.current) save({ show: s.id, s: e.s, n: e.n, at: Math.floor(t), dur: Math.floor(d), lang: cur.current.l, when: Date.now() }); };
   const fail = () => {
     const bad = cur.current; if (!bad) return; tried.current.add(bad.id); start.current = now.current.t || start.current;
     const same = pick(bad.l), other = e.v.find(x => !x.x && !tried.current.has(x.id));
@@ -38,7 +38,7 @@ export function Player({ s, e, at }: { s: Show; e: Episode; at?: number }) {
   useEffect(() => { const f = (k: KeyboardEvent) => { if (k.target instanceof HTMLInputElement) return; if (k.key === ' ' && !(k.target instanceof HTMLButtonElement) || k.key === 'MediaPlayPause') { k.preventDefault(); toggle(); } if (k.key === 'f') setWide(true); }; addEventListener('keydown', f); const z = () => { yt.current?.pauseVideo?.(); keep(); }; addEventListener('fonoonpause', z); addEventListener('pagehide', z); return () => { removeEventListener('keydown', f); removeEventListener('fonoonpause', z); removeEventListener('pagehide', z); }; }, []);
   const open = () => { const id = (v ?? e.v.find(x => !tried.current.has(x.id)) ?? e.v[0]).id; if (!v) { save({ show: s.id, s: e.s, n: e.n, at: e.v[0].d, dur: e.v[0].d, lang: e.v[0].l, when: Date.now() }); setEnded(true); } if (window.FonoonTV) window.FonoonTV.openYouTube(id, Math.floor(now.current.t)); else window.open(`https://www.youtube.com/watch?v=${id}&t=${Math.floor(now.current.t)}s`, '_blank', 'noopener'); };
   return <div class={`player ${wide ? 'wide' : ''}`}><div class="screen"><div class="frame" ref={box} />{!v && <><Still id={e.v[0].id} big /><div class="empty"><p>{note}</p><button class="btn main" data-start onClick={open}><Icon i="play" />افتحها في يوتيوب</button></div></>}</div>
-    <div class="desk"><div class="now"><Back /><div class="title"><h1><a href={`#/show/${s.id}`}>{s.ar}</a></h1><p>{song ? e.t.ar : <>الحلقة {e.n}</>}{!song && e.t[v?.l ?? 'ar'] ? `: ${epName(s, e, v?.l)}` : ''}</p></div>{v && <time dir="ltr">{clock(t)} / {clock(d)}</time>}</div>
+    <div class="desk"><div class="now"><Back /><div class="title"><h1><a href={`#/show/${s.id}`}>{s.ar}</a></h1><p>{song ? `${e.of ? `${e.of}: ` : ''}${e.t.ar}` : <>الحلقة {e.n}</>}{!song && e.t[v?.l ?? 'ar'] ? `: ${epName(s, e, v?.l)}` : ''}</p></div>{v && <time dir="ltr">{clock(t)} / {clock(d)}</time>}</div>
       {v && <input type="range" dir="ltr" min={0} max={Math.max(1, Math.floor(d))} value={Math.floor(t)} aria-label="مكانك في الحلقة" aria-valuetext={clock(t)} style={{ '--p': d ? t / d : 0 }} onInput={x => { const n = Number(x.currentTarget.value); setT(n); yt.current?.seekTo?.(n, true); }} onKeyDown={k => { if (k.key === 'ArrowLeft' || k.key === 'ArrowRight') { k.preventDefault(); jump(k.key === 'ArrowLeft' ? -10 : 10); } }} />}
       {note && v && <p class="note" role="status">{note}</p>}
       {mark === null ? <div class="tools" data-row>{ended && next && <a class="btn main" href={watch(s, next)}><Icon i="next" />الحلقة {next.n}</a>}
