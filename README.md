@@ -16,7 +16,8 @@
 
 <a href="https://jabaliov.github.io/fonoon/cartoon/"><img src="docs/screens.jpg" width="100%" alt="رابط واحد لكل شاشة: تلفاز وكمبيوتر وجوال، وبدون تسجيل"></a>
 
-<a name="install"></a>
+<p><a name="install"></a></p>
+
 <img src="docs/install.jpg" width="100%" alt="على تلفازك بثلاث خطوات: نزّل تطبيق Downloader، اكتب الرقم 7836170، وافق على التثبيت وشاهد">
 
 <p align="center" dir="rtl"><br>لتلفزيونات وأجهزة Android TV وGoogle TV. تثبته مرة، والكرتون الجديد يوصلك لحاله.<br>
