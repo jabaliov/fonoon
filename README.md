@@ -21,13 +21,22 @@
 <img src="docs/install.jpg" width="100%" alt="على تلفازك بثلاث خطوات: نزّل تطبيق Downloader، اكتب الرقم 7836170، وافق على التثبيت وشاهد">
 
 <p align="center" dir="rtl"><br>لتلفزيونات وأجهزة Android TV وGoogle TV. تثبته مرة، والكرتون الجديد يوصلك لحاله.<br>
+<a href="https://jabaliov.github.io/fonoon/cartoon/tv/">الخطوات بالتفصيل، وباقي أنواع التلفزيونات</a><br>
 رقم Downloader: <code>7836170</code> &nbsp;&nbsp;أو <a href="https://github.com/jabaliov/fonoon/releases/latest/download/fonoon-cartoon.apk">حمّل ملف التطبيق</a><br><br></p>
 
 <a href="https://jabaliov.github.io/fonoon/cartoon/send/"><img src="docs/ask.jpg" width="100%" alt="ناقصك كرتون؟ الصق رابط قناته، ونضيفه للكل"></a>
 
 <p align="center" dir="rtl"><br>فيه حلقات نادرة ما يعرف مكانها إلا واحد يدوّر عليها من سنين. يمكن تكون أنت.<br>
-<b><a href="https://jabaliov.github.io/fonoon/cartoon/send/">ارسل قناة أو كرتونًا</a></b> &nbsp;&nbsp;&nbsp; <a href="https://jabaliov.github.io/fonoon/cartoon/send/#problem">حلقة ما تشتغل؟</a><br><br>
-وأسهل مساعدة: ارسل <a href="https://jabaliov.github.io/fonoon/cartoon/">الرابط</a> لأخوك أو أختك اللي كانوا يشاهدون معك، واضغط ⭐ فوق عشان يوصل لغيرك.<br><br></p>
+<b><a href="https://jabaliov.github.io/fonoon/cartoon/send/">ارسل قناة أو كرتونًا</a></b> &nbsp;&nbsp;&nbsp; <a href="https://jabaliov.github.io/fonoon/cartoon/send/#problem">حلقة ما تشتغل؟</a><br><br></p>
+
+<h2 align="center" dir="rtl">أرسلها للي كان يشاهد معك</h2>
+
+<p align="center" dir="rtl">أخوك اللي كان يزاحمك على الريموت، وبنت عمك اللي حافظة شارة ريمي.<br>صورة وحدة فيها الرابط والرقم والخطوات. حطها في قروب العائلة، واسألهم: وش أول كرتون بتشغلونه؟<br><br>
+<b><a href="https://wa.me/?text=%D8%AA%D8%AA%D8%B0%D9%83%D8%B1%D8%9F%20%D9%83%D8%B1%D8%AA%D9%88%D9%86%20%D8%B2%D9%85%D8%A7%D9%86%20%D8%B1%D8%AC%D8%B9%3A%20%D8%B3%D9%86%D8%AF%D8%A8%D8%A7%D8%AF%20%D9%88%D8%B1%D9%8A%D9%85%D9%8A%20%D9%88%D8%A7%D9%84%D9%83%D8%A7%D8%A8%D8%AA%D9%86%20%D9%85%D8%A7%D8%AC%D8%AF%D8%8C%20%D8%A8%D8%AD%D9%84%D9%82%D8%A7%D8%AA%D9%87%20%D9%88%D8%B4%D8%A7%D8%B1%D8%A7%D8%AA%D9%87%20%D9%88%D9%85%D8%AC%D8%A7%D9%86%D9%8B%D8%A7.%0A%D9%88%D8%B4%20%D8%A3%D9%88%D9%84%20%D9%83%D8%B1%D8%AA%D9%88%D9%86%20%D8%A8%D8%AA%D8%B4%D8%BA%D9%84%D9%87%D8%9F%0Ahttps%3A//jabaliov.github.io/fonoon/cartoon/">أرسل الرابط بالواتساب</a></b> &nbsp;&nbsp;&nbsp; <a href="https://jabaliov.github.io/fonoon/cartoon/poster.jpg">افتح الصورة واحفظها</a><br><br></p>
+
+<p align="center"><a href="https://jabaliov.github.io/fonoon/cartoon/poster.jpg"><img src="apps/cartoon/public/poster.jpg" width="520" alt="تتذكر؟ فنون كرتون، كرتون زمان بحلقاته وشاراته على شاشة بيتك ومجانًا. على تلفازك بثلاث خطوات: نزّل تطبيق Downloader، اكتب الرقم 7836170، وافق على التثبيت وشاهد"></a></p>
+
+<p align="center" dir="rtl"><br>عجبك المشروع؟ اضغط ⭐ فوق، عشان يوصل لغيرك.<br><br></p>
 
 <div dir="rtl">
 

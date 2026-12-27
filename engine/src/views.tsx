@@ -35,13 +35,21 @@ export function Home({ shows: every, themes, shelves }: { shows: Show[]; themes:
   return <>{cur && <section class="stage"><Scene pic={cover(cur)} /><div class="wall">
       {last && <a class="btn main" data-start href={watch(last.s, last.e)} onFocus={() => setId('')} onPointerEnter={() => setId('')}><Icon i="play" />كمّل {last.s.ar}، {label(last.s, last.e)}</a>}
       <ul>{wall.map((s, i) => <li key={s.id}><a href={`#/show/${s.id}`} class={s === cur ? 'on' : ''} {...(!last && !i ? { 'data-start': true } : {})} onFocus={() => setId(s.id)} onPointerEnter={() => setId(s.id)}>{s.ar}</a></li>)}</ul><p>{meta(cur)}{cur.genres.length && !cur.own ? `، ${cur.genres.join(' و')}` : ''}</p></div></section>}
-    <div class="lift">{!p.kids && <div class="sides" data-row><Sides side={side} pick={() => setId('')} /><a class="btn" href="#/add">أضف كرتونك</a></div>}
+    <div class="lift">{!p.kids && <div class="sides" data-row><Sides side={side} pick={() => setId('')} /><a class="btn" href="#/add">أضف كرتونك</a>{!isTV() && __APP__.downloader && <a class="btn" href="./tv/">على تلفازك</a>}</div>}
       <Going list={progress} />
       {favs.length > 0 && <Rail title="مفضلتك" href="#/me">{favs.map(s => <ShowCard key={s.id} s={s} />)}</Rail>}
       {own.length > 0 && <Rail title="من إضافتك">{own.map(s => <ShowCard key={s.id} s={s} />)}</Rail>}
       {full.map(x => <Rail key={x.id} title={x.t} href={`#/shelf/${x.id}`}>{x.list.slice(0, 12).map(s => <ShowCard key={s.id} s={s} />)}{x.list.length > 12 && <More href={`#/shelf/${x.id}`} n={x.list.length} />}</Rail>)}
       {!full.length && <Rail title="كل الأعمال" href="#/all">{shows.map(s => <ShowCard key={s.id} s={s} />)}</Rail>}
-      {side === 'big' && themes.episodes.length > 0 && <Rail title="تترات زمان" href="#/themes">{themes.episodes.slice(0, 12).map(e => <ThemeCard key={e.n} e={e} />)}</Rail>}</div></>;
+      {side === 'big' && themes.episodes.length > 0 && <Rail title="تترات زمان" href="#/themes">{themes.episodes.slice(0, 12).map(e => <ThemeCard key={e.n} e={e} />)}</Rail>}
+      {!p.kids && <OnTv />}</div></>;
+}
+/** لزائر المتصفح: كيف يوصل التطبيق لتلفازه */
+function OnTv() {
+  if (isTV() || !__APP__.downloader) return null;
+  return <section class="ontv" id="tv"><div><h2>شاهده على تلفازك</h2><p class="about">للتلفزيونات والأجهزة اللي نظامها <b>Android TV</b> أو <b>Google TV</b>.</p>
+    <ol><li>نزّل تطبيق <bdi>Downloader</bdi> من متجر Google Play في التلفاز.</li><li>افتحه، واكتب الرقم، واضغط <bdi>Go</bdi>.</li><li>وافق على التثبيت، وافتح {__APP__.name}.</li></ol>
+    <a class="btn main" href="./tv/">الشرح كامل، وباقي الأنظمة</a></div><p class="code" aria-label={`رقم Downloader: ${__APP__.downloader}`}>{__APP__.downloader}</p></section>;
 }
 /** أبواب الأعمال: الرفوف أول، ومن يعرف وش يبي بالضبط عنده كل الأعمال */
 export function Works({ shows, shelves }: { shows: Show[]; shelves: Shelf[] }) {
@@ -144,7 +152,7 @@ export function Mine({ shows }: { shows: Show[] }) {
     {isTV() && !p.kids && <Outside />}
     <h2>المفضلة</h2>{favs.length ? <div class="grid">{favs.map(s => <ShowCard key={s.id} s={s} />)}</div> : <Empty href="#/explore" label="تصفّح الكرتون">افتح أي كرتون واضغط «أضف للمفضلة».</Empty>}
     <h2>لحظاتك</h2>{p.moments.length ? <div class="list">{p.moments.map(m => <div class="line" key={m.show + m.n + m.at} data-row><MomentCard m={m} shows={shows} /><button class="btn" onClick={() => update(x => ({ moments: x.moments.filter(y => y !== m) }))}>احذف</button></div>)}</div> : <p class="about">وأنت تشاهد، اضغط «احفظ اللحظة» واكتب وش صار. بعدها تلقاها بالبحث.</p>}
-    {!p.kids && get().own.length > 0 && <Share />}{!p.kids && <Pin />}<Latest shows={shows} />{!p.kids && <section class="latest"><h2>ناقصك كرتون؟</h2><p class="about">ارسل لنا القناة اللي فيها حلقاته، ونضيفه للكل.</p><a class="btn" href={ask()}>ارسل قناة</a></section>}<footer class="credits"><p>برمجة <a href={__APP__.github} target="_blank" rel="noopener">{__APP__.developer}</a></p><p>{__APP__.name} {__APP__.version}. مشروع غير رسمي. الفيديوهات من مشغّل يوتيوب ومن قنواتها هناك. معلومات الأعمال من ويكيبيديا، برخصة CC BY-SA.</p><a href={__APP__.repo} target="_blank" rel="noopener">الكود على GitHub</a></footer></div>;
+    {!p.kids && get().own.length > 0 && <Share />}{!p.kids && <Pin />}<Latest shows={shows} />{!p.kids && !isTV() && __APP__.downloader && <section class="latest"><h2>على تلفازك</h2><p class="about">خطوات التثبيت لأجهزة Android TV وGoogle TV.</p><a class="btn" href="./tv/">كيف أثبته؟</a></section>}{!p.kids && <section class="latest"><h2>ناقصك كرتون؟</h2><p class="about">ارسل لنا القناة اللي فيها حلقاته، ونضيفه للكل.</p><a class="btn" href={ask()}>ارسل قناة</a></section>}<footer class="credits"><p>برمجة <a href={__APP__.github} target="_blank" rel="noopener">{__APP__.developer}</a></p><p>{__APP__.name} {__APP__.version}. مشروع غير رسمي. الفيديوهات من مشغّل يوتيوب ومن قنواتها هناك. معلومات الأعمال من ويكيبيديا، برخصة CC BY-SA.</p><a href={__APP__.repo} target="_blank" rel="noopener">الكود على GitHub</a></footer></div>;
 }
 function Pin() { const [v, setV] = useState(get().pin); return <section class="pin"><h2>رمز الوالدين</h2><p class="about">يُطلب للخروج من حساب الأطفال. اتركه فاضيًا لإلغائه.</p><input inputMode="numeric" maxLength={4} value={v} aria-label="رمز من أربعة أرقام" onInput={e => { const x = e.currentTarget.value.replace(/\D/g, ''); setV(x); if (x.length === 4 || !x) set({ pin: x }); }} />{v.length > 0 && v.length < 4 && <small>أربعة أرقام</small>}</section>; }
 export function leave() { const s = get(); if (me()?.kids && s.pin) { location.hash = '#/unlock'; return; } set({ current: null }); location.hash = '#/'; }
