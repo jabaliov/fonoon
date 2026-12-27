@@ -5,6 +5,7 @@ import { Icon, Scene } from './paper';
 import { cover, meta, PlayLink, Rail, ShowCard, works } from './ui';
 import { decade } from './search';
 import { jump } from './nav';
+import { W } from './words';
 import { isTV } from './tv';
 import { norm, score } from './text';
 export const JOBS: [string, string][] = [['تمثيل', 'الممثلون'], ['إخراج', 'المخرجون'], ['تأليف', 'الكتّاب'], ['إنتاج', 'شركات الإنتاج'], ['فرقة', 'الفرق'], ['ألحان', 'الملحنون']];
@@ -47,7 +48,7 @@ export function Like({ s, shows }: { s: Show; shows: Show[] }) {
     const near = shows.filter(x => x !== s && !same.includes(x) && x.country === s.country && x.genres[0] === s.genres[0] && (!s.year || (x.year && Math.abs(x.year - s.year) < 6))).sort((a, b) => pop(b) - pop(a)).slice(0, 14);
     return { same, near };
   }, [s, shows]);
-  return <>{same.length > 0 && <Rail title="نفس الوجوه في مسرحيات ثانية">{same.map(x => <ShowCard key={x.id} s={x} />)}</Rail>}{near.length > 2 && <Rail title={s.year ? 'من نفس الزمن' : 'قريبة منها'}>{near.map(x => <ShowCard key={x.id} s={x} />)}</Rail>}</>;
+  return <>{same.length > 0 && <Rail title={W.same}>{same.map(x => <ShowCard key={x.id} s={x} />)}</Rail>}{near.length > 2 && <Rail title={s.year ? 'من نفس الزمن' : W.nearIt}>{near.map(x => <ShowCard key={x.id} s={x} />)}</Rail>}</>;
 }
 const STEP = 96;
 /** قائمة طويلة نكبّرها عند الطلب */
@@ -68,20 +69,20 @@ export function Star({ shows, name }: { shows: Show[]; name: string }) {
   const parts = folk(shows).get(name) ?? [], list = uniq(parts).sort((a, b) => (a.year ?? 9999) - (b.year ?? 9999) || pop(b) - pop(a)), years = list.flatMap(s => s.year ?? []);
   const jobs = JOBS.filter(([j]) => parts.some(p => p.job === j)).map(x => x[0]), with_ = new Map<string, number>();
   for (const s of list) for (const n of new Set([...(s.cast ?? []).map(c => c.actor), ...(s.crew ?? []).map(c => c.name)])) if (n !== name) with_.set(n, (with_.get(n) ?? 0) + 1);
-  const mates = [...with_].filter(x => x[1] > 1).sort((a, b) => b[1] - a[1]).slice(0, 12); if (!list.length) return <div class="page"><h1>{name}</h1><p class="about">ما عندنا له مسرحيات حاليًا.</p></div>;
+  const mates = [...with_].filter(x => x[1] > 1).sort((a, b) => b[1] - a[1]).slice(0, 12); if (!list.length) return <div class="page"><h1>{name}</h1><p class="about">{W.none}</p></div>;
   const first = best(list);
-  return <><section class="hero slim"><Scene pic={cover(first)} /><div class="say"><h1>{name}</h1><p class="facts"><span>{works(list.length)}</span>{jobs.length > 0 && <span>{jobs.join(' و')}</span>}{years.length > 1 && years[0] !== years[years.length - 1] && <span>من {years[0]} إلى {years[years.length - 1]}</span>}</p><div class="row" data-row><a class="btn main" data-start href={`#/show/${first.id}`}><Icon i="play" />أشهرها: {first.ar}</a></div></div>{faces[name] && <a class="face" href={file(faces[name])} target="_blank" rel="noopener"><img src={COMMONS + faces[name]} alt={name} /><small>الصورة من ويكيميديا كومنز</small></a>}</section>
+  return <><section class="hero slim"><Scene pic={cover(first)} /><div class="say"><h1>{name}</h1><p class="facts"><span>{works(list.length)}</span>{jobs.length > 0 && <span>{jobs.join(' و')}</span>}{years.length > 1 && years[0] !== years[years.length - 1] && <span>من {years[0]} إلى {years[years.length - 1]}</span>}</p><div class="row" data-row><a class="btn main" data-start href={`#/show/${first.id}`}><Icon i="play" />{W.best}: {first.ar}</a></div></div>{faces[name] && <a class="face" href={file(faces[name])} target="_blank" rel="noopener"><img src={COMMONS + faces[name]} alt={name} /><small>الصورة من ويكيميديا كومنز</small></a>}</section>
     <div class="lift page"><h2>الأعمال بالترتيب</h2><Long list={list} cls="grid">{s => { const r = parts.filter(p => p.show === s), role = r.map(x => x.role).filter(Boolean).join('، '); return <div key={s.id}><ShowCard s={s} />{(role || jobs.length > 1) && <small class="did">{role ? `بدور ${role}` : r.map(x => x.job).join(' و')}</small>}</div>; }}</Long>
       {mates.length > 0 && <><h2>وجوه تتكرر معه</h2><div class="people">{mates.map(([n, c]) => <a class="person" key={n} href={face(n)}><b>{n}</b><small>معًا في {works(c)}</small></a>)}</div></>}</div></>;
 }
 /** خط زمني: عقد، ثم كل سنة ومسرحياتها */
 export function Years({ shows }: { shows: Show[] }) {
-  const dated = shows.filter(s => s.year), eras = [...new Set(dated.map(s => era(s.year!)))].sort(), want = Number(new URLSearchParams(location.hash.split('?')[1]).get('d')), d = eras.includes(want) ? want : eras.includes(1980) ? 1980 : eras[0];
+  const dated = shows.filter(s => s.year), eras = [...new Set(dated.map(s => era(s.year!)))].sort(), want = Number(new URLSearchParams(location.hash.split('?')[1]).get('d')), d = eras.includes(want) ? want : eras.includes(W.year0) ? W.year0 : eras[0];
   const list = dated.filter(s => era(s.year!) === d), years = [...new Set(list.map(s => s.year!))].sort();
   return <div class="page"><h1 class="sr">السنوات</h1><div class="sides flat" data-row>{eras.map(x => <a key={x} href={`#/years?d=${x}`} aria-current={x === d ? 'true' : undefined}>{x >= 2000 ? x : decade(x)}</a>)}</div>
     <div class="facet letters" data-row><div>{years.map(y => <button class="chip" key={y} onClick={() => jump(document.querySelector(`#y${y} a`))}>{y}<small>{list.filter(s => s.year === y).length}</small></button>)}</div></div>
     {years.map((y, i) => <section class="year" id={`y${y}`} key={y}><h2>{y}</h2><div class="grid">{list.filter(s => s.year === y).sort((a, b) => pop(b) - pop(a)).map((s, k) => <ShowCard key={s.id} s={s} start={!i && !k} />)}</div></section>)}
-    {shows.length > dated.length && <p class="about">{works(shows.length - dated.length)} ما نعرف سنتها، وتلقاها في <a href="#/all">كل المسرحيات</a>.</p>}</div>;
+    {shows.length > dated.length && <p class="about">{works(shows.length - dated.length)} {W.noYear} <a href="#/all">{W.whole2}</a>.</p>}</div>;
 }
 const LEN: [string, (s: Show) => boolean][] = [['ساعة أو أقل', s => mins(s) <= 65], ['ساعتين تقريبًا', s => mins(s) > 65 && mins(s) <= 140], ['سهرة طويلة', s => mins(s) > 140]], mins = (s: Show) => s.episodes.reduce((a, e) => a + e.v[0].d, 0) / 60;
 /** سؤالان ومسرحية واحدة، بدل ما يحتار بين المئات */
@@ -91,6 +92,6 @@ export function Pick({ shows }: { shows: Show[] }) {
   const pool = shows.filter(s => (!len || LEN.find(x => x[0] === len)![1](s)) && (!genre || s.genres.includes(genre)) && (!land || s.country?.split('، ').includes(land)));
   const deck = useMemo(() => pool.map(s => [Math.random() * (1 + Math.min(4, pop(s) / 25)), s] as const).sort((a, b) => b[0] - a[0]).map(x => x[1]), [len, genre, land, shows]), s = deck[n % deck.length];
   const ask = (label: string, opts: string[], v: string, set: (x: string) => void) => <div class="facet" data-row><span>{label}</span><div>{opts.map(o => <button class="chip" key={o} aria-pressed={o === v} onClick={() => { set(o === v ? '' : o); setN(0); }}>{o}</button>)}</div></div>;
-  return <><section class="hero"><Scene pic={s ? cover(s) : ''} /><div class="say" key={s?.id}>{s ? <><h1>{s.ar}</h1><p class="facts"><span>{meta(s)}</span>{s.country && <span>{s.country}</span>}</p>{!!s.cast?.length && <p class="about">{s.cast.slice(0, 5).map(c => c.actor).join('، ')}</p>}<div class="row" data-row><PlayLink s={s} start /><button class="btn" onClick={() => setN(n + 1)}><Icon i="next" />غيرها</button><a class="btn" href={`#/show/${s.id}`}>عنها</a></div></> : <><h1>ما فيه مسرحية بهذي الشروط</h1><p class="about">شيل شرطًا وجرّب.</p></>}</div></section>
+  return <><section class="hero"><Scene pic={s ? cover(s) : ''} /><div class="say" key={s?.id}>{s ? <><h1>{s.ar}</h1><p class="facts"><span>{meta(s)}</span>{s.country && <span>{s.country}</span>}</p>{!!s.cast?.length && <p class="about">{s.cast.slice(0, 5).map(c => c.actor).join('، ')}</p>}<div class="row" data-row><PlayLink s={s} start /><button class="btn" onClick={() => setN(n + 1)}><Icon i="next" />{W.other}</button><a class="btn" href={`#/show/${s.id}`}>{W.aboutIt}</a></div></> : <><h1>{W.noPick}</h1><p class="about">شيل شرطًا وجرّب.</p></>}</div></section>
     <div class="lift page"><h2>كم عندك وقت؟ وإيش مزاجك؟</h2><div class="facets">{ask('الوقت', LEN.map(x => x[0]), len, setLen)}{ask('النوع', tally(x => x.genres), genre, setGenre)}{ask('البلد', tally(x => x.country?.split('، ') ?? []), land, setLand)}</div></div></>;
 }

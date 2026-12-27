@@ -1,6 +1,6 @@
 import type { Catalog, Episode, Moment, Show } from './types';
 import { LANGS, norm, score } from './text';
-import { STAGE } from './words';
+import { STAGE, W } from './words';
 export interface Filters { genre?: string; decade?: string; year?: string; director?: string; writer?: string; troupe?: string; company?: string; country?: string; studio?: string; lang?: string; age?: string }
 export type Facet = keyof Filters;
 const did = (job: string) => (s: Show) => (s.crew ?? []).filter(c => c.job === job).map(c => c.name);
@@ -31,7 +31,7 @@ const crowd = (s: Show) => { let t = said.get(s); if (!t) said.set(s, t = norm([
 export interface Results { filters: Filters; shows: Show[]; episodes: { show: Show; ep: Episode }[]; people: string[]; roles: { role: string; actor: string; show: Show }[]; moments: Moment[] }
 /** بحث واحد يفهم الفلاتر داخل الجملة: «دراما الثمانينات» أو «توم سوير 12» */
 export function search(cat: Catalog, shows: Show[], raw: string, mine: Moment[] = []): Results {
-  let q = norm(raw); if (STAGE) q = q.replace(/(^| )(ال)?(مسرحيه|مسرحيات|بطوله|كامله)(?= |$)/g, ' ').replace(/\s+/g, ' ').trim() || q; const filters: Filters = {};
+  let q = norm(raw); if (STAGE) q = q.replace(new RegExp(`(^| )(ال)?(${W.noise})(?= |$)`, 'g'), ' ').replace(/\s+/g, ' ').trim() || q; const filters: Filters = {};
   const out: Results = { filters, shows: [], episodes: [], people: [], roles: [], moments: [] };
   if (!q) return out;
   const vocab: [string, Facet, string][] = FACETS.filter(f => !f.top).flatMap(f => [...new Set(shows.flatMap(f.of))].map(v => [norm(v), f.key, v] as [string, Facet, string])).sort((a, b) => b[0].length - a[0].length);

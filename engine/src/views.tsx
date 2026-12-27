@@ -37,7 +37,7 @@ export function Home({ shows: every, themes, shelves }: { shows: Show[]; themes:
   return <>{cur && <section class="stage"><Scene pic={cover(cur)} /><div class="wall">
       {last && <a class="btn main" data-start href={watch(last.s, last.e)} onFocus={() => setId('')} onPointerEnter={() => setId('')}><Icon i="play" />كمّل {last.s.ar}، {label(last.s, last.e)}</a>}
       <ul>{wall.map((s, i) => <li key={s.id}><a href={`#/show/${s.id}`} class={s === cur ? 'on' : ''} {...(!last && !i ? { 'data-start': true } : {})} onFocus={() => setId(s.id)} onPointerEnter={() => setId(s.id)}>{s.ar}</a></li>)}</ul><p>{meta(cur)}{cur.genres.length && !cur.own ? `، ${cur.genres.join(' و')}` : ''}</p></div></section>}
-    <div class="lift">{!p.kids && <div class="sides" data-row><Sides side={side} pick={() => setId('')} />{STAGE ? <a class="btn" href="#/pick">اختر لي مسرحية</a> : <a class="btn" href="#/add">{W.add}</a>}{!isTV() && __APP__.downloader && <a class="btn" href="./tv/">على تلفازك</a>}</div>}
+    <div class="lift">{!p.kids && <div class="sides" data-row><Sides side={side} pick={() => setId('')} />{STAGE ? <a class="btn" href="#/pick">{W.pickIt}</a> : <a class="btn" href="#/add">{W.add}</a>}{!isTV() && __APP__.downloader && <a class="btn" href="./tv/">على تلفازك</a>}</div>}
       <Going list={progress} />
       {STAGE && !p.kids && <Playbill shows={shows} />}
       {favs.length > 0 && <Rail title="مفضلتك" href="#/me">{favs.map(s => <ShowCard key={s.id} s={s} />)}</Rail>}
