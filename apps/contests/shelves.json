@@ -10,6 +10,6 @@
 {"id":"old","t":"مسابقات زمان","side":"big","shows":["alhosn","huroof","nelly","bank-info","seen-jeem","sherihan","fatouta","sibaq","fawazeer-ramadan","huroof-baraem"],"face":"bank-info"},
 {"id":"saudi","t":"من السعودية","side":"big","shows":["huroof","fawazeer-kids","sibaq","huroof-baraem","ninja"],"face":"fawazeer-kids"},
 {"id":"uae","t":"من الإمارات","side":"big","shows":["shaer-almilyon","waznak","ameer-alshuara","munshid-sharjah","reading-challenge"],"face":"waznak"},
-{"id":"egypt","t":"من مصر","side":"big","shows":["nelly","sherihan","fatouta","alabaqera-jameaat","alabaqera-madaris","almukhtabar","kalam-dahab","fawazeer-ramadan","ammo-fouad","jedo-abdo","ammo-fouad-dalil","ammo-fouad-ajdad","hazzar-fazzar","munasabat","ammo-fouad-bilad","ammo-fouad-walad","alabaqera-aelat","thulathi","alabaqera-juniors"],"face":"sherihan"},
+{"id":"egypt","t":"من مصر","side":"big","shows":["nelly","sherihan","fatouta","alabaqera-jameaat","alabaqera-madaris","fawazeer-ramadan","almukhtabar","kalam-dahab","ammo-fouad","jedo-abdo","ammo-fouad-dalil","ammo-fouad-ajdad","hazzar-fazzar","munasabat","ammo-fouad-bilad","ammo-fouad-walad","alabaqera-aelat","thulathi","alabaqera-juniors"],"face":"sherihan"},
 {"id":"lebanon","t":"من لبنان","side":"big","shows":["the-voice","arab-idol","star-academy","the-voice-kids","superstar","deal","alwadi","top-chef","biggest-loser","dancing-stars"],"face":"arab-idol"}
 ]
