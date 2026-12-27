@@ -13,5 +13,5 @@ export interface Clip extends Theme { of: string }
 export interface Catalog { updated: string; themes: Theme[]; /** غائب في الفهارس المحفوظة قبل إضافته */ scenes?: Clip[]; songs?: Clip[]; shelves?: Shelf[]; shows: Show[]; moments: Moment[] }
 /** رف في صفحة الأعمال. كل عمل له رف أساسي واحد، وalso رف ثانٍ يتوقعه الناس فيه */
 export interface Shelf { id: string; t: string; side: 'big' | 'small'; shows: string[]; also?: string[]; /** العمل اللي صورته على الباب */ face?: string }
-export interface AppConfig { name: string; slug: string; tagline: string; developer: string; github: string; repo: string; people: string; works?: string; /** رقم التطبيق في Downloader */ downloader?: string; version: string; features: Record<string, boolean> }
+export interface AppConfig { name: string; slug: string; tagline: string; developer: string; github: string; repo: string; /** عنوان الموقع المنشور */ url?: string; people: string; works?: string; /** رقم التطبيق في Downloader */ downloader?: string; version: string; features: Record<string, boolean> }
 declare global { const __APP__: AppConfig; interface Window { YT?: any; onYouTubeIframeAPIReady?: () => void; FonoonTV?: { openYouTube(id: string, at: number): void; exit(): void; version(): string; /** من النسخة 1.2 */ awake?(on: boolean): void; canListen?(): boolean; listen?(): void } } }

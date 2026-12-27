@@ -1,0 +1,22 @@
+name: حلقة ما تشتغل أو معلومة غلط
+description: قل لنا وين المشكلة ونصلحها
+title: "مشكلة: "
+labels: [مشكلة]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: وين؟
+      description: اسم الكرتون ورقم الحلقة
+      placeholder: "مثلًا: توم سوير، الحلقة 12"
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes:
+      label: وش اللي صار؟
+    validations: { required: true }
+  - type: dropdown
+    id: device
+    attributes:
+      label: الجهاز
+      options: [تلفاز أندرويد, كمبيوتر, جوال]

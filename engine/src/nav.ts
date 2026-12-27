@@ -32,7 +32,7 @@ export function restore(route: string) { const h = last.get(route); const e = h 
 export function install(back: () => void) {
   // لما يرجع من يوتيوب أو من البحث الصوتي، النظام يرمي التحديد لأول الصفحة، فنرجّعه مكانه
   let spot: Element | null = null; addEventListener('fonoonpause', () => { spot = document.activeElement; });
-  (window as any).fonoonWake = () => { if (spot?.isConnected) (spot as HTMLElement).focus({ preventScroll: true }); };
+  (window as any).fonoonWake = () => { dispatchEvent(new Event('fonoonwake')); if (spot?.isConnected) (spot as HTMLElement).focus({ preventScroll: true }); };
   addEventListener('keydown', ev => {
     const t = ev.target as HTMLElement, typing = t instanceof HTMLInputElement && t.type !== 'range';
     if (ev.key.startsWith('Arrow')) {

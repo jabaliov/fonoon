@@ -5,7 +5,9 @@ export interface Profile { id: string; name: string; face: number; kids: boolean
 export type Side = 'big' | 'small';
 /** كرتون أضافه أهل البيت برابط يوتيوب. ينحفظ على هذا الجهاز فقط */
 export interface Own { id: string; name: string; small: boolean; videos: string[]; nums?: number[]; theme?: string; year?: number }
-interface State { profiles: Profile[]; current: string | null; pin: string; own: Own[] }
+/** حلقة انفتحت في تطبيق يوتيوب: وين بدأت ومتى ومين يشاهد */
+export interface Out { who: string; since: number; p: Progress }
+interface State { profiles: Profile[]; current: string | null; pin: string; own: Own[]; /** التلفاز: الحلقات تفتح في تطبيق يوتيوب */ outside?: boolean; out?: Out }
 const KEY = `fonoon:${__APP__.slug}`;
 const blank: State = { profiles: [], current: null, pin: '', own: [] };
 let state: State = (() => { try { return { ...blank, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch { return blank; } })();
@@ -20,6 +22,12 @@ export function addProfile(name: string, face: number, kids: boolean) { const p:
 export const epKey = (show: string, s: number, n: number) => `${show}/${s}/${n}`;
 export const toggleFav = (id: string) => update(p => ({ favs: p.favs.includes(id) ? p.favs.filter(x => x !== id) : [id, ...p.favs] }));
 export function save(p: Progress) { update(m => ({ seen: { ...m.seen, [epKey(p.show, p.s, p.n)]: p } })); }
+/** يوتيوب ما يقول لنا وين وقف، فنحسبها من الوقت اللي غابه. أقل من 20 ثانية أو أكثر من 6 ساعات ما تنحسب */
+export function landed(o: Out, now: number): Progress | null { const gone = (now - o.since) / 1000; return gone < 20 || gone > 21600 ? null : { ...o.p, at: Math.floor(Math.min(o.p.dur, o.p.at + Math.max(0, gone - 10))), when: now }; }
+export const leaveTo = (p: Progress) => set({ out: { who: state.current ?? '', since: Date.now(), p } });
+export const forget = () => { if (state.out) set({ out: undefined }); };
+/** رجع من يوتيوب: نحفظ مكانه التقريبي، حتى لو قفل النظام التطبيق وهو هناك */
+export function settle(): Progress | null { const o = state.out; if (!o) return null; const p = landed(o, Date.now()); set({ out: undefined, profiles: p ? state.profiles.map(x => x.id === o.who ? { ...x, seen: { ...x.seen, [epKey(p.show, p.s, p.n)]: p } } : x) : state.profiles }); return p; }
 export const done = (p?: Progress) => !!p && p.dur > 0 && p.at / p.dur > 0.92;
 /** آخر حلقة لكل عمل، بدون اللي شاله المستخدم. إذا رجع وشاهده يرجع للقائمة */
 export function recent(p: Profile): Progress[] {
