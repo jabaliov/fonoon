@@ -1,6 +1,6 @@
 import { render } from 'preact';
 import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
-import '@fontsource-variable/reem-kufi/index.css'; import '@fontsource/ibm-plex-sans-arabic/400.css'; import '@fontsource/ibm-plex-sans-arabic/600.css'; import './style.css';
+import 'virtual:look';
 import type { Catalog } from './types';
 import { adopt, get, me, ownShow, settle, useStore } from './store';
 import { focusTop, install, remember, restore } from './nav';
@@ -9,29 +9,31 @@ import { Trail } from './trail';
 import { isTV, Mood } from './tv';
 import { Player } from './player';
 import { Avatar } from './paper';
+import { STAGE, W } from './words';
+import { Pick, portraits, Star, Stars, Years } from './stage';
 import { Back, cover, Empty, fill, find, isReel, sceneShow, songShow, themeShow } from './ui';
 const route = () => { const [path, q] = (location.hash.slice(1) || '/').split('?'); return { key: location.hash || '#/', path, parts: path.split('/').filter(Boolean).map(decodeURIComponent), params: new URLSearchParams(q) }; };
 if (window.FonoonTV || /[?&]tv/.test(location.search)) document.documentElement.dataset.tv = '1';
 /** صفحات داخلية: لها زر رجوع، وتحدد قسمها في القائمة */
-const DEEP = /^(suggest|show|voice|voices|shelf|all|themes|scenes|songs)$/, UNDER: Record<string, string> = { suggest: 'me', shelf: 'explore', all: 'explore', voices: 'explore', voice: 'explore', themes: 'memories', scenes: 'memories', songs: 'memories' };
+const DEEP = /^(suggest|pick|show|voice|voices|shelf|all|themes|scenes|songs)$/, UNDER: Record<string, string> = { suggest: 'me', shelf: 'explore', all: 'explore', voices: 'explore', voice: 'explore', themes: 'memories', scenes: 'memories', songs: 'memories', pick: 'explore', ...(STAGE && { voices: 'voices', voice: 'voices' }) };
 function App() {
   useStore(); const [cat, setCat] = useState<Catalog | null>(null), [bad, setBad] = useState(false), [r, setR] = useState(route()), p = me();
-  const fetchCat = () => { setBad(false); fetch('./catalog.json').then(x => { if (!x.ok) throw 0; return x.json(); }).then((c: Catalog) => { adopt(c.shows); setCat(c); }).catch(() => setBad(true)); };
+  const fetchCat = () => { setBad(false); fetch('./catalog.json').then(x => { if (!x.ok) throw 0; return x.json(); }).then((c: Catalog) => { adopt(c.shows); portraits(c.faces); setCat(c); }).catch(() => setBad(true)); };
   useEffect(() => { fetchCat(); let old = location.hash; const f = (e: HashChangeEvent) => { remember(e.oldURL ? new URL(e.oldURL).hash : old); old = location.hash; setR(route()); }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
   const where = r.path;
   useLayoutEffect(() => { if (!r.params.has('q')) scrollTo(0, 0); if (cat) restore(location.hash); }, [where, !!cat, p?.id]);
-  if (bad) return <div class="gate"><h1>ما قدرنا نحمّل الكرتون</h1><p>تأكد من الإنترنت وجرّب مرة ثانية.</p><button class="btn main" data-start onClick={fetchCat}>جرّب مرة ثانية</button></div>;
+  if (bad) return <div class="gate"><h1>{W.fail}</h1><p>تأكد من الإنترنت وجرّب مرة ثانية.</p><button class="btn main" data-start onClick={fetchCat}>جرّب مرة ثانية</button></div>;
   if (!cat) return <div class="gate wait" aria-label="نحمّل"><img src="./icon.svg" alt="" /><i /></div>;
-  if (!p) return <Profiles pic={cover(cat.shows.find(s => s.id === 'tom-sawyer') ?? cat.shows[0])} />;
+  if (!p) return <Profiles pic={cover(cat.shows.find(s => s.id === W.pic) ?? cat.shows[0])} />;
   const every = [...get().own.map(ownShow), ...cat.shows], shows = p.kids ? every.filter(s => s.kids) : every, [a, id, s, n] = r.parts, themes = themeShow([...cat.themes, ...shows.filter(s => s.own && s.theme && !cat.themes.some(t => t.id === s.theme)).map(s => ({ id: s.theme!, t: s.ar, d: 0 }))]), scenes = sceneShow(p.kids ? [] : cat.scenes ?? []), songs = songShow(cat.songs ?? []), shelves = cat.shelves ?? [], shelf = a === 'shelf' && fill(shelves, shows).find(x => x.id === id), show = id === 'themes' ? themes : id === 'scenes' ? scenes : id === 'songs' ? songs : shows.find(x => x.id === id);
   const page = () => {
     if (!a) return <Home shows={shows} themes={themes} shelves={shelves} />; if (a === 'all' || (a === 'explore' && [...r.params].length)) return <All shows={shows} params={r.params} />; if (a === 'explore') return <Works shows={shows} shelves={shelves} />; if (shelf) return <ShelfPage key={id} x={shelf} />; if (a === 'memories') return <Memories themes={themes} scenes={scenes} songs={songs} />; if (a === 'search') return <Search cat={cat} shelves={shelves} themes={themes} scenes={scenes} songs={songs} shows={shows} params={r.params} />;
-    if (a === 'voices') return <Voices shows={shows} />; if (a === 'voice') return <Voice shows={shows} name={id} />; if (a === 'me') return <Mine shows={shows} />; const reel = a === 'show' ? id : a; if (isReel(reel)) return <Reel key={reel} s={reel === 'themes' ? themes : reel === 'songs' ? songs : scenes} />; if (a === 'import' && !p.kids) return <Import raw={id ?? ''} />; if (a === 'add' && !p.kids) return <Add />; if (a === 'suggest' && !p.kids) return <Suggest />; if (a === 'unlock') return <Unlock />;
-    if (a === 'show' && show) return <ShowPage key={id} s={show} themes={themes} scenes={scenes} songs={songs} />; const e = show && find(show, { s: Number(s), n: Number(n) });
+    if (STAGE && a === 'years') return <Years shows={shows} />; if (STAGE && a === 'pick') return <Pick shows={shows} />; if (a === 'voices') return STAGE ? <Stars shows={shows} job={r.params.get('job') ?? ''} /> : <Voices shows={shows} />; if (a === 'voice') return STAGE ? <Star key={id} shows={shows} name={id} /> : <Voice shows={shows} name={id} />; if (a === 'me') return <Mine shows={shows} />; const reel = a === 'show' ? id : a; if (isReel(reel)) return <Reel key={reel} s={reel === 'themes' ? themes : reel === 'songs' ? songs : scenes} />; if (a === 'import' && !p.kids) return <Import raw={id ?? ''} />; if (a === 'add' && !p.kids) return <Add />; if (a === 'suggest' && !p.kids) return <Suggest />; if (a === 'unlock') return <Unlock />;
+    if (a === 'show' && show) return <ShowPage key={id} s={show} shows={shows} themes={themes} scenes={scenes} songs={songs} />; const e = show && find(show, { s: Number(s), n: Number(n) });
     if (a === 'watch' && show && e) return <Player key={r.key} s={show} e={e} at={r.params.has('t') ? Number(r.params.get('t')) : undefined} />;
     return <Empty href="#/" label="الرئيسية">هذي الصفحة غير موجودة.</Empty>;
   };
-  const tabs: [string, string][] = [['', 'الرئيسية'], ['explore', __APP__.works ?? 'الأعمال'], ...(themes.episodes.length || scenes.episodes.length ? [['memories', 'الذكريات'] as [string, string]] : []), ['search', 'البحث'], ['me', 'مكتبتي']];
+  const tabs: [string, string][] = [['', 'الرئيسية'], ['explore', __APP__.works ?? 'الأعمال'], ...(themes.episodes.length || scenes.episodes.length ? [['memories', 'الذكريات'] as [string, string]] : []), ...(STAGE ? [['voices', __APP__.people], ['years', 'السنوات']] as [string, string][] : []), ['search', 'البحث'], ['me', 'مكتبتي']];
   return <>{isTV() && a !== 'watch' && <Mood />}{a !== 'watch' && <nav data-row>{DEEP.test(a ?? '') && <Back />}<a class="logo" href="#/">{__APP__.name}</a><div>{tabs.map(([k, l]) => <a key={k} href={`#/${k}`} aria-current={(UNDER[a] ?? a ?? '') === k ? 'page' : undefined}>{l}</a>)}</div><button class="self" onClick={leave} aria-label={`حساب ${p.name}، بدّل الحساب`}><Avatar p={p} /></button></nav>}<main>{page()}</main></>;
 }
 settle();

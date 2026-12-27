@@ -1,0 +1,20 @@
+/* مخمل الستارة وضوء المسرح. اللون الليموني من مصابيح الجير القديمة */
+:root{--i:28,7,14;--d:16,3,7;--ink:#1C070E;--deep:#100307;--pane:#3A101D;--pane2:#57192C;--text:#F8F1EA;--mute:#D3B4B3;--dim:#B58F92;--brass:#E8E07C;--brass2:#F3EC9A;--line:#d3b4b366;--warn:#FFB59E;--kw:400;--kufi:'Rakkas','IBM Plex Sans Arabic',serif}
+h1{line-height:1.5}.logo{font-size:1.75em}
+/* ضوء من أعلى الصورة على اسم المسرحية */
+.stage:after,.hero:after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 46% 74% at 88% 58%,rgba(232,224,124,.1),rgba(232,224,124,0) 72%)}
+.wall li a{line-height:1.72}.wall ul{margin-top:8px}
+.sides a{font:400 clamp(24px,2.3vw,42px)/1.5 var(--kufi);color:var(--dim);border-bottom:3px solid transparent}.sides a.btn{font:600 1rem/1.65 'IBM Plex Sans Arabic',sans-serif;color:var(--text);border:0}.sides a:not(.btn):hover{color:var(--text)}.sides a[aria-current]{color:var(--text);border-color:var(--brass)}
+.star{aspect-ratio:4/5}.star img{object-position:center 18%;filter:sepia(.25) saturate(.85)}.star.plain{align-items:center;justify-content:center;text-align:center;background:linear-gradient(to top,var(--pane),var(--pane2))}.star.plain:after{display:none}.track .star{width:clamp(170px,14vw,270px)}.track .star+.more,.track .star~.more{aspect-ratio:4/5;width:clamp(170px,14vw,270px)}
+.doors .star{aspect-ratio:16/11}
+.eras{padding:0 var(--pad);margin-top:3.2em}.eras h2{margin:0 0 .3em}.eras h2 a:hover{color:var(--brass)}.eras div{display:flex;flex-wrap:wrap;gap:0 clamp(18px,3vw,56px)}.eras div a{font:400 clamp(26px,3.5vw,64px)/1.7 var(--kufi);color:var(--dim)}.eras div a:hover,.eras div a:focus-visible{color:var(--brass)}
+.bill{display:grid;gap:.15em;margin-top:1.1em}.bill div{display:grid;grid-template-columns:4.2em 1fr;gap:12px}.bill dt{color:var(--mute)}.bill dd{margin:0;font-weight:600}.bill a{border-bottom:1px solid var(--line)}.bill a:hover{color:var(--brass)}
+.hero.slim{min-height:clamp(400px,62vh,720px)}
+.search.small{font-size:1.15em;max-width:560px;margin-top:26px}.did{display:block;color:var(--brass)}
+.year{scroll-margin-top:20px}.year h2{font-size:clamp(34px,3.6vw,64px);margin:1.1em 0 0;color:var(--brass)}
+.letters{margin-top:22px}
+.card b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+@media (max-width:760px){.track .star,.track .star~.more{width:42vw}.sides{gap:6px 20px}.bill div{grid-template-columns:3.6em 1fr}}
+.hero .face{margin-inline-start:auto;align-self:flex-end;width:clamp(150px,19vw,300px)}.face img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center 18%;border-radius:6px;filter:sepia(.25) saturate(.85)}.face small{display:block;margin-top:.4em}
+@media (max-width:760px){.hero.slim{flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:18px}.hero .face{order:-1;margin:0;width:132px;align-self:flex-start}}
+.icon.search{border:0;padding:0;font-size:1em}main>.empty{padding:140px var(--pad)}

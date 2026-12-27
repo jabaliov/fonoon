@@ -36,7 +36,7 @@
 
 <p align="center"><a href="https://jabaliov.github.io/fonoon/cartoon/poster.jpg"><img src="apps/cartoon/public/poster.jpg" width="520" alt="تتذكر؟ فنون كرتون، كرتون زمان بحلقاته وشاراته على شاشة بيتك ومجانًا. على تلفازك بثلاث خطوات: نزّل تطبيق Downloader، اكتب الرقم 7836170، وافق على التثبيت وشاهد"></a></p>
 
-<p align="center" dir="rtl"><br>عجبك المشروع؟ اضغط ⭐ فوق، عشان يوصل لغيرك.<br><br></p>
+<p align="center" dir="rtl"><br>وللي يحب المسرح: <b><a href="https://github.com/jabaliov/fonoon-masrah">فنون مسرح</a></b>، المسرحيات العربية كاملة، من نفس العائلة.<br><br>عجبك المشروع؟ اضغط ⭐ فوق، عشان يوصل لغيرك.<br><br></p>
 
 <div dir="rtl">
 

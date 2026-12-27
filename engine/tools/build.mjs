@@ -2,12 +2,13 @@
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { execFileSync } from 'node:child_process';
 import { buildCatalog } from './catalog.mjs';
 import { buildPages } from './pages.mjs';
+import { buildStage } from './stage-pages.mjs';
 const apps = process.argv[2] ? [process.argv[2]] : fs.readdirSync('apps').filter(a => fs.existsSync(`apps/${a}/app.json`));
 for (const app of apps) {
   const cfg = JSON.parse(fs.readFileSync(`apps/${app}/app.json`, 'utf8')), out = `dist/${app}`;
   execFileSync(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--logLevel', 'warn'], { stdio: 'inherit', env: { ...process.env, APP: app } });
   const cat = buildCatalog(app); fs.writeFileSync(`${out}/catalog.json`, JSON.stringify(cat));
-  fs.writeFileSync(`${out}/app.webmanifest`, JSON.stringify({ name: cfg.name, short_name: cfg.name, description: cfg.tagline, lang: 'ar', dir: 'rtl', start_url: './', scope: './', display: 'standalone', background_color: '#0A1F26', theme_color: '#0A1F26',
+  fs.writeFileSync(`${out}/app.webmanifest`, JSON.stringify({ name: cfg.name, short_name: cfg.name, description: cfg.tagline, lang: 'ar', dir: 'rtl', start_url: './', scope: './', display: 'standalone', background_color: cfg.ink ?? '#0A1F26', theme_color: cfg.ink ?? '#0A1F26',
     icons: [{ src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' }, { src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] }));
   const files = fs.readdirSync(out, { recursive: true }).map(String).filter(f => fs.statSync(path.join(out, f)).isFile() && /\.(js|css|woff2|html|svg)$/.test(f) && !/latin-ext|vietnamese/.test(f));
   const id = crypto.createHash('sha256').update(files.map(f => fs.readFileSync(path.join(out, f))).join()).digest('hex').slice(0, 10);
@@ -22,7 +23,7 @@ if(e.request.mode==='navigate')return e.respondWith(caches.match('./').then(r=>r
 if(u.pathname.endsWith('catalog.json')){const fresh=net();e.waitUntil(fresh.catch(()=>{}));return e.respondWith(caches.match(e.request).then(r=>r||fresh))}
 e.respondWith(caches.match(e.request).then(r=>r||net()))});`);
   // بعد ملف العمل بدون نت، فما تدخل الصفحات في ذاكرة الجهاز
-  if (cfg.url) console.log(app, 'pages', buildPages(out, cfg, cat));
+  if (cfg.url) console.log(app, 'pages', (cfg.features?.stage ? buildStage : buildPages)(out, cfg, cat));
   const kb = f => Math.round(fs.statSync(`${out}/${f}`).size / 1024);
   console.log(app, 'catalog', kb('catalog.json') + 'KB', files.filter(f => /\.(js|css)$/.test(f)).map(f => `${path.basename(f)} ${kb(f)}KB`).join(', '));
 }

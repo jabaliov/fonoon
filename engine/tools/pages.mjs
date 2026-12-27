@@ -1,9 +1,9 @@
 // صفحات ثابتة خفيفة: وحدة لكل كرتون، وقوائم جامعة. تقرأها محركات البحث، وتطلع صورتها واسمها لما ينرسل الرابط
 import fs from 'node:fs';
-const esc = x => String(x ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+export const esc = x => String(x ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const eps = n => n === 1 ? 'حلقة واحدة' : n === 2 ? 'حلقتان' : n % 100 >= 3 && n % 100 <= 10 ? `${n} حلقات` : `${n} حلقة`;
-const span = d => { const h = Math.floor(d / 3600), m = Math.round(d % 3600 / 60); return h ? `${h} س${m ? ` و${m} د` : ''}` : `${m} د`; };
-const CSS = `@font-face{font-family:K;src:url(ROOTpage/kufi.woff2);font-weight:400 700;font-display:swap}@font-face{font-family:P;src:url(ROOTpage/plex.woff2);font-display:swap}
+export const span = d => { const h = Math.floor(d / 3600), m = Math.round(d % 3600 / 60); return h ? `${h} س${m ? ` و${m} د` : ''}` : `${m} د`; };
+export const CSS = `@font-face{font-family:K;src:url(ROOTpage/kufi.woff2);font-weight:400 700;font-display:swap}@font-face{font-family:P;src:url(ROOTpage/plex.woff2);font-display:swap}
 *{box-sizing:border-box;margin:0}body{background:#0A1F26;color:#F1F4F0;font:18px/1.7 P,system-ui,sans-serif;padding:0 clamp(18px,5vw,72px) 72px}a{color:inherit}h1,h2,.logo{font-family:K,P,sans-serif;font-weight:600;line-height:1.35}
 header{display:flex;gap:24px;align-items:center;padding:20px 0;flex-wrap:wrap}.logo{font-size:24px;text-decoration:none;margin-inline-end:auto}header a:not(.logo){color:#A9C0C2;text-decoration:none}header a:hover{color:#F1F4F0}
 .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center;margin:24px 0 48px}.top img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block}h1{font-size:clamp(34px,5vw,64px)}.en,.m{color:#A9C0C2}.en{text-align:right}h2{font-size:28px;margin:48px 0 16px}p{max-width:65ch}
@@ -14,6 +14,24 @@ ul{list-style:none;padding:0}.eps{columns:15em;column-gap:28px}.eps a{display:bl
 .send label{display:block;margin:28px 0 8px;font-size:20px}.send small{color:#A9C0C2;font-size:15px}.send input,.send textarea{width:100%;font:inherit;font-size:20px;color:#F1F4F0;background:#071519;border:2px solid #2F5F6C;border-radius:8px;padding:13px 16px}.send input[dir=ltr]{text-align:left}.send ::placeholder{color:#8FA9AC;opacity:1}.send .bad{color:#FFA48F}.send button.btn{font:inherit;font-weight:600;border:0;cursor:pointer;font-size:20px;margin-inline:0}.create{display:inline-block;background:#1F883D;color:#fff;font-weight:600;border-radius:8px;padding:8px 26px;margin:16px 0}.tail{margin-top:32px;font-size:16px}[hidden]{display:none!important}
 .tv{max-width:860px;margin:24px auto 0}.code{direction:ltr;text-align:center;font-size:clamp(56px,13vw,132px);font-weight:700;line-height:1;color:#E9B44C;background:#071519;border-radius:14px;padding:.32em .2em;margin:28px 0 8px;max-width:none;user-select:all}.steps{padding-inline-start:1.3em}.steps li{margin:18px 0;padding-inline-start:.4em}.steps li::marker{color:#E9B44C;font-weight:700}.steps b{font-size:21px}.os{width:100%;margin-top:20px;border-collapse:collapse;text-align:start}.os th,.os td{padding:14px 0;text-align:start;vertical-align:top;border-top:1px solid #1D4753}.os th{width:38%;padding-inline-end:20px;font-weight:600}.tv details{border-top:1px solid #1D4753;padding:14px 0}.tv summary{cursor:pointer;font-weight:600}.tv details p{margin-top:8px}.poster{display:block;width:min(100%,420px);border-radius:10px;margin-top:20px}
 footer{margin-top:72px;color:#8FA9AC;font-size:15px}@media(max-width:760px){.os tr,.os th,.os td{display:block;width:auto}.os td{border:0;padding:0 0 16px}.os th{padding-bottom:2px}.top{grid-template-columns:minmax(0,1fr)}.top div{order:2}header .logo{flex:1 0 100%}header{gap:6px 20px}}`;
+/** صفحة إرسال الروابط. الكلام يتغير حسب التطبيق */
+export const sendBody = (repo, w) => `<main class="send"><div class="tabs" role="group" aria-label="نوع الرسالة"><button type="button" data-k="channel">${w.tab1}</button><button type="button" data-k="problem">${w.tab2}</button></div>
+<form id="channel" novalidate><h1>${w.miss}</h1><p>${w.missSay}</p>
+<label for="link">رابط يوتيوب</label><input id="link" dir="ltr" inputmode="url" autocomplete="off" placeholder="https://youtube.com/@..." aria-describedby="bad1"><p class="bad" id="bad1" role="alert"></p>
+<label for="shows">وش فيها؟ <small>اختياري</small></label><input id="shows" maxlength="80" placeholder="${w.eg}"><button class="btn">${w.send}</button></form>
+<form id="problem" novalidate hidden><h1>وش اللي ما اشتغل؟</h1><p>قل لنا وين، ونبحث عن نسخة ثانية أو نصلح المعلومة.</p>
+<label for="where">${w.where}</label><input id="where" maxlength="80" placeholder="${w.whereEg}" aria-describedby="bad2"><p class="bad" id="bad2" role="alert"></p>
+<label for="what">وش صار؟ <small>اختياري</small></label><textarea id="what" rows="3" maxlength="600"></textarea><button class="btn">ارسل المشكلة</button></form>
+<section id="last" hidden><h1>باقي ضغطة وحدة</h1><p>انفتحت صفحة GitHub ورسالتك مكتوبة فيها جاهزة. اضغط الزر الأخضر:</p><p class="create" dir="ltr">Create</p><p>ما انفتحت؟ <a id="again" target="_blank" rel="noopener">افتحها من هنا</a>.</p><button type="button" class="btn two" id="more">ارسل شيئًا ثانيًا</button></section>
+<p class="m tail">الإرسال يحتاج حساب GitHub مجانيًا، ورسالتك تظهر للجميع، فلا تكتب فيها معلومات خاصة.</p></main>
+<script>(function(){var $=function(i){return document.getElementById(i)},R=${JSON.stringify(repo)},Y=/^(https?:\\/\\/)?((www|m)\\.)?(youtube\\.com|youtu\\.be)\\/\\S+$/i,k='channel';
+function show(x){k=x;$('last').hidden=true;['channel','problem'].forEach(function(i){$(i).hidden=i!==x});document.querySelectorAll('[data-k]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.k===x)})}
+function go(t,b){var u=R+'/issues/new?'+new URLSearchParams({title:t,body:b});$('again').href=u;$('channel').hidden=$('problem').hidden=true;$('last').hidden=false;window.open(u,'_blank','noopener');scrollTo(0,0)}
+document.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){show(b.dataset.k)}});$('more').onclick=function(){$('link').value=$('shows').value=$('where').value=$('what').value='';show(k)};
+$('channel').onsubmit=function(e){e.preventDefault();var l=$('link').value.trim(),s=$('shows').value.trim();if(!Y.test(l)){$('bad1').textContent=l?'هذا مو رابط يوتيوب. انسخ رابط القناة أو القائمة وجرّب.':'الصق رابط القناة أول.';$('link').focus();return}$('bad1').textContent='';go('قناة: '+(s||'${w.fresh}'),(s?'فيها: '+s+'\\n\\n':'')+'الرابط:\\n'+l)};
+$('problem').onsubmit=function(e){e.preventDefault();var w=$('where').value.trim(),t=$('what').value.trim();if(!w){$('bad2').textContent='${w.need}';$('where').focus();return}$('bad2').textContent='';go('مشكلة: '+w,'المكان: '+w+(t?'\\n\\nاللي صار: '+t:''))};
+function h(){show(location.hash==='#problem'?'problem':'channel')}addEventListener('hashchange',h);h()})()</script>`;
+const TOON = { tab1: 'كرتون ناقص', tab2: 'حلقة ما تشتغل', miss: 'ناقصك كرتون؟', missSay: 'الصق رابط القناة أو القائمة اللي فيها حلقاته. نراجعها ونضيفها، وتوصل لكل الناس.', eg: 'مثلًا: حلقات سندباد كاملة', send: 'ارسل القناة', where: 'الكرتون والحلقة', whereEg: 'مثلًا: توم سوير، الحلقة 12', fresh: 'كرتون جديد', need: 'اكتب اسم الكرتون ورقم الحلقة.' };
 export function buildPages(out, cfg, cat) {
   const site = cfg.url, urls = [''];
   fs.mkdirSync(`${out}/page`, { recursive: true });
@@ -46,22 +64,7 @@ ${s.cast?.length ? `<h2>أصوات النسخة العربية</h2><ul class="ep
 ${like.length ? `<h2>ممكن يعجبك</h2><ul class="cards">${like.map(card(root)).join('')}</ul>` : ''}</main>` });
   }
   write('send/', { title: `ارسل قناة أو كرتونًا | ${cfg.name}`, text: 'لقيت كرتونًا ناقصًا؟ الصق رابط قناته من يوتيوب، ونضيفه لكل الناس.', ...share, ld: { '@context': 'https://schema.org', '@type': 'WebPage', name: 'ارسل قناة أو كرتونًا', url: `${site}send/`, inLanguage: 'ar' },
-    body: () => `<main class="send"><div class="tabs" role="group" aria-label="نوع الرسالة"><button type="button" data-k="channel">كرتون ناقص</button><button type="button" data-k="problem">حلقة ما تشتغل</button></div>
-<form id="channel" novalidate><h1>ناقصك كرتون؟</h1><p>الصق رابط القناة أو القائمة اللي فيها حلقاته. نراجعها ونضيفها، وتوصل لكل الناس.</p>
-<label for="link">رابط يوتيوب</label><input id="link" dir="ltr" inputmode="url" autocomplete="off" placeholder="https://youtube.com/@..." aria-describedby="bad1"><p class="bad" id="bad1" role="alert"></p>
-<label for="shows">وش فيها؟ <small>اختياري</small></label><input id="shows" maxlength="80" placeholder="مثلًا: حلقات سندباد كاملة"><button class="btn">ارسل القناة</button></form>
-<form id="problem" novalidate hidden><h1>وش اللي ما اشتغل؟</h1><p>قل لنا وين، ونبحث عن نسخة ثانية أو نصلح المعلومة.</p>
-<label for="where">الكرتون والحلقة</label><input id="where" maxlength="80" placeholder="مثلًا: توم سوير، الحلقة 12" aria-describedby="bad2"><p class="bad" id="bad2" role="alert"></p>
-<label for="what">وش صار؟ <small>اختياري</small></label><textarea id="what" rows="3" maxlength="600"></textarea><button class="btn">ارسل المشكلة</button></form>
-<section id="last" hidden><h1>باقي ضغطة وحدة</h1><p>انفتحت صفحة GitHub ورسالتك مكتوبة فيها جاهزة. اضغط الزر الأخضر:</p><p class="create" dir="ltr">Create</p><p>ما انفتحت؟ <a id="again" target="_blank" rel="noopener">افتحها من هنا</a>.</p><button type="button" class="btn two" id="more">ارسل شيئًا ثانيًا</button></section>
-<p class="m tail">الإرسال يحتاج حساب GitHub مجانيًا، ورسالتك تظهر للجميع، فلا تكتب فيها معلومات خاصة.</p></main>
-<script>(function(){var $=function(i){return document.getElementById(i)},R=${JSON.stringify(cfg.repo)},Y=/^(https?:\\/\\/)?((www|m)\\.)?(youtube\\.com|youtu\\.be)\\/\\S+$/i,k='channel';
-function show(x){k=x;$('last').hidden=true;['channel','problem'].forEach(function(i){$(i).hidden=i!==x});document.querySelectorAll('[data-k]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.k===x)})}
-function go(t,b){var u=R+'/issues/new?'+new URLSearchParams({title:t,body:b});$('again').href=u;$('channel').hidden=$('problem').hidden=true;$('last').hidden=false;window.open(u,'_blank','noopener');scrollTo(0,0)}
-document.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){show(b.dataset.k)}});$('more').onclick=function(){$('link').value=$('shows').value=$('where').value=$('what').value='';show(k)};
-$('channel').onsubmit=function(e){e.preventDefault();var l=$('link').value.trim(),s=$('shows').value.trim();if(!Y.test(l)){$('bad1').textContent=l?'هذا مو رابط يوتيوب. انسخ رابط القناة أو القائمة وجرّب.':'الصق رابط القناة أول.';$('link').focus();return}$('bad1').textContent='';go('قناة: '+(s||'كرتون جديد'),(s?'فيها: '+s+'\\n\\n':'')+'الرابط:\\n'+l)};
-$('problem').onsubmit=function(e){e.preventDefault();var w=$('where').value.trim(),t=$('what').value.trim();if(!w){$('bad2').textContent='اكتب اسم الكرتون ورقم الحلقة.';$('where').focus();return}$('bad2').textContent='';go('مشكلة: '+w,'المكان: '+w+(t?'\\n\\nاللي صار: '+t:''))};
-function h(){show(location.hash==='#problem'?'problem':'channel')}addEventListener('hashchange',h);h()})()</script>` });
+    body: () => sendBody(cfg.repo, TOON) });
   if (cfg.downloader) write('tv/', { title: `كيف أثبت ${cfg.name} على التلفاز؟ Android TV وGoogle TV`, text: `ثلاث خطوات: نزّل Downloader، اكتب الرقم ${cfg.downloader}، ووافق على التثبيت. مجانًا، والكرتون الجديد يوصلك بدون تحديث.`, ...share,
     ld: { '@context': 'https://schema.org', '@type': 'HowTo', name: `تثبيت ${cfg.name} على التلفاز`, inLanguage: 'ar', step: ['نزّل تطبيق Downloader من متجر التلفاز', `اكتب الرقم ${cfg.downloader} واضغط Go`, 'وافق على التثبيت وافتح التطبيق'].map(text => ({ '@type': 'HowToStep', text })) },
     body: root => `<main class="tv"><h1>على تلفازك بثلاث خطوات</h1><p>للتلفزيونات والأجهزة اللي نظامها <b>Android TV</b> أو <b>Google TV</b>، إصدار أندرويد 6 وأحدث.</p>

@@ -1,0 +1,5 @@
+import fs from 'node:fs';
+const UA={headers:{'user-agent':'fonoon-catalog/1.0 (open source; github.com)'}};const sl=ms=>new Promise(r=>setTimeout(r,ms));
+let free=0;const stats={};export {stats,sl};
+export async function api(p,host='ar.wikipedia.org'){for(let i=0;i<8;i++){const w=Math.max(0,free-Date.now());free=Math.max(free,Date.now())+130;await sl(w);let why='';try{const r=await fetch(`https://${host}/w/api.php`,{method:'POST',headers:{...UA.headers,'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({format:'json',formatversion:2,...p}),signal:AbortSignal.timeout(20000)});if(r.ok){const j=await r.json();if(!j.error)return j;why=j.error.code}else{why=r.status;if(r.status===429)free=Date.now()+1000*(Number(r.headers.get('retry-after'))||5)}}catch(e){why=e.name}stats[why]=(stats[why]??0)+1;await sl(700*(i+1))}throw Error('api '+JSON.stringify(stats))}
+export async function pool(l,n,f){let i=0;const o=[];await Promise.all(Array.from({length:n},async()=>{while(i<l.length){const k=i++;o[k]=await f(l[k])}}));return o}
