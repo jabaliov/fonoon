@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Catalog, Episode, Shelf, Show } from './types';
-import { addOwn, addPack, addProfile, makePack, readPack, done, flipOwn, get, hide, isSmall, me, recent, unhide, removeOwn, set, toggleFav, update } from './store';
+import { addOwn, addPack, addProfile, makePack, readPack, done, flipOwn, get, hide, me, sideOf, recent, unhide, removeOwn, set, toggleFav, update } from './store';
 import type { Side } from './store';
 import { parse, readList } from './yt';
 import { FACETS, Filters, Facet, langs, matches, options, search } from './search';
@@ -17,7 +17,7 @@ import { clock, episodes, LANGS, norm, score } from './text';
 const rank = (s: Show) => s.own ? 0 : s.classic ? 1 : 2;
 const query = (f: Filters) => { const p = new URLSearchParams(Object.entries(f).filter(x => x[1]) as [string, string][]); return `#/all?${p}`; };
 
-const Sides = ({ side, pick }: { side: Side; pick?: () => void }) => <>{([['big', W.big], ['small', W.small]] as [Side, string][]).map(([k, l]) => <button key={k} aria-pressed={side === k} onClick={() => { pick?.(); update(() => ({ side: k })); }}>{l}</button>)}</>;
+const Sides = ({ side, pick }: { side: Side; pick?: () => void }) => <>{([['big', W.big], ...(W.short ? [['short', W.short]] : []), ['small', W.small]] as [Side, string][]).map(([k, l]) => <button key={k} aria-pressed={side === k} onClick={() => { pick?.(); update(() => ({ side: k })); }}>{l}</button>)}</>;
 /** اللي بدأه المستخدم وما كمّله، عمل واحد مرة واحدة */
 function Going({ list }: { list: { s: Show; e: Episode }[] }) {
   const [gone, setGone] = useState<Show | null>(null), undo = useRef<HTMLButtonElement>(null);
@@ -28,7 +28,7 @@ function Going({ list }: { list: { s: Show; e: Episode }[] }) {
 /** مكتبة صغيرة، مثل حساب الطفل: تظهر كلها بدون رفوف */
 const few = (shows: Show[]) => shows.length <= 24;
 export function Home({ shows: every, themes, shelves }: { shows: Show[]; themes: Show; shelves: Shelf[] }) {
-  const p = me()!, side: Side = p.side ?? 'big', shows = p.kids ? every : every.filter(s => isSmall(s) === (side === 'small')).sort((a, b) => rank(a) - rank(b) || (b.pop ?? 0) - (a.pop ?? 0));
+  const p = me()!, side: Side = p.side ?? 'big', shows = p.kids ? every : every.filter(s => sideOf(s) === side).sort((a, b) => rank(a) - rank(b) || (b.pop ?? 0) - (a.pop ?? 0));
   const progress = recent(p).flatMap(x => { const s = every.find(y => y.id === x.show), e = s && resume(s); return s && e && !(done(x) && e.s === x.s && e.n === x.n) ? [{ s, e }] : []; }).slice(0, 12);
   const favs = p.favs.map(id => every.find(s => s.id === id)!).filter(Boolean), own = shows.filter(s => s.own), classics = shows.filter(s => s.classic), full = p.kids && few(shows) ? [] : fill(shelves.filter(x => p.kids || x.side === side), every);
   // جدار العناوين: التنقل بين الأسماء يبدّل المشهد
@@ -56,7 +56,7 @@ function OnTv() {
 }
 /** أبواب الأعمال: الرفوف أول، ومن يعرف وش يبي بالضبط عنده كل الأعمال */
 export function Works({ shows, shelves }: { shows: Show[]; shelves: Shelf[] }) {
-  const p = me()!, side: Side = p.side ?? 'big', full = fill(shelves.filter(x => p.kids || x.side === side), shows), own = shows.filter(s => s.own && isSmall(s) === (side === 'small'));
+  const p = me()!, side: Side = p.side ?? 'big', full = fill(shelves.filter(x => p.kids || x.side === side), shows), own = shows.filter(s => s.own && sideOf(s) === side);
   if (p.kids && few(shows)) return <ShelfPage x={{ id: '', t: __APP__.works ?? 'الأعمال', side: 'small', shows: [], list: shows }} />;
   if (!fill(shelves, shows).length) return <All shows={shows} params={new URLSearchParams()} />;
   return <div class="page"><h1 class="sr">{__APP__.works ?? 'الأعمال'}</h1>{!p.kids && <div class="sides flat" data-row><Sides side={side} /></div>}

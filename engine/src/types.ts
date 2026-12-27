@@ -4,7 +4,7 @@ export interface Cast { role: string; actor: string }
 export interface Credit { job: string; name: string }
 export interface Show {
   id: string; ar: string; en: string; year?: number; country?: string; studio?: string; dubStudio?: string;
-  genres: string[]; age: string; kids?: boolean; classic?: boolean; about?: string; cast?: Cast[]; ref?: string; /** أهل العمل من غير الممثلين */ crew?: Credit[]; /** ترتيب الشهرة، الأعلى أول */ pop?: number; colors: [string, string, string]; episodes: Episode[]; own?: boolean; theme?: string;
+  genres: string[]; age: string; kids?: boolean; /** فيلم قصير */ short?: boolean; classic?: boolean; about?: string; cast?: Cast[]; ref?: string; /** أهل العمل من غير الممثلين */ crew?: Credit[]; /** ترتيب الشهرة، الأعلى أول */ pop?: number; colors: [string, string, string]; episodes: Episode[]; own?: boolean; theme?: string;
   /** العمل كامل في مقطع واحد (أو جزأين)، جنب حلقاته */ full?: Episode[];
 }
 export interface Moment { show: string; s: number; n: number; at: number; text: string }
@@ -13,6 +13,6 @@ export interface Theme { id: string; t: string; d: number; show?: string; /** ن
 export interface Clip extends Theme { of: string }
 export interface Catalog { updated: string; themes: Theme[]; /** غائب في الفهارس المحفوظة قبل إضافته */ scenes?: Clip[]; songs?: Clip[]; shelves?: Shelf[]; shows: Show[]; moments: Moment[]; /** صور الفنانين الحرة: مسارها في ويكيميديا كومنز */ faces?: Record<string, string> }
 /** رف في صفحة الأعمال. كل عمل له رف أساسي واحد، وalso رف ثانٍ يتوقعه الناس فيه */
-export interface Shelf { id: string; t: string; side: 'big' | 'small'; shows: string[]; also?: string[]; /** العمل اللي صورته على الباب */ face?: string }
+export interface Shelf { id: string; t: string; side: 'big' | 'small' | 'short'; shows: string[]; also?: string[]; /** العمل اللي صورته على الباب */ face?: string }
 export interface AppConfig { name: string; slug: string; tagline: string; developer: string; github: string; repo: string; /** عنوان الموقع المنشور */ url?: string; people: string; works?: string; /** رقم التطبيق في Downloader */ downloader?: string; version: string; words?: Record<string, unknown>; features: Record<string, boolean> }
 declare global { const __APP__: AppConfig; interface Window { YT?: any; onYouTubeIframeAPIReady?: () => void; FonoonTV?: { openYouTube(id: string, at: number): void; exit(): void; version(): string; /** من النسخة 1.2 */ awake?(on: boolean): void; canListen?(): boolean; listen?(): void } } }

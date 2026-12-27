@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import type { Moment, Show } from './types';
 export interface Progress { show: string; s: number; n: number; at: number; dur: number; lang: string; when: number }
 export interface Profile { id: string; name: string; face: number; kids: boolean; favs: string[]; seen: Record<string, Progress>; moments: Moment[]; lang: string; side?: Side; /** أعمال شالها من «كمّل المشاهدة» ومتى */ hid?: Record<string, number> }
-export type Side = 'big' | 'small';
+export type Side = 'big' | 'small' | 'short';
 /** كرتون أضافه أهل البيت برابط يوتيوب. ينحفظ على هذا الجهاز فقط */
 export interface Own { id: string; name: string; small: boolean; videos: string[]; nums?: number[]; theme?: string; year?: number }
 /** حلقة انفتحت في تطبيق يوتيوب: وين بدأت ومتى ومين يشاهد */
@@ -41,6 +41,8 @@ const TINTS: [string, string, string][] = [['#FF8A3D', '#C9571A', '#3A1530'], ['
 const built = new WeakMap<Own, Show>();
 export const ownShow = (o: Own): Show => { let s = built.get(o); if (!s) { s = { id: o.id, ar: o.name, en: '', genres: ['من إضافتك'], age: o.small ? 'للصغار' : 'للكبار', kids: o.small, own: true, theme: o.theme, year: o.year, colors: TINTS[parseInt(o.id.slice(-3), 36) % 4], episodes: o.videos.map((id, i) => ({ s: 1, n: o.nums?.[i] ?? i + 1, t: {}, v: [{ id, l: 'own', by: 'يوتيوب', d: 0 }] })) }; built.set(o, s); } return s; };
 export const isSmall = (s: Show) => s.age === 'للصغار';
+/** القسم اللي يظهر فيه العمل في الرئيسية */
+export const sideOf = (s: Show): Side => s.short ? 'short' : isSmall(s) ? 'small' : 'big';
 export function addOwn(name: string, small: boolean, videos: string[]) { const id = `my-${Date.now().toString(36)}`; set({ own: [{ id, name, small, videos }, ...state.own] }); return id; }
 export const removeOwn = (id: string) => set({ own: state.own.filter(o => o.id !== id), profiles: state.profiles.map(p => ({ ...p, favs: p.favs.filter(f => f !== id), moments: p.moments.filter(m => m.show !== id), seen: Object.fromEntries(Object.entries(p.seen).filter(x => x[1].show !== id)) })) });
 export const flipOwn = (id: string) => set({ own: state.own.map(o => o.id === id ? { ...o, videos: [...o.videos].reverse(), nums: undefined } : o) });
