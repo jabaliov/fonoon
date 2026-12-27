@@ -1,4 +1,4 @@
-import type { Clip, Episode, Shelf, Show, Theme } from './types';
+import type { Clip, Episode, Shelf, Show, Theme, Who } from './types';
 import { Icon, Still } from './paper';
 import { clock, count, episodes, long } from './text';
 import { done, epKey, me } from './store';
@@ -25,7 +25,8 @@ export function resume(s: Show, eps = false): Episode {
   const list = seen.s === 0 && s.full ? s.full : s.episodes, i = list.findIndex(e => e.s === seen.s && e.n === seen.n);
   return list[done(seen) ? Math.min(i + 1, list.length - 1) : i] ?? s.episodes[0];
 }
-export const meta = (s: Show) => [s.year, only(s) ? `${STAGE ? '' : 'كامل، '}${long(s.episodes.reduce((a, e) => a + e.v[0].d, 0))}` : episodes(s.episodes.length), langs(s).length > 1 ? `${langs(s).length} لغات` : ''].filter(Boolean).join('، ');
+export const parts = (n: number) => n === 2 ? 'جزءان' : n <= 10 ? `${n} أجزاء` : `${n} جزءًا`;
+export const meta = (s: Show) => [s.year, only(s) ? `${STAGE ? '' : 'كامل، '}${long(s.episodes.reduce((a, e) => a + e.v[0].d, 0))}` : `${(s.parts ?? 0) > 1 ? `${parts(s.parts!)}، ` : ''}${episodes(s.n ?? s.episodes.length)}`, langs(s).length > 1 ? `${langs(s).length} لغات` : ''].filter(Boolean).join('، ');
 export const ShowCard = ({ s, start }: { s: Show; start?: boolean }) => <a class="card" href={`#/show/${s.id}`} {...(start ? { 'data-start': true } : {})}><span class="pic"><Still id={cover(s)} /></span><b>{s.ar}</b><small>{meta(s)}</small></a>;
 export function EpisodeCard({ s, e, lang = 'ar', named }: { s: Show; e: Episode; lang?: string; named?: boolean }) {
   const p = me()?.seen[epKey(s.id, e.s, e.n)], many = seasons(s).length > 1;
@@ -41,7 +42,7 @@ export const More = ({ href, n }: { href: string; n: number }) => <a class="more
 export const Empty = ({ children, href, label }: { children: any; href: string; label: string }) => <div class="empty"><p>{children}</p><a class="btn" href={href}>{label}</a></div>;
 /** زر العمل كاملًا، ويكمّل من نفس الدقيقة */
 export const FullLink = ({ s, e, main, start }: { s: Show; e: Episode; main?: boolean; start?: boolean }) => { const p = me()?.seen[epKey(s.id, e.s, e.n)], on = p && !done(p); return <a class={`btn ${main ? 'main' : ''}`} href={watch(s, e)} {...(start ? { 'data-start': true } : {})}><Icon i="play" />{on ? `كمّل ${label(s, e)} من ${clock(p.at)}` : `شاهد ${label(s, e)}`}</a>; };
-export const PlayLink = ({ s, start }: { s: Show; start?: boolean }) => { if (only(s)) return <>{s.episodes.map((e, i) => <FullLink key={e.n} s={s} e={e} main={!i} start={start && !i} />)}</>; const e = resume(s, true), fresh = !Object.values(me()?.seen ?? {}).some(p => p.show === s.id && p.s > 0); return <a class="btn main" href={watch(s, e)} {...(start ? { 'data-start': true } : {})}><Icon i="play" />{fresh ? 'ابدأ المشاهدة' : `كمّل الحلقة ${e.n}`}</a>; };
+export const PlayLink = ({ s, start }: { s: Show; start?: boolean }) => { if (only(s)) return <>{s.episodes.map((e, i) => <FullLink key={e.n} s={s} e={e} main={!i} start={start && !i} />)}</>; const e = resume(s, true), fresh = !Object.values(me()?.seen ?? {}).some(p => p.show === s.id && p.s > 0); return <a class="btn main" href={watch(s, e)} {...(start ? { 'data-start': true } : {})}><Icon i="play" />{fresh ? 'ابدأ المشاهدة' : `كمّل ${seasons(s).length > 1 ? `الجزء ${e.s}، ` : ''}الحلقة ${e.n}`}</a>; };
 
 export const Back = () => <button class="btn back" onClick={() => (window as any).fonoonBack()}><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" /></svg>رجوع</button>;
 /** كل التترات كعمل واحد، فيشتغل عليها نفس المشغّل والتنقل */
@@ -50,7 +51,10 @@ export const themeShow = (list: Theme[]) => reel('themes', 'التترات', lis
 export const sceneShow = (list: Clip[]) => reel('scenes', 'المشاهد', list);
 /** أغاني من وسط الحلقات، وأغاني ارتبطت بالكرتون */
 export const songShow = (list: Clip[]) => reel('songs', 'الأغاني', list);
-export const isReel = (id: string) => id === 'themes' || id === 'scenes' || id === 'songs';
+export const isReel = (id: string) => id === 'themes' || id === 'scenes' || id === 'songs' || id.startsWith('who-');
+/** حلقات الشخصية أولًا ثم مقاطعها، كلها تشتغل ورا بعض */
+export const whoShow = (w: Who) => reel(`who-${w.id}`, w.name, [...w.eps, ...w.clips]);
+export const WhoCard = ({ w, of }: { w: Who; of?: string }) => <a class="door star" href={`#/who/${w.id}`}><img src={`https://i.ytimg.com/vi/${w.pic}/mqdefault.jpg`} alt="" loading="lazy" /><span><b>{w.name}</b><small>{of ?? (w.eps.length ? episodes(w.eps.length) : count(w.clips.length, 'مقطع', 'مقطعان', 'مقاطع', 'مقطعًا').replace('واحدة', 'واحد'))}</small></span></a>;
 /** مشاهد عمل معيّن، وتشمل الأعمال اللي أضافها المستخدم بنفس الاسم */
 export const scenesOf = (scenes: Show, s: Show) => scenes.episodes.filter(e => e.show === s.id || (s.own && e.of && s.ar.startsWith(e.of)));
 export const ThemeCard = ({ e }: { e: Episode }) => <a class="ep" href={`#/watch/${e.reel ?? 'themes'}/1/${e.n}`}><span class="pic"><Still id={e.v[0].id} /></span><b>{e.t.ar}</b>{e.of && <small>{e.of}</small>}</a>;

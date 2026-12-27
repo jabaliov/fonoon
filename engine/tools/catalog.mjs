@@ -19,5 +19,16 @@ export function buildCatalog(app) {
   const shelves = fs.existsSync(new URL('shelves.json', dir)) ? read('shelves.json') : [];
   const faces = fs.existsSync(new URL('faces.json', dir)) ? read('faces.json') : null;
   for (const s of shows) { const t = themes.find(x => x.show === s.id); if (t) s.theme = t.id; }
-  return { updated: new Date().toISOString().slice(0, 10), shows, themes, scenes, songs, shelves, moments: read('moments.json'), ...(faces && { faces }) };
+  const who = fs.existsSync(new URL('who.json', dir)) ? read('who.json') : null;
+  return { updated: new Date().toISOString().slice(0, 10), shows, themes, scenes, songs, shelves, moments: read('moments.json'), ...(faces && { faces }), ...(who?.length && { who }) };
+}
+/** المسلسلات: الفهرس يحمل أول ثلاث حلقات، والباقي في eps/<id>.json. الأعمال اللي لحلقاتها أسماء تبقى كاملة عشان البحث */
+export function split(cat, out) {
+  fs.mkdirSync(`${out}/eps`, { recursive: true });
+  return { ...cat, shows: cat.shows.map(s => {
+    const n = s.episodes.length, parts = new Set(s.episodes.map(e => e.s)).size; if (s.episodes[0].s === 0) return s;
+    if (n < 5 || s.episodes.filter(e => e.t.ar).length > n / 2) return { ...s, n, parts };
+    fs.writeFileSync(`${out}/eps/${s.id}.json`, JSON.stringify(s.episodes.map(e => [e.s, e.n, e.t.ar ?? 0, e.v.map(v => [v.id, v.by, v.d, ...(v.x ? [1] : [])])])));
+    return { ...s, n, parts, more: true, episodes: s.episodes.slice(0, 3) };
+  }) };
 }

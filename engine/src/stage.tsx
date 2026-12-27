@@ -1,8 +1,8 @@
 /** المسرح: الوصول للمسرحية بأهلها وسنتها وبلدها */
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import type { Show } from './types';
+import type { Show, Who } from './types';
 import { Icon, Scene } from './paper';
-import { cover, meta, PlayLink, Rail, ShowCard, works } from './ui';
+import { cover, meta, PlayLink, Rail, ShowCard, ThemeCard, watch, WhoCard, whoShow, works } from './ui';
 import { decade } from './search';
 import { jump } from './nav';
 import { W } from './words';
@@ -30,9 +30,9 @@ const Name = ({ name, list, start }: { name: string; list: Show[]; start?: boole
 const era = (y: number) => Math.floor(y / 10) * 10;
 
 /** أبواب الرئيسية: نجوم، ثم سنوات */
-export function Playbill({ shows }: { shows: Show[] }) {
+export function Playbill({ shows, who = [] }: { shows: Show[]; who?: Who[] }) {
   const stars = useMemo(() => { const l = top(shows, 'تمثيل').filter(x => x.list.length > 3), fame = (x: { list: Show[] }) => x.list.reduce((a, s) => a + (s.classic ? 6 : 1), 0); return [...l.filter(x => faces[x.name]).sort((a, b) => fame(b) - fame(a)), ...l.filter(x => !faces[x.name])].slice(0, 16); }, [shows]), eras = [...new Set(shows.filter(s => s.year).map(s => era(s.year!)))].sort();
-  return <>{stars.length > 3 && <Rail title="ادخل من باب النجم" href="#/voices">{stars.map(x => <Name key={x.name} {...x} />)}<a class="more" href="#/voices"><b>الكل</b></a></Rail>}
+  return <>{who.length > 3 && <Rail title={W.whoDoor} href="#/who">{who.slice(0, 14).map(w => <WhoCard key={w.id} w={w} of={shows.find(s => s.id === w.show)?.ar} />)}<a class="more" href="#/who"><b>الكل</b></a></Rail>}{stars.length > 3 && <Rail title="ادخل من باب النجم" href="#/voices">{stars.map(x => <Name key={x.name} {...x} />)}<a class="more" href="#/voices"><b>الكل</b></a></Rail>}
     {eras.length > 1 && <section class="eras"><h2><a href="#/years">أو ارجع لزمنها</a></h2><div data-row>{eras.map(d => <a key={d} href={`#/years?d=${d}`}>{d >= 2000 ? d : decade(d)}</a>)}</div></section>}</>;
 }
 /** سطر لكل مهنة، وكل اسم يفتح أعماله */
@@ -94,4 +94,17 @@ export function Pick({ shows }: { shows: Show[] }) {
   const ask = (label: string, opts: string[], v: string, set: (x: string) => void) => <div class="facet" data-row><span>{label}</span><div>{opts.map(o => <button class="chip" key={o} aria-pressed={o === v} onClick={() => { set(o === v ? '' : o); setN(0); }}>{o}</button>)}</div></div>;
   return <><section class="hero"><Scene pic={s ? cover(s) : ''} /><div class="say" key={s?.id}>{s ? <><h1>{s.ar}</h1><p class="facts"><span>{meta(s)}</span>{s.country && <span>{s.country}</span>}</p>{!!s.cast?.length && <p class="about">{s.cast.slice(0, 5).map(c => c.actor).join('، ')}</p>}<div class="row" data-row><PlayLink s={s} start /><button class="btn" onClick={() => setN(n + 1)}><Icon i="next" />{W.other}</button><a class="btn" href={`#/show/${s.id}`}>{W.aboutIt}</a></div></> : <><h1>{W.noPick}</h1><p class="about">شيل شرطًا وجرّب.</p></>}</div></section>
     <div class="lift page"><h2>كم عندك وقت؟ وإيش مزاجك؟</h2><div class="facets">{ask('الوقت', LEN.map(x => x[0]), len, setLen)}{ask('النوع', tally(x => x.genres), genre, setGenre)}{ask('البلد', tally(x => x.country?.split('، ') ?? []), land, setLand)}</div></div></>;
+}
+
+/** كل الشخصيات، مجموعة حسب عملها */
+export function Whos({ who, shows }: { who: Who[]; shows: Show[] }) {
+  const by = [...new Set(who.map(w => w.show))];
+  return <div class="page"><header class="head"><h1>الشخصيات</h1></header><p class="about">اضغط شخصية، وتطلع لك حلقاتها ومقاطعها على طول.</p>{by.map(id => { const s = shows.find(x => x.id === id); return <section key={id}><h2>{s ? <a href={`#/show/${id}`}>{s.ar}</a> : who.find(w => w.show === id)!.eps[0]?.of}</h2><div class="doors">{who.filter(w => w.show === id).map(w => <WhoCard key={w.id} w={w} />)}</div></section>; })}</div>;
+}
+export function WhoPage({ w, shows, who }: { w: Who; shows: Show[]; who: Who[] }) {
+  const r = whoShow(w), s = shows.find(x => x.id === w.show), eps = r.episodes.slice(0, w.eps.length), clips = r.episodes.slice(w.eps.length), rest = who.filter(x => x.show === w.show && x !== w);
+  return <><section class="hero"><Scene pic={w.pic} /><div class="say"><h1>{w.name}</h1><div class="facts" data-row>{s && <a href={`#/show/${s.id}`}>{s.ar}</a>}{w.by && <a href={face(w.by)}>{w.by}</a>}</div>{w.say && <p class="about">{w.say}</p>}
+    <div class="row" data-row>{r.episodes[0] && <a class="btn main" data-start href={watch(r, r.episodes[0])}><Icon i="play" />{eps.length ? 'شغّل حلقاته ورا بعض' : 'شغّلها ورا بعض'}</a>}{s && <a class="btn" href={`#/show/${s.id}`}>كل حلقات {s.ar}</a>}</div></div></section>
+    <div class="lift page">{eps.length > 0 && <><h2>حلقات كاملة</h2><div class="grid">{eps.map(e => <ThemeCard key={e.n} e={e} />)}</div></>}{clips.length > 0 && <><h2>مقاطع</h2><div class="grid">{clips.map(e => <ThemeCard key={e.n} e={e} />)}</div></>}
+      {rest.length > 0 && <Rail title="ومعه في نفس العمل">{rest.map(x => <WhoCard key={x.id} w={x} />)}</Rail>}</div></>;
 }

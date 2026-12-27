@@ -4,14 +4,17 @@ export interface Cast { role: string; actor: string }
 export interface Credit { job: string; name: string }
 export interface Show {
   id: string; ar: string; en: string; year?: number; country?: string; studio?: string; dubStudio?: string;
-  genres: string[]; age: string; kids?: boolean; /** فيلم قصير */ short?: boolean; classic?: boolean; about?: string; cast?: Cast[]; ref?: string; /** أهل العمل من غير الممثلين */ crew?: Credit[]; /** ترتيب الشهرة، الأعلى أول */ pop?: number; colors: [string, string, string]; episodes: Episode[]; own?: boolean; theme?: string;
+  genres: string[]; age: string; kids?: boolean; /** يناسب العائلة كلها، فيظهر في حساب الطفل ويبقى في قسم الكبار */ family?: boolean; /** فيلم قصير */ short?: boolean; classic?: boolean; about?: string; cast?: Cast[]; ref?: string; /** أهل العمل من غير الممثلين */ crew?: Credit[]; /** ترتيب الشهرة، الأعلى أول */ pop?: number; colors: [string, string, string]; episodes: Episode[]; own?: boolean; theme?: string;
   /** العمل كامل في مقطع واحد (أو جزأين)، جنب حلقاته */ full?: Episode[];
+  /** مسلسل طويل: هنا أول حلقاته، وباقيها في eps/<id>.json */ more?: boolean; n?: number; /** عدد أجزائه */ parts?: number;
 }
+/** شخصية معروفة من عمل، وحلقاتها ومقاطعها */
+export interface Who { id: string; name: string; show: string; by?: string; say?: string; /** لقطة تظهر فيها */ pic: string; eps: Clip[]; clips: Clip[] }
 export interface Moment { show: string; s: number; n: number; at: number; text: string }
 export interface Theme { id: string; t: string; d: number; show?: string; /** نسخ بديلة */ b?: string[] }
 /** مشهد قصير مشهور، ممكن يكون من عمل مو موجود عندنا */
 export interface Clip extends Theme { of: string }
-export interface Catalog { updated: string; themes: Theme[]; /** غائب في الفهارس المحفوظة قبل إضافته */ scenes?: Clip[]; songs?: Clip[]; shelves?: Shelf[]; shows: Show[]; moments: Moment[]; /** صور الفنانين الحرة: مسارها في ويكيميديا كومنز */ faces?: Record<string, string> }
+export interface Catalog { updated: string; themes: Theme[]; /** غائب في الفهارس المحفوظة قبل إضافته */ scenes?: Clip[]; songs?: Clip[]; who?: Who[]; shelves?: Shelf[]; shows: Show[]; moments: Moment[]; /** صور الفنانين الحرة: مسارها في ويكيميديا كومنز */ faces?: Record<string, string> }
 /** رف في صفحة الأعمال. كل عمل له رف أساسي واحد، وalso رف ثانٍ يتوقعه الناس فيه */
 export interface Shelf { id: string; t: string; side: 'big' | 'small' | 'short'; shows: string[]; also?: string[]; /** العمل اللي صورته على الباب */ face?: string }
 export interface AppConfig { name: string; slug: string; tagline: string; developer: string; github: string; repo: string; /** عنوان الموقع المنشور */ url?: string; people: string; works?: string; /** رقم التطبيق في Downloader */ downloader?: string; version: string; words?: Record<string, unknown>; features: Record<string, boolean> }
