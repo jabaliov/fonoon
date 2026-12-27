@@ -8,7 +8,7 @@ import { jump } from './nav';
 import { W } from './words';
 import { isTV } from './tv';
 import { norm, score } from './text';
-export const JOBS: [string, string][] = [['تمثيل', 'الممثلون'], ['إخراج', 'المخرجون'], ['تأليف', 'الكتّاب'], ['إنتاج', 'شركات الإنتاج'], ['فرقة', 'الفرق'], ['ألحان', 'الملحنون']];
+export const JOBS: [string, string][] = [['تمثيل', W.actors], ['إخراج', 'المخرجون'], ['تأليف', 'الكتّاب'], ['إنتاج', 'شركات الإنتاج'], ['فرقة', 'الفرق'], ['ألحان', 'الملحنون']];
 interface Part { show: Show; job: string; role?: string }
 let last: Show[] | null = null, book = new Map<string, Part[]>();
 /** كل اسم وأعماله. يتحسب مرة واحدة لكل فهرس */
@@ -71,8 +71,8 @@ export function Star({ shows, name }: { shows: Show[]; name: string }) {
   for (const s of list) for (const n of new Set([...(s.cast ?? []).map(c => c.actor), ...(s.crew ?? []).map(c => c.name)])) if (n !== name) with_.set(n, (with_.get(n) ?? 0) + 1);
   const mates = [...with_].filter(x => x[1] > 1).sort((a, b) => b[1] - a[1]).slice(0, 12); if (!list.length) return <div class="page"><h1>{name}</h1><p class="about">{W.none}</p></div>;
   const first = best(list);
-  return <><section class="hero slim"><Scene pic={cover(first)} /><div class="say"><h1>{name}</h1><p class="facts"><span>{works(list.length)}</span>{jobs.length > 0 && <span>{jobs.join(' و')}</span>}{years.length > 1 && years[0] !== years[years.length - 1] && <span>من {years[0]} إلى {years[years.length - 1]}</span>}</p><div class="row" data-row><a class="btn main" data-start href={`#/show/${first.id}`}><Icon i="play" />{W.best}: {first.ar}</a></div></div>{faces[name] && <a class="face" href={file(faces[name])} target="_blank" rel="noopener"><img src={COMMONS + faces[name]} alt={name} /><small>الصورة من ويكيميديا كومنز</small></a>}</section>
-    <div class="lift page"><h2>الأعمال بالترتيب</h2><Long list={list} cls="grid">{s => { const r = parts.filter(p => p.show === s), role = r.map(x => x.role).filter(Boolean).join('، '); return <div key={s.id}><ShowCard s={s} />{(role || jobs.length > 1) && <small class="did">{role ? `بدور ${role}` : r.map(x => x.job).join(' و')}</small>}</div>; }}</Long>
+  return <><section class="hero slim"><Scene pic={cover(first)} /><div class="say"><h1>{name}</h1><p class="facts"><span>{works(list.length)}</span>{jobs.length > 0 && <span>{jobs.map(j => j === 'تمثيل' ? W.acting : j).join(' و')}</span>}{years.length > 1 && years[0] !== years[years.length - 1] && <span>من {years[0]} إلى {years[years.length - 1]}</span>}</p><div class="row" data-row><a class="btn main" data-start href={`#/show/${first.id}`}><Icon i="play" />{W.best}: {first.ar}</a></div></div>{faces[name] && <a class="face" href={file(faces[name])} target="_blank" rel="noopener"><img src={COMMONS + faces[name]} alt={name} /><small>الصورة من ويكيميديا كومنز</small></a>}</section>
+    <div class="lift page"><h2>الأعمال بالترتيب</h2><Long list={list} cls="grid">{s => { const r = parts.filter(p => p.show === s), role = r.map(x => x.role).filter(Boolean).join('، '); return <div key={s.id}><ShowCard s={s} />{(role || jobs.length > 1) && <small class="did">{role ? W.acting === 'تمثيل' ? `بدور ${role}` : role : r.map(x => x.job).join(' و')}</small>}</div>; }}</Long>
       {mates.length > 0 && <><h2>وجوه تتكرر معه</h2><div class="people">{mates.map(([n, c]) => <a class="person" key={n} href={face(n)}><b>{n}</b><small>معًا في {works(c)}</small></a>)}</div></>}</div></>;
 }
 /** خط زمني: عقد، ثم كل سنة ومسرحياتها */

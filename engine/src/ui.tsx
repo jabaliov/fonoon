@@ -17,7 +17,7 @@ export const label = (s: Show, e: Episode) => !isFull(e) ? `الحلقة ${e.n}`
 export const find = (s: Show, x: { s: number; n: number }) => (x.s === 0 && s.full ? s.full : s.episodes).find(e => e.s === x.s && e.n === x.n);
 export const epName = (s: Show, e: Episode, lang = 'ar') => isFull(e) ? label(s, e) : e.t[lang] ?? e.t.ar ?? `الحلقة ${e.n}`;
 export const seasons = (s: Show) => [...new Set(s.episodes.map(e => e.s))];
-export const cover = (s: Show) => { const own = s.episodes.filter(e => e.v.some(v => v.l === 'ar')), list = own.length ? own : s.episodes; return video(list[Math.min(2, list.length - 1)], 'ar').id; };
+export const cover = (s: Show) => { if (s.pic) return s.pic; const own = s.episodes.filter(e => e.v.some(v => v.l === 'ar')), list = own.length ? own : s.episodes; return video(list[Math.min(2, list.length - 1)], 'ar').id; };
 /** وين وصل المشاهد في العمل. eps: في الحلقات فقط */
 export function resume(s: Show, eps = false): Episode {
   const seen = Object.values(me()?.seen ?? {}).filter(p => p.show === s.id && !(eps && s.full && p.s === 0)).sort((a, b) => b.when - a.when)[0];
@@ -27,7 +27,7 @@ export function resume(s: Show, eps = false): Episode {
 }
 export const parts = (n: number) => n === 2 ? W.partN[0] : n <= 10 ? `${n} ${W.partN[1]}` : `${n} ${W.partN[2]}`;
 /** اسم الموسم: رقمه، أو سنته، أو «حلقات متفرقة» */
-export const LOOSE = 900, part = (s: number) => s === LOOSE ? 'حلقات متفرقة' : s >= 1000 ? `سنة ${s}` : `${W.part} ${s}`;
+export const LOOSE = 900, part = (s: number) => s === LOOSE ? 'حلقات متفرقة' : s === LOOSE + 1 ? 'بدون سنة' : s >= 1000 ? `سنة ${s}` : `${W.part} ${s}`;
 export const meta = (s: Show) => [s.year, only(s) ? `${STAGE ? '' : 'كامل، '}${long(s.episodes.reduce((a, e) => a + e.v[0].d, 0))}` : `${(s.parts ?? 0) > 1 ? `${parts(s.parts!)}، ` : ''}${episodes(s.n ?? s.episodes.length)}`, langs(s).length > 1 ? `${langs(s).length} لغات` : ''].filter(Boolean).join('، ');
 export const ShowCard = ({ s, start }: { s: Show; start?: boolean }) => <a class="card" href={`#/show/${s.id}`} {...(start ? { 'data-start': true } : {})}><span class="pic"><Still id={cover(s)} /></span><b>{s.ar}</b><small>{meta(s)}</small></a>;
 export function EpisodeCard({ s, e, lang = 'ar', named }: { s: Show; e: Episode; lang?: string; named?: boolean }) {

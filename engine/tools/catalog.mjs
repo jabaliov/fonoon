@@ -26,7 +26,7 @@ export function buildCatalog(app) {
 export function split(cat, out) {
   fs.mkdirSync(`${out}/eps`, { recursive: true });
   return { ...cat, shows: cat.shows.map(s => {
-    const n = s.episodes.length, parts = new Set(s.episodes.map(e => e.s)).size; if (s.episodes[0].s === 0) return s;
+    const n = s.episodes.length, parts = new Set(s.episodes.map(e => e.s).filter(x => x !== 900 && x !== 901)).size; if (s.episodes[0].s === 0) return s;
     if (n < 5 || s.episodes.filter(e => e.t.ar).length > n / 2) return { ...s, n, parts };
     fs.writeFileSync(`${out}/eps/${s.id}.json`, JSON.stringify(s.episodes.map(e => [e.s, e.n, e.t.ar ?? 0, e.v.map(v => [v.id, v.by, v.d, ...(v.x ? [1] : [])])])));
     return { ...s, n, parts, more: true, episodes: s.episodes.slice(0, 3) };

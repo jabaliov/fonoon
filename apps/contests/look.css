@@ -1,0 +1,10 @@
+@import "../../engine/src/stage.css";
+/* استديو المسابقات: بنفسجي الكواليس، والأخضر لون الإجابة الصحيحة. أسماء البرامج خيارات: أ ب ج د */
+@counter-style abjad{system:fixed;symbols:أ ب ج د هـ و ز ح;suffix:''}
+:root{--i:30,15,43;--d:18,8,27;--ink:#1E0F2B;--deep:#12081B;--pane:#371E4D;--pane2:#4F2D6D;--text:#F7F2FA;--mute:#CFBBDD;--dim:#AF95C2;--brass:#5FE0A0;--brass2:#93EFC1;--line:#cfbbdd59;--warn:#FFC48A;--kw:700;--kufi:'Changa','IBM Plex Sans Arabic',sans-serif}
+h1,h2,.logo{letter-spacing:0}h1{line-height:1.35}.logo{font-size:1.4em}
+.wall ul{counter-reset:pick;display:grid;gap:clamp(7px,1.2vh,14px);max-width:min(620px,92vw)}
+.wall li{counter-increment:pick}
+.wall li a{width:auto;display:flex;align-items:center;gap:.6em;padding:.28em 1.7em;font-size:clamp(20px,min(2.3vw,4.1vh),42px);line-height:1.6;color:var(--text);background:linear-gradient(to left,var(--pane2),var(--pane));clip-path:polygon(0 50%,1.1em 0,calc(100% - 1.1em) 0,100% 50%,calc(100% - 1.1em) 100%,1.1em 100%)}
+.wall li a:before{content:counter(pick,abjad);color:var(--brass);min-width:1.1em}
+.wall li a.on,.wall li a:hover,.wall li a:focus-visible{background:var(--brass);color:var(--deep)}.wall li a.on:before,.wall li a:hover:before,.wall li a:focus-visible:before{color:var(--deep)}

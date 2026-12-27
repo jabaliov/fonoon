@@ -1,0 +1,15 @@
+[
+{"id":"top","t":"أشهر البرامج","side":"big","shows":["millionaire","shaer-almilyon","alhosn","the-voice","arab-idol","got-talent","huroof","nelly","star-academy","waznak","bank-info","seen-jeem","sherihan","ameer-alshuara","fatouta","the-voice-kids","superstar","alabaqera-jameaat"],"face":"millionaire"},
+{"id":"quiz","t":"أسئلة ومعلومات","side":"big","shows":["millionaire","huroof","waznak","bank-info","seen-jeem","alabaqera-jameaat","sibaq","ten-ten","alabaqera-madaris","kalam-dahab","darbak","hazzar-fazzar","huroof-baraem","feud","aldeera","three-by-three","haqiqa","billionaire","rahhal","albab","waznak-libya","alabaqera-aelat","naam-sahih","alabaqera-juniors","weakest-link"],"face":"huroof"},
+{"id":"voice","t":"غناء ومواهب","side":"big","shows":["the-voice","arab-idol","got-talent","star-academy","the-voice-kids","superstar","alwadi","x-factor","dancing-stars"],"face":"the-voice"},
+{"id":"poetry","t":"شعر وإنشاد وقرآن","side":"big","shows":["shaer-almilyon","ameer-alshuara","munshid-sharjah","faris-quran"],"face":"shaer-almilyon"},
+{"id":"action","t":"تحديات وحركة","side":"big","shows":["alhosn","cash-splash","ard-bahr-jaw","telematch","ninja","biggest-loser"],"face":"alhosn"},
+{"id":"fawazeer","t":"الفوازير","side":"big","shows":["nelly","sherihan","fatouta","fawazeer-kids","fawazeer-ramadan","ammo-fouad","jedo-abdo","ammo-fouad-dalil","ammo-fouad-ajdad","munasabat","ammo-fouad-bilad","ammo-fouad-walad","thulathi"],"face":"nelly"},
+{"id":"prize","t":"حظ وجوائز","side":"big","shows":["deal","amrah","coupon"],"face":"deal"},
+{"id":"chef","t":"طبخ وتصميم وعلوم","side":"big","shows":["almukhtabar","stars-science","top-chef","reading-challenge","master-chef","project-runway"],"face":"almukhtabar"},
+{"id":"old","t":"مسابقات زمان","side":"big","shows":["alhosn","huroof","nelly","bank-info","seen-jeem","sherihan","fatouta","sibaq","fawazeer-ramadan","huroof-baraem"],"face":"bank-info"},
+{"id":"saudi","t":"من السعودية","side":"big","shows":["huroof","fawazeer-kids","sibaq","huroof-baraem","ninja"],"face":"fawazeer-kids"},
+{"id":"uae","t":"من الإمارات","side":"big","shows":["shaer-almilyon","waznak","ameer-alshuara","munshid-sharjah","reading-challenge"],"face":"waznak"},
+{"id":"egypt","t":"من مصر","side":"big","shows":["nelly","sherihan","fatouta","alabaqera-jameaat","alabaqera-madaris","almukhtabar","kalam-dahab","fawazeer-ramadan","ammo-fouad","jedo-abdo","ammo-fouad-dalil","ammo-fouad-ajdad","hazzar-fazzar","munasabat","ammo-fouad-bilad","ammo-fouad-walad","alabaqera-aelat","thulathi","alabaqera-juniors"],"face":"sherihan"},
+{"id":"lebanon","t":"من لبنان","side":"big","shows":["the-voice","arab-idol","star-academy","the-voice-kids","superstar","deal","alwadi","top-chef","biggest-loser","dancing-stars"],"face":"arab-idol"}
+]
