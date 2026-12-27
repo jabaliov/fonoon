@@ -11,7 +11,7 @@ const BASE = {
   paint: { ink: '#1C070E', deep: '#100307', pane: '#3A101D', pane2: '#57192C', edge: '#7A2C42', text: '#F8F1EA', mute: '#D3B4B3', dim: '#B58F92', soft: '#EBDAD5', brass: '#E8E07C' }, font: 'rakkas/files/rakkas-arabic-400-normal.woff2', serif: 'serif',
 };
 const epsOf = n => n === 1 ? 'حلقة واحدة' : n === 2 ? 'حلقتان' : n % 100 >= 3 && n % 100 <= 10 ? `${n} حلقات` : `${n} حلقة`;
-const look = (p, font, serif) => CSS.replace(/@font-face\{[^}]*\}@font-face\{[^}]*\}/, `@font-face{font-family:K;src:url(${font});font-weight:400;font-display:swap}@font-face{font-family:P;src:url(plex.woff2);font-display:swap}`)
+export const look = (p, font, serif) => CSS.replace(/@font-face\{[^}]*\}@font-face\{[^}]*\}/, `@font-face{font-family:K;src:url(${font});font-weight:400;font-display:swap}@font-face{font-family:P;src:url(plex.woff2);font-display:swap}`)
   .replaceAll('#0A1F26', p.ink).replaceAll('#071519', p.deep).replaceAll('#143640', p.pane).replaceAll('#1D4753', p.pane2).replaceAll('#2F5F6C', p.edge).replaceAll('#F1F4F0', p.text).replaceAll('#A9C0C2', p.mute).replaceAll('#8FA9AC', p.dim).replaceAll('#D5E0DF', p.soft).replaceAll('#E9B44C', p.brass).replace('h1,h2,.logo{font-family:K,P,sans-serif;font-weight:600', `h1,h2,.logo{font-family:K,P,${serif};font-weight:400`)
   + `.bill{margin:18px 0}.bill div{display:grid;grid-template-columns:4em 1fr;gap:12px;padding:3px 0}.bill dt{color:${p.mute}}.bill dd{margin:0}.names{display:flex;flex-wrap:wrap;gap:8px 22px}.names a{color:${p.soft}}`;
 export function buildStage(out, cfg, cat) {
