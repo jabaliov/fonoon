@@ -10,13 +10,13 @@ const BASE = {
   form: { tab1: 'مسرحية ناقصة', tab2: 'مسرحية ما تشتغل', miss: 'ناقصك مسرحية؟', missSay: 'الصق رابطها أو رابط القناة اللي فيها مسرحيات. نراجعها ونضيفها، وتوصل لكل الناس.', eg: 'مثلًا: مسرحيات عبد الحسين عبد الرضا', send: 'ارسل الرابط', where: 'اسم المسرحية', whereEg: 'مثلًا: سيف العرب', fresh: 'مسرحية جديدة', need: 'اكتب اسم المسرحية.' },
   paint: { ink: '#1C070E', deep: '#100307', pane: '#3A101D', pane2: '#57192C', edge: '#7A2C42', text: '#F8F1EA', mute: '#D3B4B3', dim: '#B58F92', soft: '#EBDAD5', brass: '#E8E07C' }, font: 'rakkas/files/rakkas-arabic-400-normal.woff2', serif: 'serif',
 };
-const partsOf = n => n === 2 ? 'جزءان' : n <= 10 ? `${n} أجزاء` : `${n} جزءًا`, epsOf = n => n === 1 ? 'حلقة واحدة' : n === 2 ? 'حلقتان' : n % 100 >= 3 && n % 100 <= 10 ? `${n} حلقات` : `${n} حلقة`;
+const epsOf = n => n === 1 ? 'حلقة واحدة' : n === 2 ? 'حلقتان' : n % 100 >= 3 && n % 100 <= 10 ? `${n} حلقات` : `${n} حلقة`;
 const look = (p, font, serif) => CSS.replace(/@font-face\{[^}]*\}@font-face\{[^}]*\}/, `@font-face{font-family:K;src:url(${font});font-weight:400;font-display:swap}@font-face{font-family:P;src:url(plex.woff2);font-display:swap}`)
   .replaceAll('#0A1F26', p.ink).replaceAll('#071519', p.deep).replaceAll('#143640', p.pane).replaceAll('#1D4753', p.pane2).replaceAll('#2F5F6C', p.edge).replaceAll('#F1F4F0', p.text).replaceAll('#A9C0C2', p.mute).replaceAll('#8FA9AC', p.dim).replaceAll('#D5E0DF', p.soft).replaceAll('#E9B44C', p.brass).replace('h1,h2,.logo{font-family:K,P,sans-serif;font-weight:600', `h1,h2,.logo{font-family:K,P,${serif};font-weight:400`)
   + `.bill{margin:18px 0}.bill div{display:grid;grid-template-columns:4em 1fr;gap:12px;padding:3px 0}.bill dt{color:${p.mute}}.bill dd{margin:0}.names{display:flex;flex-wrap:wrap;gap:8px 22px}.names a{color:${p.soft}}`;
 export function buildStage(out, cfg, cat) {
   const T = { ...BASE, ...cfg.pages, form: { ...BASE.form, ...cfg.pages?.form }, paint: { ...BASE.paint, ...cfg.pages?.paint } }, fontFile = `${T.font.split('/')[0]}.woff2`;
-  T.whole1 ??= T.whole; const plays = n => n === 1 ? T.n1 : n === 2 ? T.n2 : n % 100 >= 3 && n % 100 <= 10 ? `${n} ${T.few}` : `${n} ${T.many}`;
+  T.whole1 ??= T.whole; const W = cfg.words ?? {}, pn = W.partN ?? ['جزءان', 'أجزاء', 'جزءًا'], partsOf = n => n === 2 ? pn[0] : n <= 10 ? `${n} ${pn[1]}` : `${n} ${pn[2]}`, partName = s => s === 900 ? 'حلقات متفرقة' : s >= 1000 ? `سنة ${s}` : `${W.part ?? 'الجزء'} ${s}`; const plays = n => n === 1 ? T.n1 : n === 2 ? T.n2 : n % 100 >= 3 && n % 100 <= 10 ? `${n} ${T.few}` : `${n} ${T.many}`;
   const site = cfg.url, urls = [''], shows = cat.shows, stat = {};
   fs.mkdirSync(`${out}/page`, { recursive: true }); fs.writeFileSync(`${out}/page/page.css`, look(T.paint, fontFile, T.serif));
   fs.copyFileSync(`node_modules/@fontsource/${T.font}`, `${out}/page/${fontFile}`);
@@ -38,7 +38,7 @@ export function buildStage(out, cfg, cat) {
   const by = (s, j) => (s.crew ?? []).filter(c => c.job === j).map(c => c.name);
   // الشخصيات، والحلقات اللي لها أسماء
   const chars = cat.who ?? [], whoRow = (root, l) => `<ul class="cards">${l.map(w => `<li><a href="${root}who/${w.id}/"><img loading="lazy" src="${pic(w.pic)}" alt=""><b>${esc(w.name)}</b><small>${w.eps.length ? epsOf(w.eps.length) : `${w.clips.length} مقطع`}</small></a></li>`).join('')}</ul>`;
-  const titled = (root, s) => { const l = s.episodes.filter(e => e.s > 0 && e.t.ar), c = chars.filter(w => w.show === s.id); return `${c.length ? `<h2>ادخل على الشخصية مباشرة</h2>${whoRow(root, c)}` : ''}${l.length ? `<h2>الحلقات بأسمائها</h2><ul class="eps">${l.map(e => `<li><a href="${root}#/watch/${s.id}/${e.s}/${e.n}">${esc(e.t.ar)}</a> <small>الجزء ${e.s}، الحلقة ${e.n}</small></li>`).join('')}</ul>` : ''}`; };
+  const titled = (root, s) => { const l = s.episodes.filter(e => e.s > 0 && e.t.ar), c = chars.filter(w => w.show === s.id); return `${c.length ? `<h2>ادخل على الشخصية مباشرة</h2>${whoRow(root, c)}` : ''}${l.length ? `<h2>الحلقات بأسمائها</h2><ul class="eps">${l.map(e => `<li><a href="${root}#/watch/${s.id}/${e.s}/${e.n}">${esc(e.t.ar)}</a> <small>${partName(e.s)}${e.s === 900 ? '' : `، الحلقة ${e.n}`}</small></li>`).join('')}</ul>` : ''}`; };
   for (const s of shows) {
     const stars = (s.cast ?? []).map(c => c.actor), lead = stars.slice(0, 3).join(' و'), title = `${T.one} ${s.ar} ${T.whole1}${s.year ? ` (${s.year})` : ''} | ${cfg.name}`, text = `شاهد ${T.one} ${s.ar} ${T.whole1}${lead ? `، بطولة ${lead}` : ''}${by(s, 'إخراج')[0] ? `، إخراج ${by(s, 'إخراج')[0]}` : ''}. ${time(s)}، مجانًا وبدون تسجيل.`;
     const mates = new Set([...stars.slice(0, 6), ...by(s, 'إخراج')].flatMap(n => [...(folk.get(n)?.shows ?? [])])); mates.delete(s); const like = [...mates].sort((a, b) => (b.pop ?? 0) - (a.pop ?? 0)).slice(0, 12);

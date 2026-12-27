@@ -1,0 +1,9 @@
+@import "../../engine/src/stage.css";
+/* صالة الجلوس أيام زمان: زيتوني السبعينات، وضوء الشاشة الأزرق على الوجوه، وخط الرقعة من تترات المسلسلات */
+:root{--i:25,28,16;--d:14,16,8;--ink:#191C10;--deep:#0E1008;--pane:#2C3120;--pane2:#414930;--text:#F5F3E6;--mute:#C4C8AC;--dim:#A0A684;--brass:#8FD0F5;--brass2:#B5E1FA;--line:#c4c8ac59;--warn:#FFC48A;--kw:700;--kufi:'Aref Ruqaa','IBM Plex Sans Arabic',serif}
+h1,h2,.logo,.wall li a{letter-spacing:0}h1{line-height:1.6}h2{line-height:1.7}.logo{font-size:1.55em}.wall li a{line-height:1.7}
+/* التلفزيون يشتغل: خط ضوء يفتح مرة واحدة ويصير صورة */
+.stage .scene{animation:tube .75s cubic-bezier(.2,.8,.2,1)}@keyframes tube{0%{clip-path:inset(49.6% 0 49.6% 60%);filter:brightness(4)}35%{clip-path:inset(49.6% 0 49.6% 0);filter:brightness(4)}100%{clip-path:inset(0);filter:none}}
+@media (prefers-reduced-motion:reduce){.stage .scene{animation:none}}
+.stage:after,.hero:after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 50% 80% at 20% 45%,rgba(143,208,245,.1),rgba(143,208,245,0) 72%)}
+.star img,.face img{filter:saturate(.8) contrast(1.04)!important}

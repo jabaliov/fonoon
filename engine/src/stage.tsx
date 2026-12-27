@@ -32,7 +32,7 @@ const era = (y: number) => Math.floor(y / 10) * 10;
 /** أبواب الرئيسية: نجوم، ثم سنوات */
 export function Playbill({ shows, who = [] }: { shows: Show[]; who?: Who[] }) {
   const stars = useMemo(() => { const l = top(shows, 'تمثيل').filter(x => x.list.length > 3), fame = (x: { list: Show[] }) => x.list.reduce((a, s) => a + (s.classic ? 6 : 1), 0); return [...l.filter(x => faces[x.name]).sort((a, b) => fame(b) - fame(a)), ...l.filter(x => !faces[x.name])].slice(0, 16); }, [shows]), eras = [...new Set(shows.filter(s => s.year).map(s => era(s.year!)))].sort();
-  return <>{who.length > 3 && <Rail title={W.whoDoor} href="#/who">{who.slice(0, 14).map(w => <WhoCard key={w.id} w={w} of={shows.find(s => s.id === w.show)?.ar} />)}<a class="more" href="#/who"><b>الكل</b></a></Rail>}{stars.length > 3 && <Rail title="ادخل من باب النجم" href="#/voices">{stars.map(x => <Name key={x.name} {...x} />)}<a class="more" href="#/voices"><b>الكل</b></a></Rail>}
+  return <>{who.length > 3 && <Rail title={W.whoDoor} href="#/who">{who.slice(0, 14).map(w => <WhoCard key={w.id} w={w} of={shows.find(s => s.id === w.show)?.ar} />)}<a class="more" href="#/who"><b>الكل</b></a></Rail>}{stars.length > 3 && <Rail title={W.starDoor} href="#/voices">{stars.map(x => <Name key={x.name} {...x} />)}<a class="more" href="#/voices"><b>الكل</b></a></Rail>}
     {eras.length > 1 && <section class="eras"><h2><a href="#/years">أو ارجع لزمنها</a></h2><div data-row>{eras.map(d => <a key={d} href={`#/years?d=${d}`}>{d >= 2000 ? d : decade(d)}</a>)}</div></section>}</>;
 }
 /** سطر لكل مهنة، وكل اسم يفتح أعماله */

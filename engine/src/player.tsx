@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Episode, Show, Video } from './types';
 import { done, epKey, forget, get, leaveTo, me, save, settle, update } from './store';
-import { away, Back, epName, isFull, isReel, label, siblings, watch } from './ui';
+import { away, Back, epName, isFull, isReel, label, part, seasons, siblings, watch } from './ui';
 import { Icon, Still } from './paper';
 import { clock, LANGS } from './text';
 import { load } from './yt';
@@ -62,7 +62,7 @@ export function Player({ s, e, at }: { s: Show; e: Episode; at?: number }) {
   useEffect(() => { if (wait === null) return; if (wait <= 0) { alone++; hop(next); return; } const x = setTimeout(() => setWait(wait - 1), 1000); return () => clearTimeout(x); }, [wait]);
   const saveMark = (words: string) => { if (!words.trim()) return; update(m => ({ moments: [{ show: s.id, s: e.s, n: e.n, at: mark!, text: words.trim() }, ...m.moments] })); setMark(null); setText(''); setNote('انحفظت. تلقاها في البحث وفي مكتبتك'); yt.current?.playVideo?.(); };
   const resumeWide = () => { const playing = yt.current?.getPlayerState?.() === 1; toggle(); if (tv && !playing) setWide(true); };
-  const title = song ? `${e.of ? `${e.of}: ` : ''}${e.t.ar}` : `${label(s, e)}${!isFull(e) && e.t[v?.l ?? 'ar'] ? `: ${epName(s, e, v?.l)}` : ''}`, spot = aim ?? t;
+  const title = song ? `${e.of ? `${e.of}: ` : ''}${e.t.ar}` : `${__APP__.features.stage && !isReel(s.id) && !isFull(e) && seasons(s).length > 1 ? `${part(e.s)}، ` : ''}${label(s, e)}${!isFull(e) && e.t[v?.l ?? 'ar'] ? `: ${epName(s, e, v?.l)}` : ''}`, spot = aim ?? t;
   /** التلفاز: يوتيوب ياخذ الشاشة، ولما يرجع نحسب وين وصل */
   const send = () => { const x = v ?? here() ?? e.v[0], at = Math.floor(v ? now.current.t : start.current); leaveTo({ show: s.id, s: e.s, n: e.n, at, dur: Math.floor(d || x.d), lang: x.l, when: Date.now() }); window.FonoonTV!.openYouTube(x.id, at); };
   useEffect(() => { if (via) send(); if (!tv) return;
