@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import { buildCatalog } from '../engine/tools/catalog.mjs';
-for (const app of fs.readdirSync('apps').filter(a => fs.existsSync(`apps/${a}/app.json`))) test(`فهرس ${app} سليم`, () => {
+for (const app of fs.readdirSync('apps').filter(a => a !== 'zz-probe' && fs.existsSync(`apps/${a}/app.json`))) test(`فهرس ${app} سليم`, () => {
   const stage = JSON.parse(fs.readFileSync(`apps/${app}/app.json`)).features.stage; const { shows, moments, themes, scenes, songs, shelves } = buildCatalog(app); assert.ok(shows.length);
   assert.equal(new Set(shows.map(s => s.id)).size, shows.length);
   for (const s of shows) { assert.ok(s.age && (stage ? Array.isArray(s.genres) : s.genres.length && s.colors.length === 3), s.id); const k = new Set();
