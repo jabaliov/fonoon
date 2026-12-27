@@ -123,7 +123,7 @@ export function Search({ cat, shows, shelves, themes, scenes, songs: tunes, para
   const numbered = /\d/.test(norm(q)), tops = isTV() && r.shows.length > 0 && <Rail title={works(r.shows.length)}>{r.shows.slice(0, 30).map(s => <ShowCard key={s.id} s={s} />)}</Rail>;
   return <div class={`page ${isTV() ? 'seek' : ''}`}>{field}<div class="finds">
     {!norm(q) && <div class="tries" data-row>{['توم سوير 12', 'دراما الثمانينات', 'تتر النمر المقنع', 'مشاهد غرندايزر', 'مغامرات اليابان'].map(t => <button class="chip" key={t} onClick={() => type(t)}>{t}</button>)}</div>}
-    {used.length > 0 && <p class="about">فهمت: {used.join(' + ')}</p>}{nothing && <div class="empty"><p>ما لقينا «{q}». جرّب كلمة أقصر، أو تصفّح بالفلاتر.</p><div class="row" data-row><a class="btn" href="#/explore">استكشف</a>{!me()!.kids && <a class="btn" href="#/suggest">ارسل لنا قناته</a>}</div></div>}
+    {used.length > 0 && <p class="about">فهمت: {used.join(' + ')}</p>}{nothing && <div class="empty"><p>ما لقينا «{q}». جرّب كلمة أقصر، أو تصفّح بالفلاتر.</p><div class="row" data-row><a class="btn" href="#/explore">استكشف</a>{!me()!.kids && <a class="btn" href={ask()}>ارسل لنا قناته</a>}</div></div>}
     {doors.length > 0 && <div class="doors">{doors.map(x => <Door key={x.id} x={x} />)}</div>}
     {!numbered && tops}
     {r.moments.length > 0 && <Rail title="لحظات">{r.moments.map(m => <MomentCard key={m.show + m.n + m.at} m={m} shows={shows} />)}</Rail>}
@@ -144,14 +144,14 @@ export function Mine({ shows }: { shows: Show[] }) {
     {isTV() && !p.kids && <Outside />}
     <h2>المفضلة</h2>{favs.length ? <div class="grid">{favs.map(s => <ShowCard key={s.id} s={s} />)}</div> : <Empty href="#/explore" label="تصفّح الكرتون">افتح أي كرتون واضغط «أضف للمفضلة».</Empty>}
     <h2>لحظاتك</h2>{p.moments.length ? <div class="list">{p.moments.map(m => <div class="line" key={m.show + m.n + m.at} data-row><MomentCard m={m} shows={shows} /><button class="btn" onClick={() => update(x => ({ moments: x.moments.filter(y => y !== m) }))}>احذف</button></div>)}</div> : <p class="about">وأنت تشاهد، اضغط «احفظ اللحظة» واكتب وش صار. بعدها تلقاها بالبحث.</p>}
-    {!p.kids && get().own.length > 0 && <Share />}{!p.kids && <Pin />}<Latest shows={shows} />{!p.kids && <section class="latest"><h2>ناقصك كرتون؟</h2><p class="about">ارسل لنا القناة اللي فيها حلقاته، ونضيفه للكل.</p><a class="btn" href="#/suggest">ارسل قناة</a></section>}<footer class="credits"><p>برمجة <a href={__APP__.github} target="_blank" rel="noopener">{__APP__.developer}</a></p><p>{__APP__.name} {__APP__.version}. مشروع غير رسمي. الفيديوهات من مشغّل يوتيوب ومن قنواتها هناك. معلومات الأعمال من ويكيبيديا، برخصة CC BY-SA.</p><a href={__APP__.repo} target="_blank" rel="noopener">الكود على GitHub</a></footer></div>;
+    {!p.kids && get().own.length > 0 && <Share />}{!p.kids && <Pin />}<Latest shows={shows} />{!p.kids && <section class="latest"><h2>ناقصك كرتون؟</h2><p class="about">ارسل لنا القناة اللي فيها حلقاته، ونضيفه للكل.</p><a class="btn" href={ask()}>ارسل قناة</a></section>}<footer class="credits"><p>برمجة <a href={__APP__.github} target="_blank" rel="noopener">{__APP__.developer}</a></p><p>{__APP__.name} {__APP__.version}. مشروع غير رسمي. الفيديوهات من مشغّل يوتيوب ومن قنواتها هناك. معلومات الأعمال من ويكيبيديا، برخصة CC BY-SA.</p><a href={__APP__.repo} target="_blank" rel="noopener">الكود على GitHub</a></footer></div>;
 }
 function Pin() { const [v, setV] = useState(get().pin); return <section class="pin"><h2>رمز الوالدين</h2><p class="about">يُطلب للخروج من حساب الأطفال. اتركه فاضيًا لإلغائه.</p><input inputMode="numeric" maxLength={4} value={v} aria-label="رمز من أربعة أرقام" onInput={e => { const x = e.currentTarget.value.replace(/\D/g, ''); setV(x); if (x.length === 4 || !x) set({ pin: x }); }} />{v.length > 0 && v.length < 4 && <small>أربعة أرقام</small>}</section>; }
 export function leave() { const s = get(); if (me()?.kids && s.pin) { location.hash = '#/unlock'; return; } set({ current: null }); location.hash = '#/'; }
 export function Unlock() { const [v, setV] = useState(''), wrong = v.length === 4 && v !== get().pin, type = (x: string) => { setV(x); if (x === get().pin) { set({ current: null }); location.hash = '#/'; } }; return <div class="gate"><h1>رمز الوالدين</h1>{isTV() ? <Field digits secret max={4} value={v} on={type} hint="أربعة أرقام" /> : <input data-start class="code" inputMode="numeric" maxLength={4} value={v} aria-label="رمز الوالدين" onInput={e => type(e.currentTarget.value.replace(/\D/g, ''))} />}{wrong && <p role="alert">الرمز غير صحيح</p>}<a class="btn" href="#/">ارجع</a></div>; }
 
 /** روابط يوصل بها الناس من برا، فما نضيّعها بعد اختيار الحساب */
-const DIRECT = /^#\/(import|show|watch|suggest)\b/;
+const DIRECT = /^#\/(import|show|watch)\b/;
 export function Profiles({ pic }: { pic: string }) {
   const s = get(), [adding, setAdding] = useState(!s.profiles.length), [name, setName] = useState(isTV() && !s.profiles.length ? 'البيت' : ''), [face, setFace] = useState(s.profiles.length % 8), [kids, setKids] = useState(false);
   if (!adding) return <div class="gate"><Scene pic={pic} /><h1>مين يشاهد؟</h1><div class="faces" data-row>{s.profiles.map((p, i) => <button key={p.id} class="who-btn" {...(i ? {} : { 'data-start': true })} onClick={() => { set({ current: p.id }); if (!DIRECT.test(location.hash)) location.hash = '#/'; }}><Avatar p={p} /><b>{p.name}</b>{p.kids && <small>أطفال</small>}</button>)}
@@ -174,18 +174,12 @@ function Outside() {
   return <section class="latest first"><h2>عندك يوتيوب مدفوع؟</h2><p class="about">كل حلقة تفتح مباشرة في تطبيق يوتيوب بحسابك وبدون إعلانات. ارجع بزر الرجوع، ونحفظ لك وين وصلت تقريبًا.</p>
     <button class="btn switch" role="switch" aria-checked={on} onClick={() => set({ outside: !on })}><i />شغّل الحلقات في تطبيق يوتيوب<small>{on ? 'مفتوح' : 'مقفول'}</small></button></section>;
 }
-const YT = /^(https?:\/\/)?((www|m)\.)?(youtube\.com|youtu\.be)\/\S+$/i;
+/** التلفاز يعرض مربعًا للجوال، وغيره يروح لصفحة الإرسال مباشرة */
 export function Suggest() {
-  const [url, setUrl] = useState(''), [name, setName] = useState(''), [bad, setBad] = useState(''), [sent, setSent] = useState(false);
-  if (isTV()) return <div class="page ask"><div><h1>ناقصك كرتون؟</h1><p class="about">وجّه كاميرا جوالك على المربع، والصق رابط القناة أو القائمة اللي فيها الحلقات. نراجعها ونضيفها للكل، وتوصلك هنا بدون تحديث.</p><p class="about" dir="ltr">{__APP__.url?.replace('https://', '')}#/suggest</p><button class="btn main" data-start onClick={() => (window as any).fonoonBack()}>تمام</button></div><img src="./ask.svg" alt="رمز يفتح صفحة إرسال القنوات في الجوال" /></div>;
-  const go = (e: Event) => { e.preventDefault(); const x = url.trim(); if (!YT.test(x)) return setBad('هذا مو رابط يوتيوب. انسخ رابط القناة أو القائمة وجرّب.');
-    const q = new URLSearchParams({ template: 'channel.yml', title: `قناة: ${name.trim() || 'كرتون جديد'}`, link: x, shows: name.trim() }); window.open(`${__APP__.repo}/issues/new?${q}`, '_blank', 'noopener'); setSent(true); };
-  return <form class="page add" onSubmit={go}><h1>ناقصك كرتون؟</h1><p class="about">الصق رابط القناة أو القائمة اللي فيها الحلقات. نراجعها ونضيفها، وتوصل لكل من يستخدم {__APP__.name}.</p>
-    <label>رابط يوتيوب<input data-start dir="ltr" inputMode="url" value={url} placeholder="https://youtube.com/@..." onInput={e => { setUrl(e.currentTarget.value); setBad(''); }} /></label>
-    <label>وش فيها؟ اختياري<input value={name} maxLength={80} placeholder="مثلًا: حلقات سندباد كاملة" onInput={e => setName(e.currentTarget.value)} /></label>
-    {bad && <p class="note" role="alert">{bad}</p>}{sent && <p class="note" role="status">انفتحت صفحة GitHub ورابطك فيها. باقي تضغط Create هناك.</p>}
-    <div class="row"><button class="btn main" disabled={!url.trim()}>كمّل الإرسال</button><a class="btn" href="#/me">إلغاء</a></div><p class="about">الإرسال عن طريق GitHub، ويحتاج حسابًا مجانيًا هناك. ورسالتك تظهر للجميع، فلا تكتب فيها معلومات خاصة.</p></form>;
+  useEffect(() => { if (!isTV()) location.replace('./send/'); }, []); if (!isTV()) return null;
+  return <div class="page ask"><div><h1>ناقصك كرتون؟</h1><p class="about">وجّه كاميرا جوالك على المربع، والصق رابط القناة أو القائمة اللي فيها الحلقات. نراجعها ونضيفها للكل، وتوصلك هنا بدون تحديث.</p><p class="about" dir="ltr">{__APP__.url?.replace('https://', '')}send</p><button class="btn main" data-start onClick={() => (window as any).fonoonBack()}>تمام</button></div><img src="./ask.svg" alt="رمز يفتح صفحة إرسال القنوات في الجوال" /></div>;
 }
+const ask = () => isTV() ? '#/suggest' : './send/';
 export function Add() {
   const [name, setName] = useState(''), [url, setUrl] = useState(''), [small, setSmall] = useState(false), [busy, setBusy] = useState(false), [bad, setBad] = useState('');
   const go = async (e: Event) => {
@@ -193,7 +187,7 @@ export function Add() {
     setBusy(true); setBad('');
     try { const ids = list ? await readList(list) : [id!]; location.hash = `#/show/${addOwn(name.trim(), small, ids)}`; } catch { setBad('ما قدرنا نقرأ القائمة. تأكد إنها عامة ومو خاصة.'); setBusy(false); }
   };
-  return <form class="page add" onSubmit={go}><h1>أضف كرتونك</h1><p class="about">الصق رابط قائمة من يوتيوب، وتصير كرتون كامل عندك بحلقاته. ينحفظ على هذا الجهاز فقط. تبغاه يظهر للكل؟ <a href="#/suggest">ارسل لنا القناة</a>.</p>
+  return <form class="page add" onSubmit={go}><h1>أضف كرتونك</h1><p class="about">الصق رابط قائمة من يوتيوب، وتصير كرتون كامل عندك بحلقاته. ينحفظ على هذا الجهاز فقط. تبغاه يظهر للكل؟ <a href={ask()}>ارسل لنا القناة</a>.</p>
     <label>اسم الكرتون<input data-start value={name} maxLength={40} placeholder="مثلًا: مغامرات سندباد" onInput={e => setName(e.currentTarget.value)} /></label>
     <label>رابط القائمة أو الفيديو<input dir="ltr" inputMode="url" value={url} placeholder="https://youtube.com/playlist?list=..." onInput={e => { setUrl(e.currentTarget.value); setBad(''); }} /></label>
     <div class="row" data-row><button type="button" class="chip" aria-pressed={!small} onClick={() => setSmall(false)}>للكبار</button><button type="button" class="chip" aria-pressed={small} onClick={() => setSmall(true)}>للصغار</button></div>

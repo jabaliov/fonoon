@@ -1,5 +1,8 @@
 blank_issues_enabled: true
 contact_links:
-  - name: افتح فنون كرتون
-    url: https://jabaliov.github.io/fonoon/cartoon/
-    about: شاهد الآن من المتصفح
+  - name: ارسل قناة أو كرتونًا
+    url: https://jabaliov.github.io/fonoon/cartoon/send/
+    about: الصق رابط يوتيوب في النموذج العربي، ونضيفه للكل
+  - name: حلقة ما تشتغل أو معلومة غلط
+    url: https://jabaliov.github.io/fonoon/cartoon/send/#problem
+    about: قل لنا وين المشكلة ونصلحها
