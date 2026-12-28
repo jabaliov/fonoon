@@ -35,8 +35,8 @@ export const remember = (route: string) => { const h = (document.activeElement a
 export function restore(route: string) { const h = last.get(route); const e = h && [...document.querySelectorAll<HTMLElement>('main a')].find(x => x.getAttribute('href') === h); if (e) focus(e); else focusFirst(); }
 export function install(back: () => void) {
   // لما يرجع من يوتيوب أو من البحث الصوتي، النظام يرمي التحديد لأول الصفحة، فنرجّعه مكانه
-  let spot: Element | null = null; addEventListener('fonoonpause', () => { spot = document.activeElement; });
-  (window as any).fonoonWake = () => { dispatchEvent(new Event('fonoonwake')); if (spot?.isConnected) (spot as HTMLElement).focus({ preventScroll: true }); };
+  let spot: Element | null = null; addEventListener('fonoonpause', () => { const e = document.activeElement; if (e && e !== document.body) spot = e; });
+  (window as any).fonoonWake = () => { dispatchEvent(new Event('fonoonwake')); if (spot?.isConnected) focus(spot as HTMLElement); if (!document.activeElement || document.activeElement === document.body) focusFirst(); };
   addEventListener('keydown', ev => {
     const t = ev.target as HTMLElement, typing = t instanceof HTMLInputElement && t.type !== 'range';
     if (ev.key.startsWith('Arrow')) {

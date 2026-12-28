@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { isTV } from './tv';
+import { focusFirst } from './nav';
 import { phone } from './remote';
 /** تطبيقات العائلة: تنزيلها وتحديثها من داخل التطبيق، وصفحة التثبيت للضيوف، والكتابة من الجوال */
 export interface Kin { id: string; name: string; say: string; repo: string; file: string; pkg: string; ver: string; code: string; web: string; ink: string }
@@ -18,7 +19,7 @@ export function startFamily() {
   const f = () => ask(10 * 60e3).catch(() => {}); f(); setInterval(f, 30 * 60e3); addEventListener('fonoonwake', () => { ring(); f(); });
 }
 const get = (k: Kin) => { say.set(k.pkg, ['load', 0]); ring(); native()!.install!(k.repo, k.file, k.pkg); };
-const news = (k: Kin): string => { const [e, n] = say.get(k.pkg) ?? ['', 0]; return e === 'load' ? `نحمّله ${n}%` : e === 'allow' ? 'الشاشة تطلب السماح مرة وحدة. فعّله لهذا التطبيق، واضغط رجوع.' : e === 'ask' ? 'وافق على التثبيت إذا سألتك الشاشة.' : e === 'no' ? 'ما تثبّت. إذا سمحت توّك، اضغط مرة ثانية.' : e === 'fail' ? 'ما قدرنا نثبّته. تأكد من الإنترنت ومساحة الشاشة، وجرّب مرة ثانية.' : ''; };
+const news = (k: Kin): string => { const [e, n] = say.get(k.pkg) ?? ['', 0]; return e === 'load' ? `نحمّله ${n}%` : e === 'allow' ? 'الشاشة تطلب السماح مرة وحدة. فعّله لهذا التطبيق، واضغط رجوع.' : e === 'ask' ? 'وافق على التثبيت. وإذا طلع فحص Google، اضغط Scan app ثم Install.' : e === 'no' ? 'ما تثبّت. إذا سمحت توّك، اضغط مرة ثانية.' : e === 'fail' ? 'ما قدرنا نثبّته. تأكد من الإنترنت ومساحة الشاشة، وجرّب مرة ثانية.' : ''; };
 const busy = (k: Kin) => /^(load)$/.test(say.get(k.pkg)?.[0] ?? '');
 export function UpdateTab() { useKin(); const k = fresh(); return k ? <a class="fresh" href="#/update">فيه تحديث</a> : null; }
 function Card({ k, first }: { k: Kin; first?: boolean }) {
@@ -29,6 +30,8 @@ function Card({ k, first }: { k: Kin; first?: boolean }) {
 }
 export function Apps() {
   const l = useKin(), i = l.findIndex(k => k.id !== __APP__.slug), old = isTV() && !native()?.install;
+  // القائمة توصل بعد ما تنفتح الصفحة، فنوقف على أول تطبيق
+  useEffect(() => { if (l.length && isTV() && !document.activeElement?.closest('main')) focusFirst(); }, [!!l.length]);
   return <div class="page family"><h1>تطبيقات فنون</h1><p class="about">{old ? 'اكتب رقم التطبيق في Downloader. وإذا حدّثت هذا التطبيق، تثبّتها كلها من هنا بضغطة.' : isTV() ? 'كلها مجانية ومن نفس العائلة. ثبّت اللي يعجبك من هنا على طول.' : 'كلها مجانية ومن نفس العائلة.'}</p>
     <ul>{l.map((k, n) => <Card key={k.id} k={k} first={n === i} />)}</ul>{!l.length && <p role="status">نجيب القائمة</p>}</div>;
 }
