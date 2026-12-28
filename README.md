@@ -16,13 +16,16 @@
 
 <a href="https://jabaliov.github.io/fonoon/cartoon/"><img src="docs/screens.jpg" width="100%" alt="رابط واحد لكل شاشة: تلفاز وكمبيوتر وجوال، وبدون تسجيل"></a>
 
+<!--tv--><img src="docs/tv.jpg" width="100%" alt="كرتونك القديم على شاشتك الكبيرة. كله بالريموت وبسلاسة، وتبحث بالكتابة من جوالك، ويتحدث من داخل التطبيق">
+
 <p><a name="install"></a></p>
 
-<img src="docs/install.jpg" width="100%" alt="على تلفازك بثلاث خطوات: نزّل تطبيق Downloader، اكتب الرقم 7836170، وافق على التثبيت وشاهد">
+<img src="docs/install.jpg" width="100%" alt="على تلفازك بثلاث خطوات: نزّل تطبيق Downloader، واكتب الرقم 7836170 فيه، واضغط Install">
 
-<p align="center" dir="rtl"><br>لتلفزيونات وأجهزة Android TV وGoogle TV. تثبته مرة، والكرتون الجديد يوصلك لحاله.<br>
-<a href="https://jabaliov.github.io/fonoon/cartoon/tv/">الخطوات بالتفصيل، وباقي أنواع التلفزيونات</a><br>
-رقم Downloader: <code>7836170</code> &nbsp;&nbsp;أو <a href="https://github.com/jabaliov/fonoon/releases/latest/download/fonoon-cartoon.apk">حمّل ملف التطبيق</a><br><br></p>
+<p align="center" dir="rtl"><br>لشاشات وأجهزة Android TV و Google TV، مجانًا وبدون تسجيل.<br>
+رقم Downloader: <code>7836170</code> &nbsp;&nbsp;أو <a href="https://github.com/jabaliov/fonoon/releases/latest/download/fonoon-cartoon.apk">حمّل ملف التطبيق</a><br>
+تثبته مرة وحدة، والكرتون الجديد يوصلك لحاله.<br><br></p>
+<!--/tv-->
 
 <a href="https://jabaliov.github.io/fonoon/cartoon/send/"><img src="docs/ask.jpg" width="100%" alt="ناقصك كرتون؟ الصق رابط قناته، ونضيفه للكل"></a>
 
@@ -32,13 +35,50 @@
 <h2 align="center" dir="rtl">أرسلها للي كان يشاهد معك</h2>
 
 <p align="center" dir="rtl">أخوك اللي كان يزاحمك على الريموت، وبنت عمك اللي حافظة شارة ريمي.<br>صورة وحدة فيها الرابط والرقم والخطوات. حطها في قروب العائلة، واسألهم: وش أول كرتون بتشغلونه؟<br><br>
-<b><a href="https://wa.me/?text=%D8%AA%D8%AA%D8%B0%D9%83%D8%B1%D8%9F%20%D9%83%D8%B1%D8%AA%D9%88%D9%86%20%D8%B2%D9%85%D8%A7%D9%86%20%D8%B1%D8%AC%D8%B9%3A%20%D8%B3%D9%86%D8%AF%D8%A8%D8%A7%D8%AF%20%D9%88%D8%B1%D9%8A%D9%85%D9%8A%20%D9%88%D8%A7%D9%84%D9%83%D8%A7%D8%A8%D8%AA%D9%86%20%D9%85%D8%A7%D8%AC%D8%AF%D8%8C%20%D8%A8%D8%AD%D9%84%D9%82%D8%A7%D8%AA%D9%87%20%D9%88%D8%B4%D8%A7%D8%B1%D8%A7%D8%AA%D9%87%20%D9%88%D9%85%D8%AC%D8%A7%D9%86%D9%8B%D8%A7.%0A%D9%88%D8%B4%20%D8%A3%D9%88%D9%84%20%D9%83%D8%B1%D8%AA%D9%88%D9%86%20%D8%A8%D8%AA%D8%B4%D8%BA%D9%84%D9%87%D8%9F%0Ahttps%3A//jabaliov.github.io/fonoon/cartoon/">أرسل الرابط بالواتساب</a></b> &nbsp;&nbsp;&nbsp; <a href="https://jabaliov.github.io/fonoon/cartoon/poster.jpg">افتح الصورة واحفظها</a><br><br></p>
+<b><a href="https://wa.me/?text=%D8%AA%D8%AA%D8%B0%D9%83%D8%B1%D8%9F%20%D9%83%D8%B1%D8%AA%D9%88%D9%86%20%D8%B2%D9%85%D8%A7%D9%86%20%D8%B1%D8%AC%D8%B9%3A%20%D8%B3%D9%86%D8%AF%D8%A8%D8%A7%D8%AF%20%D9%88%D8%B1%D9%8A%D9%85%D9%8A%20%D9%88%D8%A7%D9%84%D9%83%D8%A7%D8%A8%D8%AA%D9%86%20%D9%85%D8%A7%D8%AC%D8%AF%D8%8C%20%D8%A8%D8%AD%D9%84%D9%82%D8%A7%D8%AA%D9%87%20%D9%88%D8%B4%D8%A7%D8%B1%D8%A7%D8%AA%D9%87%20%D9%88%D9%85%D8%AC%D8%A7%D9%86%D9%8B%D8%A7.%0A%D9%88%D8%B4%20%D8%A3%D9%88%D9%84%20%D9%83%D8%B1%D8%AA%D9%88%D9%86%20%D8%A8%D8%AA%D8%B4%D8%BA%D9%84%D9%87%D8%9F%0Ahttps%3A//jabaliov.github.io/fonoon/cartoon/%0A%D9%88%D8%B9%D9%84%D9%89%20%D8%A7%D9%84%D8%AA%D9%84%D9%81%D8%B2%D9%8A%D9%88%D9%86%3A%20%D8%A7%D9%83%D8%AA%D8%A8%207836170%20%D9%81%D9%8A%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20Downloader">أرسل الرابط بالواتساب</a></b> &nbsp;&nbsp;&nbsp; <a href="https://jabaliov.github.io/fonoon/cartoon/poster.jpg">افتح الصورة واحفظها</a><br><br></p>
 
 <p align="center"><a href="https://jabaliov.github.io/fonoon/cartoon/poster.jpg"><img src="apps/cartoon/public/poster.jpg" width="520" alt="تتذكر؟ فنون كرتون، كرتون زمان بحلقاته وشاراته على شاشة بيتك ومجانًا. على تلفازك بثلاث خطوات: نزّل تطبيق Downloader، اكتب الرقم 7836170، وافق على التثبيت وشاهد"></a></p>
 
-<p align="center" dir="rtl"><br>وللي يحب المسرح: <b><a href="https://github.com/jabaliov/fonoon-masrah">فنون مسرح</a></b>، المسرحيات العربية كاملة.<br>وللي يحب الأفلام: <b><a href="https://github.com/jabaliov/fonoon-cinema">فنون السينما</a></b>، الأفلام العربية الطويلة والقصيرة.<br>وللي يحب المسلسلات: <b><a href="https://github.com/jabaliov/fonoon-tv">فنون التلفزيون</a></b>، المسلسلات العربية بحلقاتها.<br>وللي يحب المسابقات: <b><a href="https://github.com/jabaliov/fonoon-contests">فنون المسابقات</a></b>، من سيربح المليون وإخوانه.<br>وللي يحب الطرب: <b><a href="https://github.com/jabaliov/fonoon-tarab">فنون الطرب</a></b>، الأغنية العربية بكل نسخها وحفلاتها.<br>كلها من نفس العائلة.<br><br>عجبك المشروع؟ اضغط ⭐ فوق، عشان يوصل لغيرك.<br><br></p>
+<!--family--><h2 align="center" dir="rtl">ثبّت واحد، والباقي من داخله</h2>
+
+<p align="center" dir="rtl">كل تطبيق فيه صفحة «تطبيقات فنون»: تثبّت منها أي واحد من العائلة وتحدّثه بضغطة، وما ترجع لـ Downloader. الشاشة تسألك توافق، وبس.</p>
+
+<div dir="rtl" align="center">
+
+| | التطبيق | وش فيه | رقمه في Downloader |
+|---|---|---|---|
+| <img src="https://jabaliov.github.io/fonoon/family/masrah.png" width="44" alt=""> | **[فنون مسرح](https://github.com/jabaliov/fonoon-masrah)** | المسرحيات العربية كاملة | `4068874` |
+| <img src="https://jabaliov.github.io/fonoon/family/cinema.png" width="44" alt=""> | **[فنون السينما](https://github.com/jabaliov/fonoon-cinema)** | الأفلام العربية، الطويلة والقصيرة | `9110759` |
+| <img src="https://jabaliov.github.io/fonoon/family/tv.png" width="44" alt=""> | **[فنون التلفزيون](https://github.com/jabaliov/fonoon-tv)** | المسلسلات العربية بمواسمها | `3941400` |
+| <img src="https://jabaliov.github.io/fonoon/family/contests.png" width="44" alt=""> | **[فنون المسابقات](https://github.com/jabaliov/fonoon-contests)** | من سيربح المليون وإخوانه | `6282712` |
+| <img src="https://jabaliov.github.io/fonoon/family/tarab.png" width="44" alt=""> | **[فنون الطرب](https://github.com/jabaliov/fonoon-tarab)** | الأغنية العربية بكل نسخها وحفلاتها | `8857707` |
+| <img src="https://jabaliov.github.io/fonoon/family/talqramiyat.png" width="44" alt=""> | **[تلقراميات](https://github.com/jabaliov/talqramiyat)** | قنواتك في تليقرام على الشاشة | `8373335` |
+
+</div><!--/family-->
+
+<!--star--><p align="center" dir="rtl"><br>عجبك المشروع؟ اضغط ⭐ فوق، عشان يوصل لغيرك.<br><br></p>
 
 <div dir="rtl">
+
+<!--faq--><details><summary dir="rtl"><b>خطوات التلفزيون بالتفصيل</b></summary>
+<ol dir="rtl">
+<li>من متجر Google Play في الشاشة، نزّل <a href="https://play.google.com/store/apps/details?id=com.esaba.downloader">Downloader by AFTVnews</a>.</li>
+<li>افتحه، واكتب <b>7836170</b> في خانة الرابط، واضغط Go.</li>
+<li>بعد التحميل اضغط Install. إذا طلبت الشاشة إذنًا، اسمح لـ Downloader وارجع اضغط Install.</li>
+<li>إذا طلع فحص Google، اضغط Scan app ثم Install. التطبيق ينزل من هنا وما هو في المتجر، فالشاشة تتأكد منه.</li>
+</ol></details>
+
+<details><summary dir="rtl"><b>وش يفرق على التلفزيون؟</b></summary>
+<ul dir="rtl">
+<li>اضغط السهم مطوّل، وينزل ويطلع بسلاسة لين ترفع إصبعك.</li>
+<li>امسح رمزًا بجوالك مرة وحدة، واكتب منه بدل الريموت.</li>
+<li>لوحة المفاتيح ما تطلع إلا إذا ضغطت أوكي على خانة الكتابة.</li>
+<li>من «مكتبتي» تشيّك على التحديث، وتحدّث المحتوى، وتثبّت باقي تطبيقات فنون.</li>
+<li>زارك أحد وأعجبه؟ اضغط «نزّله على شاشة ثانية»، وتطلع له الخطوات والرقم.</li>
+</ul></details>
+
+<details><summary dir="rtl"><b>يشتغل على شاشتي؟</b></summary>
+<p dir="rtl"><br>على شاشات وأجهزة Android TV و Google TV. ما يشتغل كتطبيق على Samsung و LG و Apple TV، لكن تقدر تفتح <a href="https://jabaliov.github.io/fonoon/cartoon/">الموقع</a> من الكمبيوتر أو الجوال.</p></details><!--/faq-->
 
 <details><summary dir="rtl"><b>كل المميزات</b></summary>
 <ul dir="rtl">
@@ -67,7 +107,7 @@
 <details><summary><b>English</b></summary>
 <br>
 
-**Fonoon Cartoon** is a free, open-source home for classic Arabic-dubbed cartoons and anime on YouTube: 250+ titles, 6,900+ episodes and 370+ opening songs, organised by season, genre, year and voice actor. It runs on Android TV, desktop and mobile, keeps your place in every episode, and needs no account. [Watch now](https://jabaliov.github.io/fonoon/cartoon/), or install on Android TV with the Downloader code `7836170`.
+**Fonoon Cartoon** is a free, open-source home for classic Arabic-dubbed cartoons and anime on YouTube: 250+ titles, 6,900+ episodes and 370+ opening songs, organised by season, genre, year and voice actor. It runs on Android TV, desktop and mobile, keeps your place in every episode, and needs no account. [Watch now](https://jabaliov.github.io/fonoon/cartoon/), or install on Android TV with the Downloader code `7836170`. On Android TV or Google TV, open the Downloader app and enter `7836170`.
 
 </details>
 
