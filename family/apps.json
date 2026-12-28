@@ -1,0 +1,9 @@
+{"v":1,"apps":[
+{"id":"cartoon","name":"فنون كرتون","say":"كرتون زمان بحلقاته وشاراته","repo":"fonoon","file":"fonoon-cartoon.apk","pkg":"io.github.jabaliov.fonoon.cartoon","ver":"1.3.0","code":"7836170","web":"https://jabaliov.github.io/fonoon/cartoon/","ink":"#0A1F26"},
+{"id":"masrah","name":"فنون مسرح","say":"المسرحيات العربية كاملة","repo":"fonoon-masrah","file":"fonoon-masrah.apk","pkg":"io.github.jabaliov.fonoon.masrah","ver":"1.3.0","code":"4068874","web":"https://jabaliov.github.io/fonoon/masrah/","ink":"#1C070E"},
+{"id":"cinema","name":"فنون السينما","say":"الأفلام العربية، الطويلة والقصيرة","repo":"fonoon-cinema","file":"fonoon-cinema.apk","pkg":"io.github.jabaliov.fonoon.cinema","ver":"1.3.0","code":"9110759","web":"https://jabaliov.github.io/fonoon/cinema/","ink":"#12162E"},
+{"id":"tv","name":"فنون التلفزيون","say":"المسلسلات العربية بمواسمها","repo":"fonoon-tv","file":"fonoon-tv.apk","pkg":"io.github.jabaliov.fonoon.tv","ver":"1.3.0","code":"3941400","web":"https://jabaliov.github.io/fonoon/tv/","ink":"#191C10"},
+{"id":"contests","name":"فنون المسابقات","say":"من سيربح المليون وإخوانه","repo":"fonoon-contests","file":"fonoon-contests.apk","pkg":"io.github.jabaliov.fonoon.contests","ver":"1.3.0","code":"6282712","web":"https://jabaliov.github.io/fonoon/contests/","ink":"#1E0F2B"},
+{"id":"tarab","name":"فنون الطرب","say":"الأغنية العربية بكل نسخها وحفلاتها","repo":"fonoon-tarab","file":"fonoon-tarab.apk","pkg":"io.github.jabaliov.fonoon.tarab","ver":"1.3.0","code":"8857707","web":"https://jabaliov.github.io/fonoon/tarab/","ink":"#211611"},
+{"id":"talqramiyat","name":"تلقراميات","say":"قنواتك في تليقرام على الشاشة","repo":"talqramiyat","file":"talqramiyat.apk","pkg":"io.github.jabaliov.talqramiyat","ver":"1.6.0","code":"8373335","web":"","ink":"#0B1B26"}
+]}

@@ -15,6 +15,11 @@ android {
         minSdk = 23; targetSdk = 34
         versionName = v; versionCode = v.split(".").fold(0) { a, p -> a * 100 + p.toInt() }
         resValue("string", "app_name", cfg["name"].toString())
+        val ink = (cfg["ink"] ?: "#0A1F26").toString()
+        resValue("color", "night", ink); buildConfigField("String", "INK", "\"$ink\"")
+        manifestPlaceholders["clear"] = (findProperty("inspect") != null).toString()
+        // للتجربة فقط: يسمح بفحص الواجهة من الكمبيوتر
+        buildConfigField("boolean", "INSPECT", (findProperty("inspect") != null).toString())
         val home = (findProperty("home") ?: "https://jabaliov.github.io/fonoon/$app/").toString()
         buildConfigField("String", "HOME", "\"$home\"")
         URI(home).let { manifestPlaceholders["linkHost"] = it.host; manifestPlaceholders["linkPath"] = it.path }

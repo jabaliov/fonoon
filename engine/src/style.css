@@ -67,3 +67,12 @@ input[type=range]{appearance:none;width:100%;height:8px;border-radius:9px;backgr
 @media (max-width:760px){.ontv{grid-template-columns:minmax(0,1fr)}.ontv .code{order:-1;text-align:center;font-size:15vw}}
 .sides .btn+.btn{margin-inline-start:0}
 @media (max-width:760px){.ontv .code{order:0}.sides .btn{margin-inline-start:0}}
+/* تطبيقات العائلة، والتثبيت، والكتابة من الجوال */
+.family ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:8px 48px;margin-top:28px}.family li{display:flex;align-items:center;gap:18px;padding:12px 0}.family li img{width:76px;height:76px;border-radius:16px;flex:none}.family li>div{flex:1;min-width:0}.family li b,.family li small{display:block}.family li .btn,.here{flex:none}.here{color:var(--mute);font-weight:600}
+.family ol{padding-inline-start:1.3em;margin-top:24px;max-width:34em}.family ol li{display:list-item;padding:6px 0}.family strong{display:block;font:600 2.6em/1.5 'IBM Plex Sans Arabic',sans-serif;letter-spacing:.06em;color:var(--brass);width:max-content}.family strong.long{font-size:1.25em;letter-spacing:0}
+.family.two{display:grid;grid-template-columns:1fr auto;gap:30px 70px;align-items:center}.side{width:290px;text-align:center}.side p{margin:14px 0}.qr{background:#fff;border-radius:12px;overflow:hidden;width:100%;aspect-ratio:1}.qr svg{display:block;width:100%;height:auto}.phone{display:flex;align-items:center;gap:28px;margin-top:26px}.phone .qr{width:290px;flex:none}.phone p{max-width:26em;color:var(--mute)}.phone b{display:block;color:var(--text);font-size:1.15em}.phone.small{margin:0 0 26px}.phone.small .qr{width:170px}.fresh{color:var(--brass);white-space:nowrap}
+@media(max-width:760px){.family.two{grid-template-columns:1fr}.side{margin:auto}}
+
+.pin input{-webkit-text-security:disc}
+.pinned{display:grid;grid-template-columns:auto auto;gap:18px 70px;align-content:center;justify-content:center;justify-items:start;text-align:start}.pinned h1,.pinned>p{grid-column:1/-1;margin:0}.pinned .field{grid-row:span 2;width:380px}.pinned .phone.small{margin:0;max-width:400px;align-self:end}.pinned>.row{align-self:end}
+.pinned .phone.small p{text-align:start}

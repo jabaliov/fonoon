@@ -1,6 +1,7 @@
+import { FamilyBox, PhoneBox } from './family';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Catalog, Episode, Shelf, Show, Who } from './types';
-import { addOwn, addPack, addProfile, makePack, readPack, done, flipOwn, get, hide, me, sideOf, recent, unhide, removeOwn, set, toggleFav, update } from './store';
+import { addOwn, addPack, addProfile, type Profile, makePack, readPack, done, flipOwn, get, hide, me, sideOf, recent, unhide, removeOwn, set, toggleFav, update } from './store';
 import type { Side } from './store';
 import { parse, readList } from './yt';
 import { FACETS, Filters, Facet, langs, matches, options, search } from './search';
@@ -88,7 +89,7 @@ export function All({ shows, params }: { shows: Show[]; params: URLSearchParams 
     <Chips shows={shows} f={f} go={n => { history.replaceState(null, '', query(n)); dispatchEvent(new HashChangeEvent('hashchange')); }} />
     {lost.map(([x, n]) => <p class="about" key={x.key}>{works(n)} ما ظهرت هنا، لأن معلومة «{x.label}» ناقصة عندنا.</p>)}
     {!STAGE && !any && first.size > 5 && <div class="facet letters" data-row><span>الحرف</span><div>{[...first].map(([l, id]) => <button class="chip" key={l} onClick={() => jump(document.querySelector(`.grid a[href="#/show/${id}"]`))}>{l}</button>)}</div></div>}
-    {STAGE && !isTV() ? <Long list={list} cls="grid">{s => <ShowCard key={s.id} s={s} />}</Long> : <div class="grid">{list.map(s => <ShowCard key={s.id} s={s} />)}</div>}</div>;
+    {STAGE ? <Long list={list} cls="grid">{s => <ShowCard key={s.id} s={s} />}</Long> : <div class="grid">{list.map(s => <ShowCard key={s.id} s={s} />)}</div>}</div>;
 }
 
 export function ShowPage({ s, shows, themes, scenes, songs, who = [] }: { s: Show; shows: Show[]; who?: Who[]; themes: Show; scenes: Show; songs: Show }) {
@@ -138,7 +139,7 @@ export function Search({ cat, shows, shelves, themes, scenes, songs: tunes, para
   const chars = norm(q).length > 1 ? (cat.who ?? []).filter(w => score(norm(q), norm(`${w.name} ${shows.find(s => s.id === w.show)?.ar ?? ''}`)) >= 2) : [];
   const numbered = /\d/.test(norm(q)), tops = isTV() && r.shows.length > 0 && <Rail title={works(r.shows.length)}>{r.shows.slice(0, 30).map(s => <ShowCard key={s.id} s={s} />)}</Rail>;
   return <div class={`page ${isTV() ? 'seek' : ''}`}>{field}<div class="finds">
-    {!norm(q) && <div class="tries" data-row>{W.tries.map(t => <button class="chip" key={t} onClick={() => type(t)}>{t}</button>)}</div>}
+    {!norm(q) && <>{isTV() && <PhoneBox small />}<div class="tries" data-row>{W.tries.map(t => <button class="chip" key={t} onClick={() => type(t)}>{t}</button>)}</div></>}
     {used.length > 0 && <p class="about">فهمت: {used.join(' + ')}</p>}{nothing && <div class="empty"><p>ما لقينا «{q}». جرّب كلمة أقصر، أو تصفّح بالفلاتر.</p><div class="row" data-row><a class="btn" href="#/explore">استكشف</a>{!me()!.kids && <a class="btn" href={ask()}>ارسل لنا قناته</a>}</div></div>}
     {chars.length > 0 && <Rail title="شخصيات">{chars.slice(0, 20).map(w => <WhoCard key={w.id} w={w} of={shows.find(s => s.id === w.show)?.ar} />)}</Rail>}
     {doors.length > 0 && <div class="doors">{doors.map(x => <Door key={x.id} x={x} />)}</div>}
@@ -161,18 +162,30 @@ export function Mine({ shows }: { shows: Show[] }) {
     {isTV() && !p.kids && <Outside />}
     <h2>المفضلة</h2>{favs.length ? <div class="grid">{favs.map(s => <ShowCard key={s.id} s={s} />)}</div> : <Empty href="#/explore" label={W.browse}>{W.noFavs}</Empty>}
     <h2>لحظاتك</h2>{p.moments.length ? <div class="list">{p.moments.map(m => <div class="line" key={m.show + m.n + m.at} data-row><MomentCard m={m} shows={shows} /><button class="btn" onClick={() => update(x => ({ moments: x.moments.filter(y => y !== m) }))}>احذف</button></div>)}</div> : <p class="about">وأنت تشاهد، اضغط «احفظ اللحظة» واكتب وش صار. بعدها تلقاها بالبحث.</p>}
-    {!p.kids && get().own.length > 0 && <Share />}{!p.kids && <Pin />}<Latest shows={shows} />{!p.kids && !isTV() && __APP__.downloader && <section class="latest"><h2>على تلفازك</h2><p class="about">خطوات التثبيت لأجهزة Android TV وGoogle TV.</p><a class="btn" href="./tv/">كيف أثبته؟</a></section>}{!p.kids && <section class="latest"><h2>{W.missing}</h2><p class="about">{W.missingSay}</p><a class="btn" href={ask()}>ارسل قناة</a></section>}<footer class="credits"><p>برمجة <a href={__APP__.github} target="_blank" rel="noopener">{__APP__.developer}</a></p><p>{__APP__.name} {__APP__.version}. مشروع غير رسمي. الفيديوهات من مشغّل يوتيوب ومن قنواتها هناك. معلومات الأعمال من ويكيبيديا، برخصة CC BY-SA.</p><a href={__APP__.repo} target="_blank" rel="noopener">الكود على GitHub</a></footer></div>;
+    {!p.kids && get().own.length > 0 && <Share />}{!p.kids && <Pin />}<Latest shows={shows} />{!p.kids && <FamilyBox />}{!p.kids && <section class="latest"><h2>{W.missing}</h2><p class="about">{W.missingSay}</p><a class="btn" href={ask()}>ارسل قناة</a></section>}<footer class="credits"><p>برمجة <a href={__APP__.github} target="_blank" rel="noopener">{__APP__.developer}</a></p><p>{__APP__.name} {__APP__.version}. مشروع غير رسمي. الفيديوهات من مشغّل يوتيوب ومن قنواتها هناك. معلومات الأعمال من ويكيبيديا، برخصة CC BY-SA.</p><a href={__APP__.repo} target="_blank" rel="noopener">الكود على GitHub</a></footer></div>;
 }
-function Pin() { const [v, setV] = useState(get().pin); return <section class="pin"><h2>رمز الوالدين</h2><p class="about">يُطلب للخروج من حساب الأطفال. اتركه فاضيًا لإلغائه.</p><input inputMode="numeric" maxLength={4} value={v} aria-label="رمز من أربعة أرقام" onInput={e => { const x = e.currentTarget.value.replace(/\D/g, ''); setV(x); if (x.length === 4 || !x) set({ pin: x }); }} />{v.length > 0 && v.length < 4 && <small>أربعة أرقام</small>}</section>; }
+function Pin() { const [v, setV] = useState(get().pin); return <section class="pin"><h2>رمز الوالدين</h2><p class="about">يُطلب لدخول حسابات الكبار إذا عندك حساب طفل، وللخروج من حساب الطفل. اتركه فاضيًا لإلغائه.</p><input inputMode="numeric" maxLength={4} value={v} aria-label="رمز من أربعة أرقام" onInput={e => { const x = e.currentTarget.value.replace(/\D/g, ''); setV(x); if (x.length === 4 || !x) set({ pin: x }); }} />{v.length > 0 && v.length < 4 && <small>أربعة أرقام</small>}</section>; }
+/** انكتب الرمز توّه، فما نسأله مرتين. ويرجع يُطلب لما يدخل طفل أو ينفتح التطبيق من جديد */
+let passed = false;
+const guarded = () => { const s = get(); return !!s.pin && !passed && s.profiles.some(p => p.kids); };
 export function leave() { const s = get(); if (me()?.kids && s.pin) { location.hash = '#/unlock'; return; } set({ current: null }); location.hash = '#/'; }
-export function Unlock() { const [v, setV] = useState(''), wrong = v.length === 4 && v !== get().pin, type = (x: string) => { setV(x); if (x === get().pin) { set({ current: null }); location.hash = '#/'; } }; return <div class="gate"><h1>رمز الوالدين</h1>{isTV() ? <Field digits secret max={4} value={v} on={type} hint="أربعة أرقام" /> : <input data-start class="code" inputMode="numeric" maxLength={4} value={v} aria-label="رمز الوالدين" onInput={e => type(e.currentTarget.value.replace(/\D/g, ''))} />}{wrong && <p role="alert">الرمز غير صحيح</p>}<a class="btn" href="#/">ارجع</a></div>; }
+export function Unlock({ then, back }: { then?: () => void; back?: () => void }) {
+  const [v, setV] = useState(''), [sum, setSum] = useState<[number, number] | null>(null), want = sum ? String(sum[0] * sum[1]) : get().pin, max = want.length, wrong = v.length === max && v !== want;
+  const type = (x: string) => { setV(x); if (x !== want) return; passed = true; if (sum) set({ pin: '' }); if (then) then(); else { set({ current: null }); location.hash = '#/'; } };
+  // نسي الرمز: سؤال يعرفه الكبير، وبعده يتلغى الرمز
+  const lost = () => { const r = (a: number, n: number) => a + Math.floor(Math.random() * n); setV(''); setSum([r(13, 7), r(6, 4)]); };
+  return <div class={`gate ${isTV() ? 'pinned' : ''}`}><h1>{sum ? <>كم {sum[0]} في {sum[1]}؟</> : 'رمز الوالدين'}</h1>{sum && <p>جاوب، ونلغي الرمز. وتقدر تحط غيره من «مكتبتي».</p>}{isTV() ? <Field key={max} digits secret={!sum} max={max} value={v} on={type} hint={sum ? 'الجواب' : 'أربعة أرقام'} /> : <input data-start class="code" inputMode="numeric" maxLength={max} value={v} aria-label={sum ? 'الجواب' : 'رمز الوالدين'} onInput={e => type(e.currentTarget.value.replace(/\D/g, ''))} />}{wrong && <p role="alert">{sum ? 'الجواب غير صحيح' : 'الرمز غير صحيح'}</p>}{isTV() && !sum && <PhoneBox small secret />}
+    <div class="row" data-row>{back ? <button class="btn" onClick={back}>ارجع</button> : <a class="btn" href="#/">ارجع</a>}{!sum && <button class="btn" onClick={lost}>نسيت الرمز</button>}</div></div>;
+}
 
 /** روابط يوصل بها الناس من برا، فما نضيّعها بعد اختيار الحساب */
 const DIRECT = /^#\/(import|show|watch)\b/;
 export function Profiles({ pic }: { pic: string }) {
   const s = get(), [adding, setAdding] = useState(!s.profiles.length), [name, setName] = useState(isTV() && !s.profiles.length ? 'البيت' : ''), [face, setFace] = useState(s.profiles.length % 8), [kids, setKids] = useState(false);
-  if (!adding) return <div class="gate"><Scene pic={pic} /><h1>مين يشاهد؟</h1><div class="faces" data-row>{s.profiles.map((p, i) => <button key={p.id} class="who-btn" {...(i ? {} : { 'data-start': true })} onClick={() => { set({ current: p.id }); if (!DIRECT.test(location.hash)) location.hash = '#/'; }}><Avatar p={p} /><b>{p.name}</b>{p.kids && <small>أطفال</small>}</button>)}
-    {s.profiles.length < 8 && <button class="who-btn" onClick={() => setAdding(true)}><span class="ava plus">+</span><b>حساب جديد</b></button>}</div></div>;
+  const [ask, setAsk] = useState<Profile | 'new' | null>(null), go = (p: Profile) => { if (p.kids) passed = false; set({ current: p.id }); if (!DIRECT.test(location.hash)) location.hash = '#/'; }, enter = (p: Profile) => p.kids || !guarded() ? go(p) : setAsk(p), fresh = () => guarded() ? setAsk('new') : setAdding(true);
+  if (ask) return <Unlock then={() => { const p = ask; setAsk(null); p === 'new' ? setAdding(true) : go(p); }} back={() => setAsk(null)} />;
+  if (!adding) return <div class="gate"><Scene pic={pic} /><h1>مين يشاهد؟</h1><div class="faces" data-row>{s.profiles.map((p, i) => <button key={p.id} class="who-btn" {...(i ? {} : { 'data-start': true })} onClick={() => enter(p)}><Avatar p={p} /><b>{p.name}</b>{p.kids && <small>أطفال</small>}</button>)}
+    {s.profiles.length < 8 && <button class="who-btn" onClick={fresh}><span class="ava plus">+</span><b>حساب جديد</b></button>}</div></div>;
   return <form class={`gate ${isTV() ? 'typed' : ''}`} onSubmit={e => { e.preventDefault(); if (name.trim()) { addProfile(name.trim(), face, kids); if (!DIRECT.test(location.hash)) location.hash = '#/'; } }}><Scene pic={pic} /><h1>{s.profiles.length ? 'حساب جديد' : __APP__.name}</h1><p>{s.profiles.length ? W.perks : W.welcome}</p>
     {isTV() ? <Field value={name} on={setName} max={14} hint="اسمك" /> : <input data-start value={name} maxLength={14} placeholder="اسمك" aria-label="اسمك" onInput={e => setName(e.currentTarget.value)} />}
     <div class="row" data-row><button type="button" class="chip" aria-pressed={!kids} onClick={() => setKids(false)}>حساب كبير</button><button type="button" class="chip" aria-pressed={kids} onClick={() => setKids(true)}>حساب طفل</button></div>
@@ -222,6 +235,6 @@ function Latest({ shows }: { shows: Show[] }) {
   const [say, setSay] = useState(''), [busy, setBusy] = useState(false), all = shows.filter(s => !s.own);
   useEffect(() => { if (justUpdated()) setSay('تم، هذي آخر نسخة.'); }, []);
   const go = () => { setBusy(true); setSay(''); latest().catch(() => { setBusy(false); setSay('ما قدرنا نحدّث. تأكد من الإنترنت وجرّب مرة ثانية.'); }); };
-  return <section class="latest"><h2>التحديث</h2><p class="about">عندك الآن {works(all.length)}{!STAGE && <> و{episodes(all.reduce((n, s) => n + s.episodes.length, 0))}</>}. حساباتك ومفضلتك تبقى مثل ما هي.</p><button class="btn" disabled={busy} onClick={go}>{busy ? 'نحدّث' : 'حدّث لآخر نسخة'}</button>{window.FonoonTV && window.FonoonTV.version() !== __APP__.version && <p class="about">فيه نسخة أحدث من تطبيق التلفاز ({__APP__.version}). افتح Downloader واكتب الرقم {__APP__.downloader}.</p>}<p role="status">{say}</p></section>;
+  return <section class="latest"><h2>تحديث المحتوى</h2><p class="about">عندك الآن {works(all.length)}{!STAGE && <> و{episodes(all.reduce((n, s) => n + s.episodes.length, 0))}</>}. حساباتك ومفضلتك تبقى مثل ما هي.</p><button class="btn" disabled={busy} onClick={go}>{busy ? 'نحدّث' : 'حدّث المحتوى'}</button><p role="status">{say}</p></section>;
 }
 function Share() { const [ok, setOk] = useState(''); return <section><h2>انقل إضافاتك لجهاز ثاني</h2><p class="about">انسخ الرابط وافتحه على الجهاز الثاني، ثم اضغط «أضفها كلها».</p><button class="btn" onClick={() => navigator.clipboard.writeText(`${location.origin}${location.pathname}#/import/${makePack(get().own)}`).then(() => setOk('انسخ'), () => setOk('ما قدرنا ننسخ من هذا الجهاز'))}>{ok === 'انسخ' ? 'انتسخ الرابط' : ok || 'انسخ الرابط'}</button></section>; }

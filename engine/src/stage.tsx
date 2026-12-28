@@ -54,7 +54,10 @@ const STEP = 96;
 /** قائمة طويلة نكبّرها عند الطلب */
 export function Long<T>({ list, children, cls }: { list: T[]; cls: string; children: (x: T, i: number) => any }) {
   const [n, setN] = useState(STEP); useEffect(() => setN(STEP), [list.length]);
-  return <><div class={cls}>{list.slice(0, n).map(children)}</div>{list.length > n && <div class="row end"><button class="btn" onClick={() => setN(n + STEP * 2)}>أظهر أكثر، باقي {list.length - n}</button></div>}</>;
+  
+  // بالريموت: القائمة تكمّل لحالها قبل ما توصل آخرها
+  const on = (e: FocusEvent) => { const b = e.currentTarget as HTMLElement; let x = e.target as HTMLElement | null; while (x && x.parentElement !== b) x = x.parentElement; if (x && list.length > n && b.children.length - [...b.children].indexOf(x) < 18) setN(n + STEP); };
+  return <><div class={cls} onFocusIn={isTV() ? on : undefined}>{list.slice(0, n).map(children)}</div>{list.length > n && <div class="row end"><button class="btn" onClick={() => setN(n + STEP * 2)}>أظهر أكثر، باقي {list.length - n}</button></div>}</>;
 }
 export function Stars({ shows, job }: { shows: Show[]; job: string }) {
   const all = useMemo(() => JOBS.map(([j, t]) => ({ j, t, list: top(shows, j) })).filter(x => x.list.length > 2), [shows]), cur = all.find(x => x.j === job) ?? all[0], [q, setQ] = useState('');

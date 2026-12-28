@@ -1,4 +1,7 @@
-import { useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
+import { FamilyBox, PhoneBox } from '../family';
+import { Field, isTV } from '../tv';
+import { justUpdated, latest } from '../latest';
 import { Icon, Still } from '../paper';
 import { clock, count, long } from '../text';
 import { album, Album, Artist, artist, big, C, concert, Concert, crew, isAI, KIND, Kind, len, look, main, nSongs, nVers, of, own, singers, song, Song, ver, Ver, vers, views, year } from './data';
@@ -132,19 +135,23 @@ export function AllSongs({ q }: { q: P }) {
 }
 export function Search({ q }: { q: P }) {
   const [t, type] = useState(q.get('q') ?? ''), r = useMemo(() => look(t), [t]), any = r.songs.length + r.artists.length + r.albums.length + r.concerts.length + r.people.length;
-  return <div class="page"><label class="search"><Icon i="search" /><input value={t} data-start="first" autofocus placeholder="أغنية، مطرب، ملحن، شاعر، حفلة، أو سنة" aria-label="البحث" onInput={e => { type(e.currentTarget.value); history.replaceState(null, '', `#/search?q=${encodeURIComponent(e.currentTarget.value)}`); }} /></label>
-    {!t.trim() ? <div class="tries">{(__APP__.words!.tries as string[]).map(x => <button class="chip" key={x} onClick={() => type(x)}>{x}</button>)}</div> : !any ? <div class="empty"><p>ما لقينا «{t}». جرّب كلمة أقل، أو اسم الملحن.</p></div> : <>
+  const put = (x: string) => { type(x); history.replaceState(null, '', `#/search?q=${encodeURIComponent(x)}`); }, tv = isTV();
+  return <div class={`page ${tv ? 'seek' : ''}`}>{tv ? <Field value={t} on={put} hint="أغنية أو مطرب أو ملحن" /> : <label class="search"><Icon i="search" /><input value={t} data-start="first" autofocus placeholder="أغنية، مطرب، ملحن، شاعر، حفلة، أو سنة" aria-label="البحث" onInput={e => put(e.currentTarget.value)} /></label>}<div class="finds">
+    {!t.trim() ? <>{tv && <PhoneBox small />}<div class="tries">{(__APP__.words!.tries as string[]).map(x => <button class="chip" key={x} onClick={() => put(x)}>{x}</button>)}</div></> : !any ? <div class="empty"><p>ما لقينا «{t}». جرّب كلمة أقل، أو اسم الملحن.</p></div> : <>
       {r.artists.length > 0 && <div class="people">{r.artists.map(a => <a class="person withpic" key={a.id} href={`#/artist/${a.id}`}><Face a={a} /><span><b>{a.t}</b><small>{nSongs(of(a.id).length)}</small></span></a>)}</div>}{r.people.length > 0 && <div class="tries">{r.people.map(([n, c]) => <a class="chip" key={n} href={by(n)}>{n} <small>{nSongs(c)}</small></a>)}</div>}
-      {r.songs.length > 0 && <Songs key={t} l={r.songs} who step={20} />}{r.concerts.length > 0 && <Rail t="حفلات">{r.concerts.map(c => <Gig key={c.id} c={c} who />)}</Rail>}{r.albums.length > 0 && <Rail t="ألبومات">{r.albums.map(a => <Tape key={a.id} a={a} who />)}</Rail>}</>}</div>;
+      {r.songs.length > 0 && <Songs key={t} l={r.songs} who step={20} />}{r.concerts.length > 0 && <Rail t="حفلات">{r.concerts.map(c => <Gig key={c.id} c={c} who />)}</Rail>}{r.albums.length > 0 && <Rail t="ألبومات">{r.albums.map(a => <Tape key={a.id} a={a} who />)}</Rail>}</>}</div></div>;
 }
+function Fresh() { const [n, say] = useState(''); useEffect(() => { if (justUpdated()) say('تم، هذي آخر نسخة.'); }, []); return <><h2>تحديث المحتوى</h2><p class="hint" role="status">{n || `عندك الآن ${nSongs(C.songs.length)}. مفضلتك وقوائمك تبقى مثل ما هي.`}</p><button class="btn" onClick={() => { say('نحدّث…'); latest().catch(() => say('ما قدرنا نحدّث. تأكد من الإنترنت وجرّب مرة ثانية.')); }}>حدّث المحتوى</button></>; }
 export function Mine() {
-  const st = get(), p = me(), f = p.favs.flatMap(x => song(x) ?? []), h = p.hist.flatMap(x => song(x.s) ?? []), [nm, name] = useState(''), [gone, drop] = useState('');
+  const st = get(), p = me(), f = p.favs.flatMap(x => song(x) ?? []), h = p.hist.flatMap(x => song(x.s) ?? []), [nm, name] = useState(''), [gone, drop] = useState(''), [who, person] = useState<string | null>(null);
   return <div class="page"><div class="head"><h1>مكتبتي</h1><PlayAll l={tracks(f)} t="شغّل المفضلة" /></div>
-    <Chips l={[...st.people.map(x => [x.id, x.name] as [string, string]), ['+', 'أضف شخصًا']]} on={st.cur} set={k => { if (k !== '+') return set({ cur: k }); const n = prompt('اسمه'); if (n?.trim()) addPerson(n.trim().slice(0, 24)); }} />
+    <Chips l={[...st.people.map(x => [x.id, x.name] as [string, string]), ['+', 'أضف شخصًا']]} on={st.cur} set={k => { if (k !== '+') return set({ cur: k }); person(''); }} />
+    {who !== null && <form class="tools" onSubmit={e => { e.preventDefault(); if (who.trim()) addPerson(who.trim()); person(null); }}><input value={who} maxLength={24} placeholder="اسمه" aria-label="اسم الشخص" ref={e => { if (e && document.activeElement?.tagName !== 'INPUT') e.focus(); }} onInput={e => person(e.currentTarget.value)} /><button class="btn">أضفه</button></form>}
     <h2>المفضلة</h2>{f.length ? <Songs l={f} who /> : <p class="hint">اضغط القلب جنب أي أغنية، وتلقاها هنا.</p>}
     <h2>قوائمي</h2>{p.lists.map(l => { const x = l.l.flatMap(i => song(i) ?? []); return <section key={l.id} class="mylist"><div class="head"><h2>{l.t} <small>{nSongs(x.length)}</small></h2><PlayAll l={tracks(x)} t="شغّلها" main={false} /><button class="drop" onClick={() => gone === l.id ? edit(p => ({ lists: p.lists.filter(y => y.id !== l.id) })) : drop(l.id)}>{gone === l.id ? 'متأكد؟ احذفها' : 'احذف القائمة'}</button></div><Songs l={x} who /></section>; })}<form class="tools" onSubmit={e => { e.preventDefault(); if (nm.trim()) { addList(nm.trim()); name(''); } }}><input value={nm} maxLength={40} placeholder="اسم قائمة جديدة" aria-label="اسم قائمة جديدة" onInput={e => name(e.currentTarget.value)} /><button class="btn" disabled={!nm.trim()}>سوّي قائمة</button></form>
     {h.length > 0 && <><h2>سمعتها قريبًا</h2><Songs l={h.slice(0, 40)} who step={12} /></>}
     <h2>خيارات</h2><button class="btn switch" role="switch" aria-checked={!st.noAI} onClick={() => set({ noAI: !st.noAI })}><i />نسخ الذكاء الاصطناعي <small>{st.noAI ? 'مخفية' : 'ظاهرة'}</small></button>
+    <Fresh /><FamilyBox />
     <div class="credits"><p>كل المقاطع تشتغل من يوتيوب مباشرة، وحقوقها لأصحابها. المعلومات من ويكيبيديا ويوتيوب.</p><p>طوّره <a href={__APP__.github} target="_blank" rel="noopener">{__APP__.developer}</a>. ناقصك مطرب أو لقيت غلطًا؟ <a href={`${__APP__.repo}/issues/new?title=${encodeURIComponent('فنون الطرب: ')}`} target="_blank" rel="noopener">اكتب لنا</a>.</p></div></div>;
 }
 /* ---------- اللي يشتغل الآن ---------- */
