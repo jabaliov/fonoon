@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Episode, Show, Video } from './types';
 import { done, epKey, forget, get, leaveTo, me, save, settle, update } from './store';
-import { away, Back, epName, isFull, isReel, label, part, seasons, siblings, watch } from './ui';
+import { away, Back, epName, hunt, isFull, isReel, label, part, seasons, siblings, watch } from './ui';
 import { Icon, Still } from './paper';
 import { clock, LANGS } from './text';
 import { load } from './yt';
 import { W } from './words';
 import { Field, isTV } from './tv';
+import { lostAfter, spans } from './gap';
 /** كم حلقة اشتغلت لحالها بدون ما يلمس الريموت */
 let alone = 0;
 addEventListener('keydown', () => { alone = 0; }, true);
@@ -25,7 +26,7 @@ export function Player({ s, e, at }: { s: Show; e: Episode; at?: number }) {
   const tv = isTV(), [peek, setPeek] = useState(false), [aim, setAim] = useState<number | null>(null), [wait, setWait] = useState<number | null>(null), go = useRef({ to: null as number | null, n: 0, timer: 0 }), hush = useRef(0);
   const glance = (ms: number) => { setPeek(true); clearTimeout(hush.current); hush.current = window.setTimeout(() => setPeek(false), ms); };
   const list = siblings(s, e), i = list.indexOf(e), next = list[i + 1], prev = list[i - 1], cur = useRef(v); cur.current = v;
-  const song = isReel(s.id); const keep = () => { if (song) return; const { t, d } = now.current; if (t > 5 && cur.current) save({ show: s.id, s: e.s, n: e.n, at: Math.floor(t), dur: Math.floor(d), lang: cur.current.l, when: Date.now() }); };
+  const song = isReel(s.id), lost = song || isFull(e) ? [] : lostAfter(s.gap, e, next); const keep = () => { if (song) return; const { t, d } = now.current; if (t > 5 && cur.current) save({ show: s.id, s: e.s, n: e.n, at: Math.floor(t), dur: Math.floor(d), lang: cur.current.l, when: Date.now() }); };
   const fail = () => {
     const bad = cur.current; if (!bad) return; tried.current.add(bad.id); start.current = now.current.t || start.current;
     const same = pick(bad.l), other = e.v.find(x => !x.x && !tried.current.has(x.id));
@@ -37,7 +38,7 @@ export function Player({ s, e, at }: { s: Show; e: Episode; at?: number }) {
     load().then(() => {
       if (dead || !box.current) return; const el = document.createElement('div'); box.current.replaceChildren(el);
       yt.current = new window.YT.Player(el, { videoId: v.id, width: '100%', height: '100%', playerVars: { autoplay: 1, start: Math.floor(start.current), rel: 0, playsinline: 1, hl: 'ar', origin: location.origin },
-        events: { onReady: (x: any) => x.target.playVideo(), onError: fail, onStateChange: (x: any) => { setOn(x.data === 1); window.FonoonTV?.awake?.(x.data === 1 || x.data === 3); if (x.data === 1) setEnded(false); if (x.data === 0) { now.current.t = now.current.d; keep(); if (song && next) { location.hash = watch(s, next); return; } setEnded(true); setWide(false); if (tv && next && !away(next) && alone < STAY) setWait(WAIT); } if (x.data === 2) keep(); } } });
+        events: { onReady: (x: any) => x.target.playVideo(), onError: fail, onStateChange: (x: any) => { setOn(x.data === 1); window.FonoonTV?.awake?.(x.data === 1 || x.data === 3); if (x.data === 1) setEnded(false); if (x.data === 0) { now.current.t = now.current.d; keep(); if (song && next) { location.hash = watch(s, next); return; } setEnded(true); setWide(false); if (tv && next && !lost.length && !away(next) && alone < STAY) setWait(WAIT); } if (x.data === 2) keep(); } } });
       timer = window.setInterval(() => { const y = yt.current; if (!y?.getCurrentTime) return; const a = y.getCurrentTime() || 0, b = y.getDuration() || v.d; now.current = { t: a, d: b }; setT(a); setD(b); if (++n % 15 === 0 && y.getPlayerState() === 1) keep(); }, 1000);
     }, () => setNote('ما قدرنا نوصل ليوتيوب. تأكد من الإنترنت.'));
     return () => { dead = true; clearInterval(timer); keep(); try { yt.current?.destroy(); } catch { /* المشغّل ما جهز */ } yt.current = null; };
@@ -76,7 +77,8 @@ export function Player({ s, e, at }: { s: Show; e: Episode; at?: number }) {
     <div class="desk"><div class="now"><Back /><div class="title"><h1><a href={`#/show/${s.id}`}>{s.ar}</a></h1><p>{title}</p></div>{v && <time dir="ltr">{clock(t)} / {clock(d)}</time>}</div>
       {v && <input type="range" dir="ltr" min={0} max={Math.max(1, Math.floor(d))} value={Math.floor(t)} aria-label={isFull(e) ? W.spot : 'مكانك في الحلقة'} aria-valuetext={clock(t)} style={{ '--p': d ? t / d : 0 }} onInput={x => { const n = Number(x.currentTarget.value); setT(n); yt.current?.seekTo?.(n, true); }} onKeyDown={k => { if (k.key === 'ArrowLeft' || k.key === 'ArrowRight') { k.preventDefault(); jump(k.key === 'ArrowLeft' ? -10 : 10); } }} />}
       {note && v && <p class="note" role="status">{note}</p>}
-      {mark === null ? <div class="tools" data-row>{ended && next && <a class="btn main" href={watch(s, next)}><Icon i="next" />{label(s, next)}{wait !== null ? `، بعد ${wait}` : ''}</a>}{ended && wait !== null && <button class="btn" onClick={() => setWait(null)}>لا تشغّلها</button>}
+      {lost.length > 0 && <p class="note gone" role="status">{lost.length > 1 ? 'بعدها ناقص: الحلقات' : 'بعدها ناقص: الحلقة'} {spans(lost).join(' و')}</p>}
+      {mark === null ? <div class="tools" data-row>{ended && lost.length > 0 && !p.kids && <a class="btn main" href={hunt(s, e.s, lost[0])} target="_blank" rel="noopener"><Icon i="search" />ابحث عن الحلقة {lost[0]}</a>}{ended && next && <a class={`btn ${lost.length ? '' : 'main'}`} href={watch(s, next)}><Icon i="next" />{lost.length ? 'تجاوز إلى ' : ''}{label(s, next)}{wait !== null ? `، بعد ${wait}` : ''}</a>}{ended && wait !== null && <button class="btn" onClick={() => setWait(null)}>لا تشغّلها</button>}
         {v && <><button class={`btn ${ended ? '' : 'main'}`} data-start onClick={resumeWide}><Icon i={on ? 'pause' : 'play'} />{on ? 'وقّف' : 'شغّل'}</button><button class="btn" onClick={() => setWide(true)}><Icon i="full" />ملء الشاشة</button>{d > 5400 && <><button class="btn" onClick={() => jump(-600)}>ارجع 10 دقائق</button><button class="btn" onClick={() => jump(600)}>قدّم 10 دقائق</button></>}</>}
         {prev && <a class="btn" href={watch(s, prev)}><Icon i="prev" />السابقة</a>}{next && !ended && <a class="btn" href={watch(s, next)}><Icon i="next" />التالية</a>}
         {v && !song && <button class="btn" onClick={() => { yt.current?.pauseVideo?.(); setMark(Math.floor(now.current.t)); }}><Icon i="flag" />احفظ اللحظة</button>}{v && <button class="btn" onClick={open}>يوتيوب</button>}</div>

@@ -7,7 +7,10 @@ export interface Show {
   genres: string[]; age: string; kids?: boolean; /** يناسب العائلة كلها، فيظهر في حساب الطفل ويبقى في قسم الكبار */ family?: boolean; /** فيلم قصير */ short?: boolean; classic?: boolean; about?: string; cast?: Cast[]; ref?: string; /** أهل العمل من غير الممثلين */ crew?: Credit[]; /** ترتيب الشهرة، الأعلى أول */ pop?: number; colors: [string, string, string]; episodes: Episode[]; own?: boolean; theme?: string;
   /** العمل كامل في مقطع واحد (أو جزأين)، جنب حلقاته */ full?: Episode[];
   /** مسلسل طويل: هنا أول حلقاته، وباقيها في eps/<id>.json */ more?: boolean; n?: number; /** عدد أجزائه */ parts?: number;
+  /** حالة الحلقات. غائبة إذا ترقيمه ما ينحسب */ gap?: Gap;
 }
+/** m: الناقص من كل جزء، w: أجزاء ما عندنا منها شي، ok: متأكدين من آخر حلقة في كل الأجزاء */
+export interface Gap { m?: [number, number[]][]; w?: number[]; ok?: 1 }
 /** شخصية معروفة من عمل، وحلقاتها ومقاطعها */
 export interface Who { id: string; name: string; show: string; by?: string; say?: string; /** لقطة تظهر فيها */ pic: string; eps: Clip[]; clips: Clip[] }
 export interface Moment { show: string; s: number; n: number; at: number; text: string }

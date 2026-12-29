@@ -1,26 +1,31 @@
 // صفحة الناقص: كل مسلسل ناقصه حلقات، ورقم كل حلقة رابط يبحث عنها في يوتيوب
 import { esc } from './pages.mjs';
 import { count, SCRIPT, STYLE } from './channels.mjs';
+import { searchUrl } from '../src/gap.ts';
+export { searchUrl };
 const upTo = (a, b) => Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i);
-/** totals: عدد حلقات الجزء إذا عرفناه، وإلا نحسب لين آخر رقم عندنا. from: أول جزء نحسب منه. parts: رقم الحلقة فيه واحد مهما كان الجزء. skip: ترقيمه من القناة وما ينبحث به */
-export function gapsOf(shows, { totals = {}, from = {}, parts = [], skip = [] } = {}) {
-  const out = [];
-  for (const s of shows) {
-    if (skip.includes(s.id)) continue;
-    const by = new Map(); for (const e of s.episodes) if (e.s > 0 && e.s < 900) { const k = parts.includes(s.id) ? 1 : e.s; by.set(k, (by.get(k) ?? new Set()).add(e.n)); }
-    if (!by.size) continue;
-    const last = Math.max(...by.keys()), seasons = []; let prev = 0, have = 0;
-    for (const n of upTo(from[s.id] ?? 1, last)) {
-      const g = by.get(n); if (!g) { seasons.push({ s: n, whole: true, miss: [] }); prev = 0; continue; }
-      const lo = Math.min(...g), hi = Math.max(...g), start = prev && g.size > 1 && lo === prev + 1 ? lo : 1, miss = upTo(start, Math.max(hi, totals[s.id]?.[n] ?? 0)).filter(x => !g.has(x)); // جزء يكمل ترقيم اللي قبله
-      prev = hi; have += g.size; if (miss.length) seasons.push({ s: n, miss });
-    }
-    if (seasons.length) out.push({ show: s, have, many: last > 1, seasons, eps: seasons.reduce((a, x) => a + x.miss.length, 0), whole: seasons.filter(x => x.whole).length });
+/** totals: عدد حلقات الجزء إذا عرفناه، وإلا نحسب لين آخر رقم عندنا. ends: آخر حلقة من عنوانها أو من ويكيبيديا. later: آخر جزء انعرض وهو بعد اللي عندنا. unsure: ما تأكدنا من نهايته. from: أول جزء نحسب منه. parts: رقم الحلقة فيه واحد مهما كان الجزء. skip: ترقيمه من القناة وما ينبحث به */
+function look(s, { totals = {}, ends = {}, from = {}, parts = [], skip = [], later = {}, unsure = [] } = {}) {
+  if (skip.includes(s.id)) return null;
+  const by = new Map(); for (const e of s.episodes) if (e.s > 0 && e.s < 900) { const k = parts.includes(s.id) ? 1 : e.s; by.set(k, (by.get(k) ?? new Set()).add(e.n)); }
+  if (!by.size) return null;
+  const last = Math.max(...by.keys(), later[s.id] ?? 0), seasons = []; let prev = 0, have = 0, sure = !unsure.includes(s.id);
+  for (const n of upTo(from[s.id] ?? 1, last)) {
+    const g = by.get(n); if (!g) { seasons.push({ s: n, whole: true, miss: [] }); prev = 0; continue; }
+    const lo = Math.min(...g), hi = Math.max(...g), known = Math.max(totals[s.id]?.[n] ?? 0, ends[s.id]?.[n] ?? 0), start = prev && g.size > 1 && lo === prev + 1 ? lo : 1, miss = upTo(start, Math.max(hi, known)).filter(x => !g.has(x)); // جزء يكمل ترقيم اللي قبله
+    if (known < hi && hi !== 30) sure = false; // ثلاثين هي طول الموسم المعتاد
+    prev = hi; have += g.size; if (miss.length) seasons.push({ s: n, miss });
   }
-  return out.sort((a, b) => a.whole - b.whole || a.eps - b.eps || (b.show.pop ?? 0) - (a.show.pop ?? 0));
+  return { show: s, have, many: last > 1, sure, seasons, eps: seasons.reduce((a, x) => a + x.miss.length, 0), whole: seasons.filter(x => x.whole).length };
 }
-const word = t => t.trim().replace(/[%&+#"<>]/g, encodeURIComponent).replace(/\s+/g, '+');
-export const searchUrl = (name, s, n) => `https://www.youtube.com/results?search_query=${word(['مسلسل', name, s && `الجزء ${s}`, n && `الحلقة ${n}`].filter(Boolean).join(' '))}`;
+export const gapsOf = (shows, cfg) => shows.map(s => look(s, cfg)).filter(r => r?.seasons.length).sort((a, b) => a.whole - b.whole || a.eps - b.eps || (b.show.pop ?? 0) - (a.show.pop ?? 0));
+/** حالة العمل كما تقرأها الواجهة، والحلقة الناقصة في الجزء اللي قبلها منه */
+export function gapOf(s, cfg) {
+  const r = look(s, cfg); if (!r) return undefined;
+  const m = new Map(), w = r.seasons.filter(x => x.whole).map(x => x.s), one = cfg?.parts?.includes(s.id), line = one && s.episodes.filter(e => e.s > 0 && e.s < 900).sort((a, b) => a.n - b.n);
+  for (const x of r.seasons) for (const n of x.miss) { const k = one ? (line.findLast(e => e.n < n) ?? line[0]).s : x.s; m.set(k, [...(m.get(k) ?? []), n]); }
+  return { ...(m.size && { m: [...m] }), ...(w.length && { w }), ...(r.sure && { ok: 1 }) };
+}
 const CSS = `<style>.nums{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0 0 20px;padding:0}.nums a{display:grid;place-items:center;min-width:48px;min-height:48px;padding:0 12px;border:2px solid var(--e);border-radius:8px;text-decoration:none;font-variant-numeric:tabular-nums}.nums a:hover,.nums a:focus-visible{border-color:var(--b)}.nums a:visited{color:var(--m);border-style:dashed}.chs h2{font-size:1.15rem;margin:0 0 10px}</style>`;
 export function gapsBody(list, T, paint, partName) {
   const eps = n => count(n, 'حلقة واحدة', 'حلقتان', 'حلقات', 'حلقة'), whole = n => count(n, 'جزء كامل', 'جزءان كاملان', 'أجزاء كاملة', 'جزءًا كاملًا'), lack = r => [r.eps && eps(r.eps), r.whole && whole(r.whole)].filter(Boolean).join(' و'), sum = k => list.reduce((a, r) => a + r[k], 0);

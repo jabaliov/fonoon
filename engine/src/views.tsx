@@ -6,7 +6,8 @@ import type { Side } from './store';
 import { parse, readList } from './yt';
 import { FACETS, Filters, Facet, langs, matches, options, search } from './search';
 import { Avatar, Face, Icon, Scene } from './paper';
-import { away, cover, Door, Empty, fill, More, EpisodeCard, meta, part, PlayLink, Rail, find, FullLink, label, only, resume, scenesOf, seasons, ShowCard, ThemeCard, watch, WhoCard, works } from './ui';
+import { away, cover, Door, Empty, fill, More, EpisodeCard, meta, part, PlayLink, Rail, find, FullLink, label, only, resume, scenesOf, seasons, ShowCard, ThemeCard, watch, WhoCard, works, hunt, LostCard, State } from './ui';
+import { lostIn } from './gap';
 import { fetchAll } from './load';
 import type { Full } from './ui';
 import { jump } from './nav';
@@ -16,6 +17,7 @@ import { STAGE, W } from './words';
 import { Playbill, Credits, Like, Long } from './stage';
 import { clock, episodes, LANGS, norm, score } from './text';
 
+const num = (e: Episode | number) => typeof e === 'number' ? e : e.n;
 const rank = (s: Show) => s.own ? 0 : s.classic ? 1 : 2;
 const query = (f: Filters) => { const p = new URLSearchParams(Object.entries(f).filter(x => x[1]) as [string, string][]); return `#/all?${p}`; };
 
@@ -96,17 +98,19 @@ export function ShowPage({ s, shows, themes, scenes, songs, who = [] }: { s: Sho
   const tunes = [...themes.episodes, ...songs.episodes].filter(e => e.show === s.id);
   const clips = scenesOf(scenes, s);
   const p = me()!, [lang, setLang] = useState(langs(s).includes(p.lang) ? p.lang : langs(s)[0]), [sure, setSure] = useState(false);
-  const fav = p.favs.includes(s.id), list = s.episodes.filter(e => e.v.some(v => v.l === lang)), parts = seasons({ ...s, episodes: list }), song = themes.episodes.find(e => e.v[0].id === s.theme);
+  const fav = p.favs.includes(s.id), list = s.episodes.filter(e => e.v.some(v => v.l === lang)), parts = seasons({ ...s, episodes: list }), song = themes.episodes.find(e => e.v[0].id === s.theme), all = s.gap?.w ? [...parts, ...s.gap.w].sort((a, b) => a - b) : parts, many = all.length > 1;
   const fact = (k: Facet, v?: string) => v && <a href={query({ [k]: v })}>{v}</a>;
   const go = (x: number) => { const h = document.getElementById(`part-${x}`); h?.scrollIntoView({ block: 'start' }); h?.nextElementSibling?.querySelector('a')?.focus({ preventScroll: true }); };
   return <><section class="hero"><Scene pic={cover(s)} /><div class="say"><h1>{s.ar}</h1>{s.en && <p class="latin" dir="ltr">{s.en}</p>}
       <div class="facts" data-row>{s.year && <span>{s.year}</span>}{!s.own && s.genres.map(g => fact('genre', g))}{s.country?.split('، ').map(c => fact('country', c))}{!STAGE && fact('studio', s.studio)}{!STAGE && fact('age', s.age)}</div>
+      <State s={s} />
       {s.about && <p class="about">{s.about}{s.ref && <> <a href={s.ref} target="_blank" rel="noopener">المصدر: ويكيبيديا</a></>}</p>}
       {STAGE && <Credits s={s} />}
-      <div class="row" data-row><PlayLink s={s} start />{s.full?.map(e => <FullLink key={e.n} s={s} e={e} />)}{song && <a class="btn" href={watch(themes, song)}><Icon i="note" />التتر</a>}<button class="btn" aria-pressed={fav} onClick={() => toggleFav(s.id)}><Icon i="heart" />{fav ? 'في مفضلتك' : 'أضف للمفضلة'}</button>{!s.own && !isTV() && <Send s={s} />}</div></div></section>
+      <div class="row" data-row><PlayLink s={s} start />{(s.gap?.m || s.gap?.w) && <button class="btn" onClick={() => jump(document.querySelector('.ep.lost,.btn.lost'))}><Icon i="hole" />شوف الناقص</button>}{s.full?.map(e => <FullLink key={e.n} s={s} e={e} />)}{song && <a class="btn" href={watch(themes, song)}><Icon i="note" />التتر</a>}<button class="btn" aria-pressed={fav} onClick={() => toggleFav(s.id)}><Icon i="heart" />{fav ? 'في مفضلتك' : 'أضف للمفضلة'}</button>{!s.own && !isTV() && <Send s={s} />}</div></div></section>
     <div class="lift page">{list.some(away) && <p class="about">{list.every(away) ? only(s) ? 'فيديوهات هذا العمل' : `حلقات ${W.thisOne}` : `${episodes(list.filter(away).length)} من ${W.thisOne}`} تنفتح في يوتيوب، لأن صاحبها ما يسمح بتشغيلها خارجه. ونحفظ لك وين وصلت.</p>}{who.length > 0 && <Rail title="ادخل على الشخصية مباشرة">{who.map(w => <WhoCard key={w.id} w={w} />)}</Rail>}<div class="picks">{langs(s).length > 1 && <div class="facet" data-row><span>الدبلجة</span><div>{langs(s).map(l => <button class="chip" key={l} aria-pressed={l === lang} onClick={() => { setLang(l); update(() => ({ lang: l })); }}>{LANGS[l] ?? l}</button>)}</div></div>}
-        {parts.length > 1 && <div class="facet" data-row><span>{W.parts}</span><div>{parts.map(x => <button class="chip" key={x} onClick={() => go(x)}>{part(x)}</button>)}</div></div>}</div>
-      {!(STAGE && s.episodes.length === 1) && parts.map(x => { const eps = list.filter(e => e.s === x); return <section key={x}><h2 id={`part-${x}`}>{only(s) ? W.whole : <>{parts.length > 1 ? `${part(x)}، ` : ''}{episodes(eps.length)}</>}</h2>{eps.length > 60 && <div class="facet" data-row><span>اقفز إلى</span><div>{Array.from({ length: Math.ceil(eps.length / 50) }, (_, i) => eps.slice(i * 50, i * 50 + 50)).map(g => <button class="chip" key={g[0].n} onClick={() => jump(document.querySelector(`.grid a[href="${watch(s, g[0])}"]`))}>{g[0].n} إلى {g[g.length - 1].n}</button>)}</div></div>}<div class="grid">{eps.map(e => <EpisodeCard key={`${e.s}/${e.n}`} s={s} e={e} lang={lang} />)}</div></section>; })}
+        {many && <div class="facet" data-row><span>{W.parts}</span><div>{all.map(x => <button class="chip" key={x} onClick={() => go(x)}>{part(x)}{s.gap?.w?.includes(x) ? <small>غير موجود</small> : lostIn(s.gap, x).length > 0 && <small>ناقص {lostIn(s.gap, x).length}</small>}</button>)}</div></div>}</div>
+      {!(STAGE && s.episodes.length === 1) && all.map(x => { const eps = list.filter(e => e.s === x), lost = lostIn(s.gap, x); if (!eps.length) return <section key={x}><h2 id={`part-${x}`}>{part(x)}، غير موجود</h2>{!p.kids && <a class="btn lost" href={hunt(s, x)} target="_blank" rel="noopener"><Icon i="search" />ابحث عنه في يوتيوب</a>}</section>;
+        return <section key={x}><h2 id={`part-${x}`}>{only(s) ? W.whole : <>{many ? `${part(x)}، ` : ''}{episodes(eps.length)}{lost.length > 0 && <small>ناقص {episodes(lost.length)}</small>}</>}</h2>{eps.length > 60 && <div class="facet" data-row><span>اقفز إلى</span><div>{Array.from({ length: Math.ceil(eps.length / 50) }, (_, i) => eps.slice(i * 50, i * 50 + 50)).map(g => <button class="chip" key={g[0].n} onClick={() => jump(document.querySelector(`.grid a[href="${watch(s, g[0])}"]`))}>{g[0].n} إلى {g[g.length - 1].n}</button>)}</div></div>}<div class="grid">{lost.length ? [...eps, ...lost].sort((a, b) => num(a) - num(b)).map(e => typeof e === 'number' ? <LostCard key={`${x}-${e}`} s={s} x={x} n={e} /> : <EpisodeCard key={`${e.s}/${e.n}`} s={s} e={e} lang={lang} />) : eps.map(e => <EpisodeCard key={`${e.s}/${e.n}`} s={s} e={e} lang={lang} />)}</div></section>; })}
       {(tunes.length > 1 || tunes.some(e => e.reel === 'songs')) && <Rail title="تتراته وأغانيه">{tunes.map(e => <ThemeCard key={`${e.reel}${e.n}`} e={e} />)}</Rail>}
       {clips.length > 0 && <Rail title="مشاهد">{clips.map(e => <ThemeCard key={e.n} e={e} />)}</Rail>}
       {!!s.cast?.length && <><h2>{W.cast}{s.dubStudio ? `، ${s.dubStudio}` : ''}</h2><div class="people">{s.cast.map(c => <Person key={c.role + c.actor} name={c.actor} note={c.role} />)}</div></>}{STAGE && <Like s={s} shows={shows} />}

@@ -4,6 +4,7 @@ import { clock, count, episodes, long } from './text';
 import { done, epKey, me } from './store';
 import { langs } from './search';
 import { STAGE, W } from './words';
+import { lostIn, searchUrl, state } from './gap';
 export const works = (n: number) => { const [one, two, few, many, hundred] = W.works, r = n % 100; return n === 1 ? one : n === 2 ? two : `${n} ${r >= 3 && r <= 10 ? few : r > 10 ? many : hundred}`; };
 export const video = (e: Episode, lang: string) => e.v.find(v => v.l === lang) ?? e.v.find(v => v.l === 'ar') ?? e.v[0];
 export const watch = (s: Show, e: Episode, extra = '') => `#/watch/${s.id}/${e.s}/${e.n}${extra}`;
@@ -44,7 +45,7 @@ export const More = ({ href, n }: { href: string; n: number }) => <a class="more
 export const Empty = ({ children, href, label }: { children: any; href: string; label: string }) => <div class="empty"><p>{children}</p><a class="btn" href={href}>{label}</a></div>;
 /** زر العمل كاملًا، ويكمّل من نفس الدقيقة */
 export const FullLink = ({ s, e, main, start }: { s: Show; e: Episode; main?: boolean; start?: boolean }) => { const p = me()?.seen[epKey(s.id, e.s, e.n)], on = p && !done(p); return <a class={`btn ${main ? 'main' : ''}`} href={watch(s, e)} {...(start ? { 'data-start': true } : {})}><Icon i="play" />{on ? `كمّل ${label(s, e)} من ${clock(p.at)}` : `شاهد ${label(s, e)}`}</a>; };
-export const PlayLink = ({ s, start }: { s: Show; start?: boolean }) => { if (only(s)) return <>{s.episodes.map((e, i) => <FullLink key={e.n} s={s} e={e} main={!i} start={start && !i} />)}</>; const e = resume(s, true), fresh = !Object.values(me()?.seen ?? {}).some(p => p.show === s.id && p.s > 0); return <a class="btn main" href={watch(s, e)} {...(start ? { 'data-start': true } : {})}><Icon i="play" />{fresh ? 'ابدأ المشاهدة' : `كمّل ${seasons(s).length > 1 ? `${part(e.s)}، ` : ''}الحلقة ${e.n}`}</a>; };
+export const PlayLink = ({ s, start }: { s: Show; start?: boolean }) => { if (only(s)) return <>{s.episodes.map((e, i) => <FullLink key={e.n} s={s} e={e} main={!i} start={start && !i} />)}</>; const e = resume(s, true), fresh = !Object.values(me()?.seen ?? {}).some(p => p.show === s.id && p.s > 0); return <a class="btn main" href={watch(s, e)} {...(start ? { 'data-start': true } : {})}><Icon i="play" />{fresh ? lostIn(s.gap, e.s).includes(1) ? `ابدأ من الحلقة ${e.n}` : 'ابدأ المشاهدة' : `كمّل ${seasons(s).length > 1 ? `${part(e.s)}، ` : ''}الحلقة ${e.n}`}</a>; };
 
 export const Back = () => <button class="btn back" onClick={() => (window as any).fonoonBack()}><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" /></svg>رجوع</button>;
 /** كل التترات كعمل واحد، فيشتغل عليها نفس المشغّل والتنقل */
@@ -60,3 +61,15 @@ export const WhoCard = ({ w, of }: { w: Who; of?: string }) => <a class="door st
 /** مشاهد عمل معيّن، وتشمل الأعمال اللي أضافها المستخدم بنفس الاسم */
 export const scenesOf = (scenes: Show, s: Show) => scenes.episodes.filter(e => e.show === s.id || (s.own && e.of && s.ar.startsWith(e.of)));
 export const ThemeCard = ({ e }: { e: Episode }) => <a class="ep" href={`#/watch/${e.reel ?? 'themes'}/1/${e.n}`}><span class="pic"><Still id={e.v[0].id} /></span><b>{e.t.ar}</b>{e.of && <small>{e.of}</small>}</a>;
+/** بحث يوتيوب عن حلقة أو جزء ما هو عندنا */
+export const hunt = (s: Show, x: number, n?: number) => searchUrl(s.ar.replace(/\(.*?\)/g, ''), (seasons(s).length > 1 || x > 1) && x, n);
+/** مكان الحلقة الناقصة بين أخواتها، والبطاقة كلها زر بحث */
+export function LostCard({ s, x, n }: { s: Show; x: number; n: number }) {
+  const inside = <><span class="pic"><Icon i="search" /><i>غير موجودة</i></span><b>الحلقة {n}</b></>;
+  return me()?.kids ? <div class="ep lost">{inside}</div> : <a class="ep lost" href={hunt(s, x, n)} target="_blank" rel="noopener">{inside}<small>ابحث عنها في يوتيوب</small></a>;
+}
+/** أول شي يعرفه قبل ما يبدأ: كامل أو ناقص، وكم ووين */
+export function State({ s }: { s: Show }) {
+  if (!s.gap) return null; const ss = seasons(s).filter(x => x < LOOSE), t = state(s.gap, Math.max(...s.episodes.filter(e => e.s < LOOSE).map(e => e.n)), ss.length > 1 || ss[0] > 1, part, episodes);
+  return <p class={`state ${t.kind}`}><Icon i={t.kind === 'full' ? 'tick' : t.kind === 'lost' ? 'hole' : 'maybe'} /><b>{t.head}</b>{t.say && <span>{t.say}</span>}</p>;
+}

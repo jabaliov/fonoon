@@ -27,6 +27,7 @@ export function Face({ n, class: c }: { n: number; class?: string }) {
 const D: Record<string, string> = {
   note: 'M9 4l11-2v13.5a3.2 3.2 0 1 1-2-3V6.6L11 8v9.5a3.2 3.2 0 1 1-2-3z',
   mic: 'M12 2a3.5 3.5 0 0 0-3.5 3.5v6a3.5 3.5 0 0 0 7 0v-6A3.5 3.5 0 0 0 12 2zM5 11h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.9V22h-2v-4.1A7 7 0 0 1 5 11z',
+  tick: 'M9.6 18.6 3 12l2-2 4.6 4.6L19 5.2l2 2z', hole: 'M3 5h5v2H5v10h3v2H3zM16 5h5v14h-5v-2h3V7h-3zM11 7h2v6h-2zM11 15h2v2h-2z', maybe: 'M4 10.2h3.6v3.6H4zM10.2 10.2h3.6v3.6h-3.6zM16.4 10.2H20v3.6h-3.6z',
   play: 'M7 4.5v15l13-7.5z', pause: 'M6 4h4v16H6zM14 4h4v16h-4z', next: 'M19 4.5v15l-11-7.5zM5 4h3v16H5z', prev: 'M5 4.5v15l11-7.5zM16 4h3v16h-3z', heart: 'M12 21C2 14 2 4 8 4c2 0 3 1 4 3 1-2 2-3 4-3 6 0 6 10-4 17z',
   search: 'M10 3a7 7 0 1 0 4.2 12.6L19.6 21 21 19.6l-5.4-5.4A7 7 0 0 0 10 3zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10z', flag: 'M5 3h2v18H5zM8 4h12l-3 4 3 4H8z', full: 'M4 4h6v2H6v4H4zM14 4h6v6h-2V6h-4zM4 14h2v4h4v2H4zM18 14h2v6h-6v-2h4z', back: 'M10 6l1.4 1.4L7.8 11H20v2H7.8l3.6 3.6L10 18l-6-6z',
 };

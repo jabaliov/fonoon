@@ -3,6 +3,7 @@ import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node
 import { buildCatalog, split } from './catalog.mjs';
 import { buildPages } from './pages.mjs';
 import { buildStage } from './stage-pages.mjs';
+import { gapOf } from './gaps.mjs';
 import { buildMusic } from './music-pages.mjs';
 const apps = process.argv[2] ? [process.argv[2]] : fs.readdirSync('apps').filter(a => fs.existsSync(`apps/${a}/app.json`));
 for (const app of apps) {
@@ -10,7 +11,8 @@ for (const app of apps) {
   if (cfg.features?.channels) for (const k of ['channels', 'verified']) cfg[k] = JSON.parse(fs.readFileSync(`apps/${app}/${k}.json`, 'utf8'));
   if (cfg.features?.gaps) cfg.gaps = JSON.parse(fs.readFileSync(`apps/${app}/gaps.json`, 'utf8'));
   execFileSync(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--logLevel', 'warn'], { stdio: 'inherit', env: { ...process.env, APP: app } });
-  const music = cfg.features?.music, cat = music ? JSON.parse(fs.readFileSync(`apps/${app}/data/catalog.json`, 'utf8')) : buildCatalog(app); fs.writeFileSync(`${out}/catalog.json`, JSON.stringify(cfg.features?.series ? split(cat, out) : cat));
+  const music = cfg.features?.music, cat = music ? JSON.parse(fs.readFileSync(`apps/${app}/data/catalog.json`, 'utf8')) : buildCatalog(app); if (cfg.gaps) for (const s of cat.shows) { const g = gapOf(s, cfg.gaps); if (g) s.gap = g; }
+  fs.writeFileSync(`${out}/catalog.json`, JSON.stringify(cfg.features?.series ? split(cat, out) : cat));
   fs.writeFileSync(`${out}/app.webmanifest`, JSON.stringify({ name: cfg.name, short_name: cfg.name, description: cfg.tagline, lang: 'ar', dir: 'rtl', start_url: './', scope: './', display: 'standalone', background_color: cfg.ink ?? '#0A1F26', theme_color: cfg.ink ?? '#0A1F26',
     icons: [{ src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' }, { src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] }));
   const files = fs.readdirSync(out, { recursive: true }).map(String).filter(f => fs.statSync(path.join(out, f)).isFile() && /\.(js|css|woff2|html|svg)$/.test(f) && !/latin-ext|vietnamese/.test(f));
