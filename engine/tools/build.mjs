@@ -7,7 +7,7 @@ import { buildMusic } from './music-pages.mjs';
 const apps = process.argv[2] ? [process.argv[2]] : fs.readdirSync('apps').filter(a => fs.existsSync(`apps/${a}/app.json`));
 for (const app of apps) {
   const cfg = JSON.parse(fs.readFileSync(`apps/${app}/app.json`, 'utf8')), out = `dist/${app}`;
-  if (cfg.features?.channels) cfg.channels = JSON.parse(fs.readFileSync(`apps/${app}/channels.json`, 'utf8'));
+  if (cfg.features?.channels) for (const k of ['channels', 'verified']) cfg[k] = JSON.parse(fs.readFileSync(`apps/${app}/${k}.json`, 'utf8'));
   execFileSync(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--logLevel', 'warn'], { stdio: 'inherit', env: { ...process.env, APP: app } });
   const music = cfg.features?.music, cat = music ? JSON.parse(fs.readFileSync(`apps/${app}/data/catalog.json`, 'utf8')) : buildCatalog(app); fs.writeFileSync(`${out}/catalog.json`, JSON.stringify(cfg.features?.series ? split(cat, out) : cat));
   fs.writeFileSync(`${out}/app.webmanifest`, JSON.stringify({ name: cfg.name, short_name: cfg.name, description: cfg.tagline, lang: 'ar', dir: 'rtl', start_url: './', scope: './', display: 'standalone', background_color: cfg.ink ?? '#0A1F26', theme_color: cfg.ink ?? '#0A1F26',

@@ -28,7 +28,7 @@ export function resume(s: Show, eps = false): Episode {
 export const parts = (n: number) => n === 2 ? W.partN[0] : n <= 10 ? `${n} ${W.partN[1]}` : `${n} ${W.partN[2]}`;
 /** اسم الموسم: رقمه، أو سنته، أو «حلقات متفرقة» */
 export const LOOSE = 900, part = (s: number) => s === LOOSE ? 'حلقات متفرقة' : s === LOOSE + 1 ? 'بدون سنة' : s >= 1000 ? `سنة ${s}` : `${W.part} ${s}`;
-export const meta = (s: Show) => [s.year, only(s) ? `${STAGE ? '' : 'كامل، '}${long(s.episodes.reduce((a, e) => a + e.v[0].d, 0))}` : `${(s.parts ?? 0) > 1 ? `${parts(s.parts!)}، ` : ''}${episodes(s.n ?? s.episodes.length)}`, langs(s).length > 1 ? `${langs(s).length} لغات` : ''].filter(Boolean).join('، ');
+export const meta = (s: Show) => [s.year, only(s) ? `${W.wholeIn || (STAGE ? '' : 'كامل، ')}${long(s.episodes.reduce((a, e) => a + e.v[0].d, 0))}` : `${(s.parts ?? 0) > 1 ? `${parts(s.parts!)}، ` : ''}${episodes(s.n ?? s.episodes.length)}`, langs(s).length > 1 ? `${langs(s).length} لغات` : ''].filter(Boolean).join('، ');
 export const ShowCard = ({ s, start }: { s: Show; start?: boolean }) => <a class="card" href={`#/show/${s.id}`} {...(start ? { 'data-start': true } : {})}><span class="pic"><Still id={cover(s)} /></span><b>{s.ar}</b><small>{meta(s)}</small></a>;
 export function EpisodeCard({ s, e, lang = 'ar', named }: { s: Show; e: Episode; lang?: string; named?: boolean }) {
   const p = me()?.seen[epKey(s.id, e.s, e.n)], many = seasons(s).length > 1;
