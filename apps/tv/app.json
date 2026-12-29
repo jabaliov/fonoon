@@ -36,6 +36,10 @@
     [
       "channels/",
       "القنوات"
+    ],
+    [
+      "missing/",
+      "الحلقات الناقصة"
     ]
   ],
   "unit": "مسلسل",
@@ -147,6 +151,7 @@
     "series": true,
     "moments": true,
     "kids": true,
-    "channels": true
+    "channels": true,
+    "gaps": true
   }
 }
