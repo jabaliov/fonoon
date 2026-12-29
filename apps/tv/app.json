@@ -32,6 +32,10 @@
     [
       "years/",
       "السنوات"
+    ],
+    [
+      "channels/",
+      "القنوات"
     ]
   ],
   "unit": "مسلسل",
@@ -141,6 +145,7 @@
     "stage": true,
     "series": true,
     "moments": true,
-    "kids": true
+    "kids": true,
+    "channels": true
   }
 }
