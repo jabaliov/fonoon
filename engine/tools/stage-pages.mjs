@@ -24,7 +24,7 @@ export function buildStage(out, cfg, cat) {
   fs.mkdirSync(`${out}/page`, { recursive: true }); fs.writeFileSync(`${out}/page/page.css`, look(T.paint, fontFile, T.serif));
   fs.copyFileSync(`node_modules/@fontsource/${T.font}`, `${out}/page/${fontFile}`);
   fs.copyFileSync('node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2', `${out}/page/plex.woff2`);
-  const pick = s => s.pic ?? s.episodes[Math.min(2, s.episodes.length - 1)].v[0].id, pic = (id, big) => `https://i.ytimg.com/vi/${id}/${big ? 'hqdefault' : 'mqdefault'}.jpg`, series = s => s.episodes[0].s > 0, nParts = s => new Set(s.episodes.map(e => e.s).filter(x => x !== 900 && x !== 901)).size, time = s => series(s) ? `${nParts(s) > 1 ? `${partsOf(nParts(s))}، ` : ''}${epsOf(s.episodes.length)}` : `${W.wholeIn ?? ''}${span(s.episodes.reduce((a, e) => a + e.v[0].d, 0))}`;
+  const pick = s => s.pic?.split('@')[0] ?? s.episodes[Math.min(2, s.episodes.length - 1)].v[0].id, pic = (id, big) => `https://i.ytimg.com/vi/${id}/${big ? 'hqdefault' : 'mqdefault'}.jpg`, series = s => s.episodes[0].s > 0, nParts = s => new Set(s.episodes.map(e => e.s).filter(x => x !== 900 && x !== 901)).size, time = s => series(s) ? `${nParts(s) > 1 ? `${partsOf(nParts(s))}، ` : ''}${epsOf(s.episodes.length)}` : `${W.wholeIn ?? ''}${span(s.episodes.reduce((a, e) => a + e.v[0].d, 0))}`;
   const share = { image: `${site}share.jpg`, w: 1280, h: 640 };
   const write = (path, { title, text, image, w, h, body, ld }) => {
     const root = '../'.repeat(path.split('/').filter(Boolean).length), url = site + path; urls.push(path); fs.mkdirSync(`${out}/${path}`, { recursive: true });

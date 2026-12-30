@@ -1,9 +1,9 @@
-export interface Video { id: string; l: string; by: string; d: number; /** يشتغل في يوتيوب فقط */ x?: 1 }
+export interface Video { id: string; l: string; by: string; d: number; /** يشتغل في يوتيوب فقط */ x?: 1; /** الحلقة قطعة من فيديو أطول: من ثانية إلى ثانية، و d طولها هي */ from?: number; to?: number }
 export interface Episode { s: number; n: number; t: Record<string, string>; v: Video[]; /** اسم العمل للمشهد */ of?: string; show?: string; /** المجموعة اللي منها: تترات أو مشاهد أو أغاني */ reel?: string }
 export interface Cast { role: string; actor: string }
 export interface Credit { job: string; name: string }
 export interface Show {
-  id: string; ar: string; en: string; /** مقطع صورته تمثل العمل */ pic?: string; year?: number; country?: string; studio?: string; dubStudio?: string;
+  id: string; ar: string; en: string; /** مقطع صورته تمثل العمل. ومع «@يسار,فوق,عرض» نعرض جزءًا من غلافه */ pic?: string; year?: number; country?: string; studio?: string; dubStudio?: string;
   genres: string[]; age: string; kids?: boolean; /** يناسب العائلة كلها، فيظهر في حساب الطفل ويبقى في قسم الكبار */ family?: boolean; /** فيلم قصير */ short?: boolean; classic?: boolean; about?: string; cast?: Cast[]; ref?: string; /** أهل العمل من غير الممثلين */ crew?: Credit[]; /** ترتيب الشهرة، الأعلى أول */ pop?: number; colors: [string, string, string]; episodes: Episode[]; own?: boolean; theme?: string;
   /** العمل كامل في مقطع واحد (أو جزأين)، جنب حلقاته */ full?: Episode[];
   /** مسلسل طويل: هنا أول حلقاته، وباقيها في eps/<id>.json */ more?: boolean; n?: number; /** عدد أجزائه */ parts?: number;

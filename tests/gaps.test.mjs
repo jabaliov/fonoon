@@ -37,3 +37,7 @@ test('الناقص بعد الحلقة: بينها وبين اللي بعدها�
   assert.deepEqual(lostAfter(g, { s: 1, n: 6 }, { s: 2, n: 1 }), [7, 8]); assert.deepEqual(lostAfter(undefined, { s: 1, n: 1 }), []);
 });
 test('الناقص في مسلسل ترقيمه واحد ينحط في الجزء اللي قبله', () => assert.deepEqual(gapOf(show('ج', [1, 1], [2, 2], [2, 4]), { parts: ['ج'] }), { m: [[2, [3]]] }));
+test('حلقة من داخل فيديو أطول: بدايتها ونهايتها توصل للمشغّل', async () => {
+  const { unpack } = await import('../engine/src/rows.ts'); const [e, f] = unpack([[1, 13, 0, [['a', 'ق', 1975, 0, 0, 1975]]], [1, 14, 0, [['b', 'ق', 90, 1]]]]);
+  assert.deepEqual(e.v[0], { id: 'a', by: 'ق', d: 1975, l: 'ar', from: 0, to: 1975 }); assert.deepEqual(f.v[0], { id: 'b', by: 'ق', d: 90, l: 'ar', x: 1 });
+});

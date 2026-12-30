@@ -1,8 +1,11 @@
 // المشاهد من الكرتون نفسه، ورموز الحسابات والأيقونات
+import { useState } from 'preact/hooks';
 const tv = () => !!document.documentElement.dataset.tv;
 /** إطار نظيف من داخل الحلقة. يوتيوب يرجّع صورة رمادية صغيرة إذا الإطار غير موجود */
-export function Still({ id, big }: { id: string; big?: boolean }) {
-  const sizes = big ? ['maxres2', 'sd2', 'hqdefault'] : [tv() ? 'mq2' : 'sd2', 'hq2', 'mqdefault'];
+export function Still({ id: raw, big, at }: { id: string; big?: boolean; /** الحلقة قطعة من فيديو أطول: اللقطة من نصفها هي */ at?: 1 | 3 }) {
+  const [id, crop] = raw.split('@'), [bad, setBad] = useState(false);
+  if (crop && !bad) { const [x, y, w] = crop.split(',').map(Number); return <svg key={raw} class="cut" viewBox={`${x} ${y} ${w} ${w * 9 / 16}`} preserveAspectRatio="xMinYMid slice" aria-hidden="true"><image href={`https://i.ytimg.com/vi/${id}/maxresdefault.jpg`} width="1280" height="720" onError={() => setBad(true)} /></svg>; }
+  const sizes = at ? [`mq${at}`, 'mqdefault'] : big ? ['maxres2', 'sd2', 'hqdefault'] : [tv() ? 'mq2' : 'sd2', 'hq2', 'mqdefault'];
   const next = (i: HTMLImageElement) => { const n = Number(i.dataset.n ?? 0) + 1; if (n < sizes.length) { i.dataset.n = String(n); i.src = `https://i.ytimg.com/vi/${id}/${sizes[n]}.jpg`; } };
   return <img key={id} src={`https://i.ytimg.com/vi/${id}/${sizes[0]}.jpg`} alt="" loading={big ? 'eager' : 'lazy'} decoding="async" onError={e => next(e.currentTarget)} onLoad={e => { if (e.currentTarget.naturalWidth < 200) next(e.currentTarget); }} />;
 }

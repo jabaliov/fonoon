@@ -1,4 +1,4 @@
-import type { Clip, Episode, Shelf, Show, Theme, Who } from './types';
+import type { Clip, Episode, Shelf, Show, Theme, Who, Video } from './types';
 import { Icon, Still } from './paper';
 import { clock, count, episodes, long } from './text';
 import { done, epKey, me } from './store';
@@ -18,6 +18,8 @@ export const label = (s: Show, e: Episode) => !isFull(e) ? `الحلقة ${e.n}`
 export const find = (s: Show, x: { s: number; n: number }) => (x.s === 0 && s.full ? s.full : s.episodes).find(e => e.s === x.s && e.n === x.n);
 export const epName = (s: Show, e: Episode, lang = 'ar') => isFull(e) ? label(s, e) : e.t[lang] ?? e.t.ar ?? `الحلقة ${e.n}`;
 export const seasons = (s: Show) => [...new Set(s.episodes.map(e => e.s))];
+/** أقرب لقطة جاهزة لحلقة داخل فيديو أطول: من ربعه الأول أو الأخير */
+const third = (v: Video) => v.to ? v.from ? 3 : 1 : undefined;
 export const cover = (s: Show) => { if (s.pic) return s.pic; const own = s.episodes.filter(e => e.v.some(v => v.l === 'ar')), list = own.length ? own : s.episodes; return video(list[Math.min(2, list.length - 1)], 'ar').id; };
 /** وين وصل المشاهد في العمل. eps: في الحلقات فقط */
 export function resume(s: Show, eps = false): Episode {
@@ -33,7 +35,7 @@ export const meta = (s: Show) => [s.year, only(s) ? `${W.wholeIn || (STAGE ? '' 
 export const ShowCard = ({ s, start }: { s: Show; start?: boolean }) => <a class="card" href={`#/show/${s.id}`} {...(start ? { 'data-start': true } : {})}><span class="pic"><Still id={cover(s)} /></span><b>{s.ar}</b><small>{meta(s)}</small></a>;
 export function EpisodeCard({ s, e, lang = 'ar', named }: { s: Show; e: Episode; lang?: string; named?: boolean }) {
   const p = me()?.seen[epKey(s.id, e.s, e.n)], many = seasons(s).length > 1;
-  return <a class={`ep ${done(p) ? 'done' : ''}`} href={watch(s, e)}><span class="pic"><Still id={video(e, lang).id} />{p && p.dur > 0 && <i class="bar" style={{ '--p': p.at / p.dur }} />}</span>
+  return <a class={`ep ${done(p) ? 'done' : ''}`} href={watch(s, e)}><span class="pic"><Still id={video(e, lang).id} at={third(video(e, lang))} />{p && p.dur > 0 && <i class="bar" style={{ '--p': p.at / p.dur }} />}</span>
     <b>{named ? s.ar : epName(s, e, lang)}</b><small>{isFull(e) ? named ? label(s, e) : long(video(e, lang).d) : <>{many && named ? `${part(e.s)}، ` : ''}{e.s >= LOOSE && (e.t[lang] || e.t.ar) ? long(video(e, lang).d) : named || e.t[lang] || e.t.ar ? `الحلقة ${e.n}` : ''}</>}{done(p) ? ' شاهدتها' : ''}{away(e) ? <span class="away">في يوتيوب</span> : ''}</small></a>;
 }
 export const Rail = ({ title, children, href }: { title: string; children: any; href?: string }) => <section class="rail"><h2>{href ? <a href={href}>{title}</a> : title}</h2><div class="track" data-row>{children}</div></section>;

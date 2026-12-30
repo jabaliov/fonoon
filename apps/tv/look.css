@@ -12,3 +12,5 @@ h1,h2,.logo,.wall li a{letter-spacing:0}h1{line-height:1.6}h2{line-height:1.7}.l
 /* مكان الحلقة الناقصة: إطار فاضي بين الصور، وكله زر بحث */
 .ep.lost .pic{display:grid;place-content:center;justify-items:center;gap:.45em;background:var(--deep);border:2px dashed var(--line);color:var(--warn)}.ep.lost .pic .icon{width:1.9em;height:1.9em}.ep.lost i{font-style:normal;font-weight:600}.ep.lost small{color:var(--text);text-decoration:underline;text-underline-offset:4px}.ep.lost:hover .pic,.ep.lost:focus-visible .pic{border-color:var(--warn);background:var(--pane)}div.ep.lost .icon{display:none}
 section>h2>small{margin-inline-start:.9em;font:400 .62em/1.4 'IBM Plex Sans Arabic',sans-serif;color:var(--warn)}.note.gone{color:var(--warn)}
+/* غلاف مختار فيه وجه: على الجوال الكلام تحت الوجه مو فوقه */
+@media (max-width:760px){.hero:has(.cut) .scene{height:54vh}.hero:has(.cut) .say{padding-top:34vh}}
