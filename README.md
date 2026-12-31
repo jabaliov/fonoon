@@ -6,7 +6,7 @@
 <a href="#install"><img src="docs/button-tv.svg" width="270" alt="ثبّته على التلفاز"></a>
 <br><br></p>
 
-<h3 align="center" dir="rtl">أكثر من 250 عملًا، و6900 حلقة، و370 شارة.<br>كانت مبعثرة بين مئات القنوات على يوتيوب، وجمعناها لك في مكان واحد.</h3>
+<h3 align="center" dir="rtl">أكثر من 250 عملًا، و7000 حلقة، و370 شارة.<br>كانت مبعثرة بين مئات القنوات على يوتيوب، وجمعناها لك في مكان واحد.</h3>
 
 <p align="center" dir="rtl"><a href="https://jabaliov.github.io/fonoon/cartoon/all/">كل الكرتون</a> &nbsp;&nbsp;&nbsp; <a href="https://jabaliov.github.io/fonoon/cartoon/films/">أفلام كرتون وأعمال كاملة</a> &nbsp;&nbsp;&nbsp; <a href="https://jabaliov.github.io/fonoon/cartoon/songs/">شارات كرتون زمان</a><br><br></p>
 
@@ -107,7 +107,7 @@
 <details><summary><b>English</b></summary>
 <br>
 
-**Fonoon Cartoon** is a free, open-source home for classic Arabic-dubbed cartoons and anime on YouTube: 250+ titles, 6,900+ episodes and 370+ opening songs, organised by season, genre, year and voice actor. It runs on Android TV, desktop and mobile, keeps your place in every episode, and needs no account. [Watch now](https://jabaliov.github.io/fonoon/cartoon/), or install on Android TV with the Downloader code `7836170`. On Android TV or Google TV, open the Downloader app and enter `7836170`.
+**Fonoon Cartoon** is a free, open-source home for classic Arabic-dubbed cartoons and anime on YouTube: 250+ titles, 7,000+ episodes and 370+ opening songs, organised by season, genre, year and voice actor. It runs on Android TV, desktop and mobile, keeps your place in every episode, and needs no account. [Watch now](https://jabaliov.github.io/fonoon/cartoon/), or install on Android TV with the Downloader code `7836170`. On Android TV or Google TV, open the Downloader app and enter `7836170`.
 
 </details>
 
